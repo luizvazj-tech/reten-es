@@ -18,7 +18,7 @@
 </nav>
 {% endif %}
 </header>
-{% if ficticio %}<p class="faixa">Demonstração com empresas, percentuais e normas fictícios, sem valor jurídico.</p>{% endif %}
+{% if ficticio %}<p class="faixa">Demonstração com empresas, percentuais e normas fictícios, sem valor jurídico. Não importe dados reais: o conteúdo é apagado periodicamente.</p>{% endif %}
 <main>
 {% for m in get_flashed_messages() %}<p class="recado" role="status">{{ m }}</p>{% endfor %}
 {% block corpo %}{% endblock %}

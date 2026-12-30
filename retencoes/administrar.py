@@ -3,12 +3,8 @@ import argparse
 import getpass
 import os
 import secrets
-import tempfile
-from pathlib import Path
 
 from .armazenamento import PERFIS, Banco
-
-DADOS = Path(__file__).parent / "dados"
 
 
 def main():
@@ -29,20 +25,10 @@ def main():
         banco.criar_usuario(numero, a.email, senha, a.perfil)
         print(f"Acesso criado no escritório {numero}.")
         return
-    from .importacao import ler
-    from .regras import Catalogo
-    from .web import criar
-    regras = DADOS / "demonstracao.json"
-    with tempfile.TemporaryDirectory() as pasta:
-        caminho, senha = f"{pasta}/demo.db", secrets.token_urlsafe(12)
-        banco, catalogo = Banco(caminho), Catalogo.carregar(regras)
-        escritorio = banco.criar_escritorio("Escritório Fictício")
-        banco.criar_usuario(escritorio, "demo@exemplo.invalid", senha, "operador")
-        notas = ler((DADOS / "demonstracao.csv").read_bytes(), catalogo.grupos)
-        banco.escritorio(escritorio, "demo@exemplo.invalid").importar(notas, catalogo)
-        banco.fechar()
-        print(f"Entre com demo@exemplo.invalid e a senha {senha}", flush=True)
-        criar(caminho, regras, secrets.token_hex(32), https=False).run(port=5000)
+    from .demonstracao import EMAIL, aplicacao
+    senha = secrets.token_urlsafe(12)
+    print(f"Entre com {EMAIL} e a senha {senha}", flush=True)
+    aplicacao(senha, https=False).run(port=5000)
 
 
 if __name__ == "__main__":

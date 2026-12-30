@@ -17,6 +17,7 @@
 <input id="arquivo" type="file" name="arquivo" accept=".csv,text/csv" required>
 <button>Importar notas</button>
 </form>
+{% if ficticio %}<p>Para experimentar, baixe a <a href="{{ url_for('exemplo_csv') }}">planilha de exemplo</a>, altere os valores e importe.</p>{% endif %}
 <p class="fraco">Se a nota já existir, uma nova apuração é criada e a anterior fica no histórico.</p>
 <p class="fraco">{% if naturezas %}Naturezas de serviço aceitas: {{ naturezas|join(', ') }}.{% else %}As naturezas de serviço ainda não foram cadastradas, pois dependem da conferência das regras.{% endif %}</p>
 {% else %}<p>Seu perfil permite apenas consulta.</p>{% endif %}

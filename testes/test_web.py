@@ -151,6 +151,15 @@ class Telas(unittest.TestCase):
         self.assertNotIn("Demonstração", p)
         self.assertIn("Bloqueada", c.get("/regras?em=2027-01-15").text)
 
+    def test_demonstracao(self):
+        from retencoes.demonstracao import aplicacao
+        self.app = aplicacao("senha-ficticia-9", https=False)
+        c = self.entrar("demo", "senha-ficticia-9")
+        self.assertIn("Retido a menor", c.get("/?mes=2026-12").text)
+        exemplo = c.get("/exemplo.csv").data
+        self.assertEqual(self.importar(c, exemplo).status_code, 302)
+        self.assertEqual(self.app.test_client().get("/saude").text, "ok")
+
     def test_chave_fraca(self):
         with self.assertRaises(RuntimeError):
             criar(self.caminho, CAMINHO, "curta")

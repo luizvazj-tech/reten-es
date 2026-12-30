@@ -88,7 +88,7 @@ def criar(banco=None, regras=None, chave=None, https=None):
         g.usuario = g.banco.usuario(session["usuario"]) if "usuario" in session else None
         if g.usuario:
             g.sessao = g.banco.escritorio(g.usuario["escritorio_id"], g.usuario["email"])
-        elif request.endpoint != "entrar":
+        elif request.endpoint not in ("entrar", "saude"):
             return redirect(url_for("entrar"))
         if request.method == "POST" and request.endpoint in ("importar", "refazer") and g.usuario["perfil"] != "operador":
             abort(403)
@@ -161,6 +161,17 @@ def criar(banco=None, regras=None, chave=None, https=None):
     def modelo_csv():
         return Response(modelo(catalogo.grupos), mimetype="text/csv",
                         headers={"Content-Disposition": "attachment; filename=modelo-de-notas.csv"})
+
+    @app.get("/exemplo.csv")
+    def exemplo_csv():
+        if not catalogo.ficticio:
+            abort(404)
+        return Response("\ufeff" + (CAMINHO.parent / "demonstracao.csv").read_text(encoding="utf-8"), mimetype="text/csv",
+                        headers={"Content-Disposition": "attachment; filename=exemplo-ficticio.csv"})
+
+    @app.get("/saude")
+    def saude():
+        return "ok"
 
     @app.post("/refazer")
     def refazer():
