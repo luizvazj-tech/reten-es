@@ -1,0 +1,69 @@
+{
+  "grupos": [
+    "IRRF",
+    "CSRF",
+    "INSS"
+  ],
+  "naturezas": [],
+  "regras": [
+    {
+      "regra": "R1",
+      "versao": 1,
+      "grupo": "IRRF",
+      "enunciado": "IRRF sobre serviços profissionais",
+      "fundamento": "Decreto nº 9.580/2018, art. 714, § 1º; Lei nº 9.430/1996, art. 67",
+      "situacao": "pendente",
+      "observacao": "Conferir o texto e a IN RFB nº 2.356/2026."
+    },
+    {
+      "regra": "R2",
+      "versao": 1,
+      "grupo": "IRRF",
+      "enunciado": "IRRF sobre limpeza, conservação, segurança, vigilância e locação de mão de obra",
+      "fundamento": "Decreto nº 9.580/2018, art. 716",
+      "situacao": "pendente",
+      "observacao": "Conferir o texto e a IN RFB nº 2.356/2026."
+    },
+    {
+      "regra": "R3",
+      "versao": 1,
+      "grupo": "CSRF",
+      "enunciado": "CSLL, PIS e Cofins na fonte até 31/12/2026",
+      "fundamento": "Lei nº 10.833/2003, arts. 30 e 31",
+      "situacao": "pendente",
+      "observacao": "Texto oficial ainda não conferido.",
+      "fim": "2026-12-31"
+    },
+    {
+      "regra": "R4",
+      "versao": 1,
+      "grupo": "CSRF",
+      "enunciado": "CSLL, PIS e Cofins na fonte em janeiro e fevereiro de 2027",
+      "fundamento": "Em definição: Lei nº 10.833/2003, arts. 30 e 31; ADIs 8.053 e 8.071",
+      "situacao": "bloqueada",
+      "observacao": "Sem posição definida. Não pode ser calculada.",
+      "inicio": "2027-01-01",
+      "fim": "2027-02-28"
+    },
+    {
+      "regra": "R5",
+      "versao": 1,
+      "grupo": "CSRF",
+      "enunciado": "CSLL na fonte a partir de 1º/03/2027",
+      "fundamento": "Lei nº 10.833/2003; LC nº 214/2025, art. 509",
+      "situacao": "pendente",
+      "observacao": "Texto oficial ainda não conferido.",
+      "inicio": "2027-03-01"
+    },
+    {
+      "regra": "R6",
+      "versao": 1,
+      "grupo": "INSS",
+      "enunciado": "Retenção previdenciária em cessão de mão de obra ou empreitada",
+      "fundamento": "Lei nº 8.212/1991, art. 31; IN RFB nº 2.110/2022, arts. 110 a 119",
+      "situacao": "pendente",
+      "observacao": "Texto oficial ainda não conferido.",
+      "criterio": "emissao"
+    }
+  ]
+}
