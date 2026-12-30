@@ -10,6 +10,7 @@ from flask import Flask, Response, abort, flash, g, redirect, render_template, r
 from .armazenamento import Banco
 from .cadastros import VINCULOS
 from .consulta import INTERPRETACAO, REGIMES, TOMADORES, VINCULOS as FORMAS, Servicos, consultar, perguntas
+from .iss import LOCAIS, Iss
 from .importacao import LoteRecusado, ler, modelo, orientacoes, valor as ler_valor
 from .regras import CAMINHO, Catalogo
 
@@ -71,6 +72,7 @@ def criar(banco=None, regras=None, chave=None, https=None):
                       PERMANENT_SESSION_LIFETIME=timedelta(hours=8), MAX_CONTENT_LENGTH=5 * 1024 * 1024)
     catalogo = Catalogo.carregar(regras or os.environ.get("RETENCOES_REGRAS", CAMINHO))
     servicos = Servicos(catalogo)
+    iss = Iss(servicos.codigos) if servicos.codigos else None
 
     for f in (reais, dia, instante, nome_mes, percentual):
         app.add_template_filter(f)
@@ -213,12 +215,13 @@ def criar(banco=None, regras=None, chave=None, https=None):
         emissao = a.get("emissao") or datetime.now(BRASILIA).date().isoformat()
         pagamento = a.get("pagamento") or emissao
         datas = {"emissao": emissao, "pagamento": pagamento, "credito": a.get("credito") or pagamento}
-        opcoes = {"tomador": [c for c, *_ in TOMADORES], "regime": ["", *(c for c, *_ in REGIMES)], "forma": ["", *FORMAS]}
+        opcoes = {"tomador": [c for c, *_ in TOMADORES], "regime": ["", *(c for c, *_ in REGIMES)], "forma": ["", *FORMAS],
+                  "capital": ["", *(iss.municipios if iss else ())], "local": ["", *(c for c, *_ in LOCAIS)]}
         escolhas = {c: a.get(c, validas[0]) for c, validas in opcoes.items()}
         respostas = {c: {"sim": True, "nao": False}.get(a.get(c)) for c, _ in perguntas()}
         if any(escolhas[c] not in validas for c, validas in opcoes.items()):
             abort(400)
-        texto, erro, servico, sugestoes, hipoteses, montante = a.get("servico", "").strip(), "", None, [], [], None
+        texto, erro, servico, sugestoes, hipoteses, montante, do_iss = a.get("servico", "").strip(), "", None, [], [], None, None
         try:
             if any(not 2026 <= date.fromisoformat(d).year <= 2099 for d in datas.values()):
                 erro = "O sistema tem regras a partir de 1º/01/2026. Informe datas entre 2026 e 2099."
@@ -235,7 +238,9 @@ def criar(banco=None, regras=None, chave=None, https=None):
             servico, sugestoes = servicos.procurar(texto)
             if servico:
                 hipoteses = consultar(servico, datas, catalogo, escolhas["tomador"], escolhas["regime"] or None, escolhas["forma"] or None, montante, respostas)
-        return render_template("consulta.html", texto=texto, erro=erro, servico=servico, sugestoes=sugestoes, hipoteses=hipoteses, datas=datas, interpretacao=INTERPRETACAO, montante=montante,
+                if servico.codigo and escolhas["capital"]:
+                    do_iss = iss.consultar(servico.codigo, escolhas["capital"], emissao, escolhas["tomador"], escolhas["regime"], escolhas["local"])
+        return render_template("consulta.html", iss=do_iss, capitais=iss.municipios.values() if iss else (), locais=LOCAIS, texto=texto, erro=erro, servico=servico, sugestoes=sugestoes, hipoteses=hipoteses, datas=datas, interpretacao=INTERPRETACAO, montante=montante,
                                escolhas=escolhas, respostas=respostas, perguntas=perguntas(), servicos=servicos.todos(), regimes=REGIMES,
                                tomadores=TOMADORES, formas=FORMAS, grupos=catalogo.grupos, tem_codigos=bool(servicos.codigos))
 

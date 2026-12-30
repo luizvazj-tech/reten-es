@@ -1,0 +1,113 @@
+import copy
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from retencoes.consulta import Servicos
+from retencoes.iss import DADOS, Iss
+from retencoes.regras import Catalogo
+
+SP, PALMAS, SALVADOR, CUIABA, CURITIBA, ARACAJU = "3550308", "1721000", "2927408", "5103403", "4106902", "2800308"
+
+
+class RetencaoIss(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.codigos = Servicos(Catalogo.carregar()).codigos
+        cls.iss = Iss(cls.codigos)
+
+    def r(self, codigo, ibge, regime="presumido", local="dentro", tomador="comum", dia="2027-01-10"):
+        (linha,) = self.iss.consultar(codigo, ibge, dia, tomador, regime, local)["linhas"]
+        return linha["celulas"][0]
+
+    def resumo(self, *a, **k):
+        return [(x["texto"], x["aliquota"]) for x in self.r(*a, **k)]
+
+    def test_todas_as_capitais(self):
+        self.assertEqual(len(self.iss.municipios), 27)
+        self.assertEqual(len({m["uf"] for m in self.iss.municipios.values()}), 27)
+
+    def test_sao_paulo(self):
+        self.assertEqual(self.resumo("7.02", SP), [("Não retém", None)])
+        self.assertEqual(self.resumo("7.02", SP, local="fora"), [("Retém", "0.05")])
+        self.assertEqual(self.resumo("11.02", SP), [("Retém", "0.02")])
+        self.assertEqual(self.resumo("1.05", SP), [("Retém", "0.029")])
+        self.assertEqual(self.resumo("1.05", SP, local="fora"), [("Não retém", None)])
+        # Sem regra geral, a dúvida é dita, e as hipóteses por tomador aparecem.
+        (x,) = self.r("17.19", SP)
+        self.assertEqual(x["texto"], "Exige análise")
+        self.assertIn("se o tomador for: bancos", x["outras"][0])
+
+    def test_regime_do_prestador(self):
+        (x,) = self.r("7.02", SP, "simples", "fora")
+        self.assertEqual((x["texto"], x["aliquota"]), ("Retém", None))
+        self.assertIn("Alíquota efetiva", x["motivos"][0])
+        # LC 123, art. 21, § 4º: optante só sofre retenção nas hipóteses do art. 3º da LC 116.
+        self.assertEqual(self.resumo("1.05", SP, "simples"), [("Exige análise", None)])
+        self.assertEqual(self.resumo("7.02", SP, "imune", "fora"), [("Exige análise", None)])
+        for ibge in self.iss.municipios:
+            for codigo in ("7.02", "1.05"):
+                self.assertEqual(self.resumo(codigo, ibge, "mei"), [("Não retém", None)])
+
+    def test_tomador(self):
+        self.assertEqual(self.resumo("7.02", SP, local="fora", tomador="condominio"), [("Retém", "0.05")])
+        self.assertEqual(self.resumo("7.02", SP, local="fora", tomador="fundo"), [("Exige análise", None)])
+        # Regra só para órgão público não vira resposta do tomador privado.
+        (x,) = self.r("7.02", CURITIBA)
+        self.assertEqual(x["texto"], "Não retém")
+        self.assertTrue(any("direito público" in o for o in x["outras"]))
+
+    def test_nao_conferido_nunca_vira_dispensa_nem_retencao(self):
+        for ibge, m in self.iss.municipios.items():
+            if m["situacao"] == "conferida":
+                continue
+            for codigo in self.codigos:
+                no_prestador = codigo in self.iss.do_prestador["codigos"]
+                for linha in self.iss.consultar(codigo, ibge, "2027-01-10")["linhas"]:
+                    if linha["nome"] == "MEI":
+                        continue
+                    for fora, celula in enumerate(linha["celulas"]):
+                        textos = {x["texto"] for x in celula}
+                        if fora and no_prestador:
+                            self.assertLessEqual(textos, {"Não retém", "Não conferido"})
+                            self.assertIn("LC 116/2003, art. 3º", celula[0]["fundamento"])
+                        else:
+                            self.assertEqual(textos, {"Não conferido"}, (ibge, codigo))
+        self.assertIn("5%", self.r("7.02", PALMAS)[0]["motivos"][0])
+        self.assertIn("não pôde ser lida", self.r("7.02", SALVADOR)[0]["motivos"][0])
+        self.assertEqual(self.resumo("17.19", CUIABA), [("Exige análise", None)])
+
+    def test_toda_regra_do_codigo_aparece(self):
+        """Nenhuma regra municipal aplicável some da resposta quando o imposto é da capital."""
+        for ibge, m in self.iss.municipios.items():
+            if m["situacao"] == "nao_conferida":
+                continue
+            for codigo in self.codigos:
+                for local, fora in (("dentro", False), ("fora", True)):
+                    if fora and codigo in self.iss.do_prestador["codigos"]:
+                        continue
+                    celula = self.r(codigo, ibge, local=local)
+                    visto = " ".join([x["fundamento"] for x in celula] + [o for x in celula for o in x["outras"]])
+                    for r in m["regras"]:
+                        if (r["codigos"] == "todos" or codigo in r["codigos"]) and r["prestador_de_fora"] in (None, fora):
+                            self.assertIn(r["fundamento"], visto, (ibge, codigo, local))
+
+    def test_vigencia(self):
+        self.assertEqual(self.resumo("7.02", "1302603", dia="2026-01-10"), [("Retém", "0.05")])
+        self.assertEqual(self.resumo("7.02", "1302603", dia="2022-03-31"), [("Não conferido", None)])
+
+    def test_tabela_invalida(self):
+        base = json.loads(DADOS.read_text(encoding="utf-8"))
+
+        def estraga(f):
+            d = copy.deepcopy(base)
+            f(d["municipios"])
+            p = Path(tempfile.mkdtemp()) / "iss.json"
+            p.write_text(json.dumps(d), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                Iss(self.codigos, p)
+        estraga(lambda m: m[0]["regras"][0].update(codigos=["99.99"]))
+        estraga(lambda m: m[0]["regras"][0].update(resultado="talvez"))
+        estraga(lambda m: m.append(m[0]))
+        estraga(lambda m: next(x for x in m if x["ibge"] == PALMAS)["regras"][0].update(confirmado=True))

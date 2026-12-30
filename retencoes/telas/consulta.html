@@ -14,6 +14,7 @@
 {% if r.aviso %}<p class="alerta"><strong>Aviso.</strong> {{ r.aviso }}</p>{% endif %}
 {% if r.regra %}<p class="fraco">Regra {{ r.regra }}</p>{% endif %}
 </details>{% endif %}
+{% if r.outras %}<details><summary>Outras hipóteses e observações</summary>{% for o in r.outras %}<p>{{ o }}</p>{% endfor %}</details>{% endif %}
 </div>
 {% endmacro %}
 {% block corpo %}
@@ -26,7 +27,9 @@
 <div><label for="regime">Regime do prestador</label><select id="regime" name="regime"><option value="">Todos os regimes</option>{% for c, n, _ in regimes %}<option value="{{ c }}"{% if escolhas.regime == c %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
 <div><label for="tomador">Regime do tomador</label><select id="tomador" name="tomador">{% for c, n, _ in tomadores %}<option value="{{ c }}"{% if escolhas.tomador == c %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
 <div><label for="forma">Forma de contratação</label><select id="forma" name="forma"><option value="">Mostrar todas</option>{% for c, n in formas.items() %}<option value="{{ c }}"{% if escolhas.forma == c %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
-<div><label for="emissao">Emissão da nota</label><input id="emissao" type="date" name="emissao" value="{{ datas.emissao }}" min="2026-01-01" max="2099-12-31" required></div>
+{% if capitais %}<div><label for="capital">Capital do tomador, para o ISS</label><select id="capital" name="capital"><option value="">Não consultar o ISS</option>{% for m in capitais %}<option value="{{ m.ibge }}"{% if escolhas.capital == m.ibge %} selected{% endif %}>{{ m.municipio }} ({{ m.uf }}){% if m.situacao != 'conferida' %} - {{ 'não conferida' if m.situacao == 'nao_conferida' else 'conferência parcial' }}{% endif %}</option>{% endfor %}</select></div>
+<div><label for="local">Prestador estabelecido</label><select id="local" name="local"><option value="">Mostrar as duas hipóteses</option>{% for c, n, _ in locais %}<option value="{{ c }}"{% if escolhas.local == c %} selected{% endif %}>{{ n[0]|upper }}{{ n[1:] }}</option>{% endfor %}</select></div>
+{% endif %}<div><label for="emissao">Emissão da nota</label><input id="emissao" type="date" name="emissao" value="{{ datas.emissao }}" min="2026-01-01" max="2099-12-31" required></div>
 <div><label for="pagamento">Pagamento, se em outra data</label><input id="pagamento" type="date" name="pagamento" value="{{ request.args.get('pagamento', '') }}" min="2026-01-01" max="2099-12-31"></div>
 <div><label for="credito">Crédito contábil, se anterior</label><input id="credito" type="date" name="credito" value="{{ request.args.get('credito', '') }}" min="2026-01-01" max="2099-12-31"></div>
 <div><label for="valor">Valor (opcional)</label><input id="valor" name="valor" value="{{ request.args.get('valor', '') }}" inputmode="decimal" placeholder="8.400,00" maxlength="30"></div>
@@ -61,7 +64,19 @@
 {% for l in h.linhas %}<tr><th scope="row">{{ l.nome }}{% if l.nota %}<p class="fraco pequeno">{{ l.nota }}</p>{% endif %}</th>{% for celula in l.celulas %}<td data-tributo="{{ rotulo(grupos[loop.index0]) }}">{% for r in celula %}{{ resposta(r) }}{% endfor %}</td>{% endfor %}</tr>
 {% endfor %}</tbody></table>
 {% endif %}{% endfor %}
-{% if hipoteses %}<p class="fraco">{% if not montante %}IRRF e contribuições são dispensados até R$ 10,00, e o INSS, abaixo de R$ 10,00. Informe o valor para aplicar esses limites. {% endif %}O ISS não consta desta consulta. O resultado não substitui a conferência profissional.</p>{% endif %}
+{% if iss %}{% set m = iss.municipio %}
+<h2>ISS em {{ m.municipio }}</h2>
+<p class="fraco">Considera o serviço prestado em {{ m.municipio }}. {% if m.situacao == 'conferida' %}Lei municipal lida em fonte oficial{% if m.texto_ate %}, com alterações até {{ m.texto_ate|dia }}{% endif %}.{% endif %}</p>
+{% if m.situacao != 'conferida' %}<p class="alerta"><strong>{{ 'Lei municipal não conferida.' if m.situacao == 'nao_conferida' else 'Conferência parcial.' }}</strong> Confirme na lei municipal vigente antes de decidir.{% if m.texto_ate %} O texto lido tem alterações até {{ m.texto_ate|dia }}.{% endif %}</p>{% endif %}
+<table class="matriz iss"><thead><tr><th scope="col">Regime do prestador</th>{% for x in iss.locais %}<th scope="col">Prestador {{ x }}</th>{% endfor %}</tr></thead><tbody>
+{% for l in iss.linhas %}<tr><th scope="row">{{ l.nome }}</th>{% for celula in l.celulas %}<td data-tributo="Prestador {{ iss.locais[loop.index0] }}">{% for r in celula %}{{ resposta(r) }}{% endfor %}</td>{% endfor %}</tr>
+{% endfor %}</tbody></table>
+{% if m.excecoes %}<p><strong>Exceções.</strong> {{ m.excecoes }}</p>{% endif %}
+{% if m.prazo %}<p><strong>Prazo de recolhimento.</strong> {{ m.prazo }}</p>{% endif %}
+{% if m.pendencias %}<p><strong>Falta conferir.</strong> {{ m.pendencias }}</p>{% endif %}
+{% if m.fonte %}<p class="fraco"><a href="{{ m.fonte }}" rel="noreferrer">Texto consultado da lei municipal</a></p>{% endif %}
+{% endif %}
+{% if hipoteses %}<p class="fraco">{% if not montante %}IRRF e contribuições são dispensados até R$ 10,00, e o INSS, abaixo de R$ 10,00. Informe o valor para aplicar esses limites. {% endif %}{% if not iss %}{% if servico.codigo %}Para consultar o ISS, escolha a capital do tomador. {% elif capitais %}O ISS só pode ser consultado pelo código da LC nº 116/2003. {% endif %}{% endif %}O resultado não substitui a conferência profissional.</p>{% endif %}
 </section>
 {% endif %}
 {% endblock %}

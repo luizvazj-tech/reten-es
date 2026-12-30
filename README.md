@@ -4,7 +4,7 @@ Sistema para consultar regras, apurar e auditar retenções sobre serviços entr
 
 **Estado atual:** R1 a R6 calculam conforme o parecer de conferência de 30/12/2026. R4 (4,65% em janeiro e fevereiro de 2027) calcula com aviso de interpretação e código de receita pendente. Dado ausente, hipótese não conferida ou caso especial deixa a nota "em aberto", nunca em zero.
 
-A nota é identificada por tomador, prestador, número e ano de emissão. O limite de R$ 10,00 do IRRF considera a soma do dia entre notas lançadas do mesmo prestador e tomador, incluídas as filiais; nota já gravada é refeita, com histórico, quando a soma muda a sua conclusão. O ISS não é apurado.
+A nota é identificada por tomador, prestador, número e ano de emissão. O limite de R$ 10,00 do IRRF considera a soma do dia entre notas lançadas do mesmo prestador e tomador, incluídas as filiais; nota já gravada é refeita, com histórico, quando a soma muda a sua conclusão. O ISS não é apurado nas notas; a retenção nas capitais pode ser consultada no painel.
 
 ## Organização
 
@@ -17,6 +17,7 @@ A nota é identificada por tomador, prestador, número e ano de emissão. O limi
 - `retencoes/armazenamento.py`: gravação por escritório, histórico inalterável de apurações e registro de acessos.
 - `retencoes/importacao.py`: leitura da planilha de notas em CSV.
 - `retencoes/consulta.py`: consulta sem nota, por serviço, regime e tributo; `dados/lc116.json` traz a lista da LC nº 116/2003, e `dados/codigos-lc116.json`, a ligação de cada código com as retenções, que é interpretação.
+- `retencoes/iss.py`: consulta do ISS nas capitais; `dados/iss.json` traz as normas nacionais e as de cada Município. O que não foi lido em fonte oficial aparece como “Não conferido”.
 - `retencoes/web.py`, `telas/` e `estilo/`: telas de notas, importação, regras, histórico e memória de cálculo.
 
 ## Abrir o sistema

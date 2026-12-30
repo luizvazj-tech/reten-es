@@ -209,6 +209,18 @@ class TelaDeConsulta(test_web.Telas):
         self.assertIn("Nenhum serviço encontrado", c.get("/consulta?servico=%3Cscript%3E").text)
         self.assertNotIn("<script>", c.get("/consulta?servico=%3Cscript%3E").text)
 
+    def test_iss(self):
+        c = self.entrar("leo")
+        p = c.get("/consulta?servico=7.02&capital=3550308&emissao=2027-01-10").text
+        self.assertIn("ISS em São Paulo", p)
+        self.assertIn("Prestador em outro Município", p)
+        self.assertIn("Retém 5%", p)
+        self.assertIn("Conferência parcial.", c.get("/consulta?servico=7.02&capital=1721000&local=fora&regime=simples").text)
+        self.assertIn("escolha a capital", c.get("/consulta?servico=7.02").text)
+        self.assertIn("só pode ser consultado pelo código", c.get("/consulta?servico=limpeza&capital=3550308").text)
+        self.assertEqual(c.get("/consulta?servico=7.02&capital=1").status_code, 400)
+        self.assertEqual(c.get("/consulta?servico=7.02&local=lua").status_code, 400)
+
     def test_entradas_invalidas(self):
         c = self.entrar("leo")
         for q in ("emissao=xx", "credito=xx", "regime=outro", "tomador=outro", "forma=outra"):
