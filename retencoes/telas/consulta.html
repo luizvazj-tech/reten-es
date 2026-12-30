@@ -41,6 +41,7 @@
 {% if capitais %}
 <section class="cartao quadro">
 <h3 id="capitais">ISS nas capitais</h3>
+<p><strong>Vale para notas emitidas até 31/12/2028.</strong> De 2029 a 2032 as alíquotas são reduzidas a cada ano (LC nº 116/2003, art. 8º-B).</p>
 <p>MEI não sofre a retenção em nenhuma delas (LC 123/2006, art. 21, § 4º, IV). O quadro considera o serviço prestado na capital. Toque no nome da capital para ver o fundamento e as exceções.</p>
 <nav class="abas" aria-label="Tomador para o ISS">{% for c, n in iss_tomadores.items() %}<a href="{{ url_for('consulta', periodo=periodo, iss_tomador=c, _anchor='capitais', **base) }}"{% if c == iss_tomador %} aria-current="true"{% endif %}>Tomador: {{ n|lower }}</a>{% endfor %}</nav>
 <div class="rolagem"><table class="cruzada capitais"><thead><tr><th scope="col" rowspan="2">Capital</th>{% for r in capitais.regimes %}<th scope="colgroup" colspan="2">{{ r }}</th>{% endfor %}</tr>

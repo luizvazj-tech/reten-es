@@ -31,7 +31,7 @@ BASE = {"Código de Tributação Nacional": "17.14.01 - Advocacia", "Valor do Se
 
 def nota(**mudancas):
     campos = {**BASE, **{k.replace("_", " "): v for k, v in mudancas.items()}}
-    linhas = [(40, 800, "TOMADOR DO SERVIÇO"), (40, 788, "Município"), (40, 778, "Rio de Janeiro - RJ"), (40, 760, "SERVIÇO PRESTADO")]
+    linhas = [(40, 800, "TOMADOR DO SERVIÇO"), (40, 788, "Município"), (40, 778, "Rio de Janeiro - RJ"), (220, 788, "CNPJ / CPF / NIF"), (220, 778, "11.222.333/0001-81"), (40, 760, "SERVIÇO PRESTADO")]
     for i, (rotulo, valor) in enumerate(campos.items()):
         x, y = 40 + 180 * (i % 3), 740 - 30 * (i // 3)
         linhas += [(x, y, rotulo)] + ([(x, y - 10, valor)] if valor else [])
@@ -81,6 +81,16 @@ class LeituraDoPdf(unittest.TestCase):
             with self.assertRaises(nfse.NotaIlegivel) as e:
                 danfse.ler(conteudo, CAPITAIS)
             self.assertIn(motivo, str(e.exception))
+
+    def test_descontos_e_pessoa_fisica(self):
+        self.assertIn("base de cálculo do ISS na nota é diferente", self.ler(nota(BC_ISSQN="R$ 600,00"))[1])
+        self.assertIn("desconto incondicionado de R$ 100,00", self.ler(nota(Desconto_Incondicionado="R$ 100,00"))[1])
+        self.assertNotIn("Verifique a base", self.ler(nota(BC_ISSQN="R$ 1.000,00", Desconto_Incondicionado="-"))[1])
+        self.assertIn("O CNPJ do prestador não foi lido", self.ler(nota())[1])
+        for documento in ("111.222.333-44", "AB123"):
+            with self.assertRaisesRegex(nfse.NotaIlegivel, "tomador é pessoa física"):
+                self.ler([(x, y, documento if t == "11.222.333/0001-81" else t) for x, y, t in nota()])
+        self.assertIn("não informa com clareza se o ISS foi retido", self.ler(nota(**{"Retenção_do_ISSQN": "-"}))[1])
 
     def test_avisa_cancelamento(self):
         self.assertIn("cancelamento", self.ler(nota() + [(200, 400, "CANCELADA")])[1])

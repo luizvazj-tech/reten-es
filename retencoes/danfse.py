@@ -11,7 +11,7 @@ import unicodedata
 from decimal import Decimal
 from pathlib import Path
 
-from .nfse import NOMES, NotaIlegivel, conferir_total, montar
+from .nfse import NOMES, NotaIlegivel, avisar_abatimentos, conferir_total, ler_iss, montar, recusar_pessoa_fisica
 
 LIMITE = 2 * 1024 * 1024
 NAO_LIDO = object()
@@ -29,6 +29,9 @@ ROTULOS = {
     "iss": ("ISSQN APURADO",),
     "aliquota": ("ALIQUOTA APLICADA",),
     "total": ("TOTAL DAS RETENCOES (ISSQN / FEDERAIS)",),
+    "documento": ("CNPJ / CPF / NIF", "CNPJ / CPF"),
+    "base": ("BC ISSQN", "BASE DE CALCULO DO ISSQN"),
+    "desconto": ("DESCONTO INCONDICIONADO",),
     "simples": ("SIMPLES NACIONAL NA DATA DE COMPETENCIA",),
     "especial": ("REGIME ESPECIAL DE TRIBUTACAO DO ISSQN", "REGIME ESPECIAL DE TRIBUTACAO"),
     "ibge": ("CODIGO IBGE / CEP",),
@@ -55,7 +58,7 @@ def _trechos(conteudo):
     if len(conteudo) > LIMITE:
         raise NotaIlegivel("Escolha o PDF de uma só nota, de até 2 MB.")
     try:
-        r = subprocess.run([sys.executable, "-I", str(Path(__file__).with_name("extrator_pdf.py"))], input=conteudo, capture_output=True, timeout=15, env={})
+        r = subprocess.run([sys.executable, "-I", str(Path(__file__).with_name("extrator_pdf.py"))], input=conteudo, capture_output=True, timeout=15, env={}, check=False)
         lidos = json.loads(r.stdout) if r.returncode == 0 else None
     except (subprocess.TimeoutExpired, ValueError):
         lidos = None
@@ -140,6 +143,14 @@ def _interpretar(trechos, capitais):
     tudo = " ".join(simples(t[3]) for t in trechos)
     if re.search(r"\b(CANCELADA|SUBSTITUIDA)\b", tudo):
         recados.append("O PDF indica cancelamento ou substituição da nota. Confira se ela ainda vale.")
+    if re.search(r"HOMOLOGACAO|SEM VALIDADE|SEM VALOR FISCAL", tudo):
+        recados.append("O PDF indica nota de teste, sem valor fiscal.")
+    for parte, blocos in (("tomador", ("TOMADOR",)), ("prestador", ("PRESTADOR", "EMITENTE DA NFS-E"))):
+        documento = texto("documento", blocos)
+        if documento is NAO_LIDO or simples(documento) in ("", "-"):
+            recados.append(f"O CNPJ do {parte} não foi lido. O sistema só serve a serviços entre pessoas jurídicas.")
+        elif not re.fullmatch(r"[0-9A-Z]{2}\.?[0-9A-Z]{3}\.?[0-9A-Z]{3}/?[0-9A-Z]{4}-?\d{2}", documento.strip().upper()):
+            recusar_pessoa_fisica(parte)
     valor = dinheiro("valor")
     if valor is NAO_LIDO:
         raise NotaIlegivel("O valor do serviço não foi lido no PDF. Envie o XML ou digite no simulador o que consta da nota.")
@@ -147,15 +158,11 @@ def _interpretar(trechos, capitais):
     falhas = [NOMES[g] for g, v in federais.items() if v is NAO_LIDO]
     federais = {g: v for g, v in federais.items() if v is not NAO_LIDO}
     tipo = rotulado("retencao_iss", ("NAO RETIDO", "nao"), ("INTERMEDIARIO", "intermediario"), ("RETIDO", "sim"))
-    apurado, iss = dinheiro("iss"), None
-    if tipo == "nao":
-        iss = Decimal(0)
-    elif tipo and apurado not in (None, NAO_LIDO):
-        iss = apurado
-    if iss is None:
-        falhas.append("ISS")
-    if tipo == "intermediario":
-        recados.append("A nota indica o ISS retido pelo intermediário, e não pelo tomador.")
+    apurado, desconto, base = (None if v is NAO_LIDO else v for v in map(dinheiro, ("iss", "desconto", "base")))
+    iss = ler_iss(tipo, (apurado,), recados)
+    avisar_abatimentos({"desconto incondicionado": desconto}, recados)
+    if base is not None and valor is not None and base != valor:
+        recados.append("A base de cálculo do ISS na nota é diferente do valor do serviço. Pode haver dedução ou desconto. Verifique a base de cada tributo antes de comparar.")
     if falhas:
         recados.append(f"Não foi possível ler a retenção de {', '.join(falhas)}. Informe-a, ou ela não será comparada.")
     if federais.get("CSRF") and re.search(r"NAO RETID", simples(str(texto("tipo_csrf")))):

@@ -56,6 +56,11 @@ class Quadro(unittest.TestCase):
     def r(self, texto, situacao, valor=None, aliquota=None):
         return {"texto": texto, "situacao": situacao, "valor": valor, "aliquota": aliquota, "motivos": []}
 
+    def test_nota_que_nada_reteve(self):
+        # O dever é certo, embora a alíquota venha da própria nota.
+        c = conferir([valor_do_iss(self.r("Retém", "reter"), "1000.00", D("0.05"), "7.10")], D("0.00"))
+        self.assertEqual((c["conclusao"], c["diferenca"]), ("Retido a menor", None))
+
     def test_fechamento(self):
         certo, nada = self.r("Retém", "reter", D("110.00")), self.r("Não retém", "nao_incide")
         for aberto in (self.r("Depende:", "reter", D("50.00")), self.r("Exige análise", "inconclusivo"), self.r("Retém", "reter")):
@@ -111,6 +116,43 @@ class LeituraDaNota(unittest.TestCase):
         self.assertIn("imposto do próprio prestador", " ".join(recados))
         for gravada, lida in (("0.05", "5"), ("0.025", "2,5"), ("2.5", "2,5"), ("0.5", None), ("50", None)):
             self.assertEqual(self.ler(ABRASF.replace("<Aliquota>5<", f"<Aliquota>{gravada}<"))[0].get("iss_aliquota"), lida, gravada)
+
+    def test_o_que_muda_a_base_e_avisado(self):
+        def recados(texto, *trocas):
+            for de, para in trocas:
+                self.assertIn(de, texto)
+                texto = texto.replace(de, para, 1)
+            return " ".join(self.ler(texto)[1])
+        self.assertIn("desconto incondicionado de R$ 1.000,00", recados(EXEMPLO, ("<trib><tribMun>", "<vDescCondIncond><vDescIncond>1000.00</vDescIncond></vDescCondIncond><trib><tribMun>")))
+        self.assertIn("dedução ou redução de R$ 4.000,00", recados(EXEMPLO, ("<trib><tribMun>", "<vDedRed><vDR>4000.00</vDR></vDedRed><trib><tribMun>")))
+        self.assertIn("por percentual ou por documentos", recados(EXEMPLO, ("<trib><tribMun>", "<vDedRed><pDR>40.00</pDR></vDedRed><trib><tribMun>")))
+        texto = recados(ABRASF, ("<ValorServicos>10000.00</ValorServicos>", "<ValorServicos>10000.00</ValorServicos><ValorDeducoes>4000.00</ValorDeducoes><DescontoIncondicionado>1000.00</DescontoIncondicionado><OutrasRetencoes>50.00</OutrasRetencoes>"))
+        for trecho in ("desconto incondicionado de R$ 1.000,00 e dedução de R$ 4.000,00", "outras retenções de R$ 50,00"):
+            self.assertIn(trecho, texto)
+        self.assertNotIn("Verifique a base", recados(EXEMPLO) + recados(ABRASF))
+        self.assertIn("ambiente de teste", recados(EXEMPLO))
+        self.assertIn("indica como não retidas", recados(EXEMPLO, ("<tpRetPisCofins>3<", "<tpRetPisCofins>0<")))
+
+    def test_pessoa_fisica_e_recusada(self):
+        for texto, de, para in ((EXEMPLO, "<toma><CNPJ>12ABC34501DE35</CNPJ>", "<toma><CPF>00000000191</CPF>"), (EXEMPLO, "<prest><CNPJ>11222333000181</CNPJ>", "<prest><CPF>00000000191</CPF>"),
+                                (EXEMPLO, "<toma><CNPJ>12ABC34501DE35</CNPJ>", "<toma><NIF>X1</NIF>"),
+                                (ABRASF, "<TomadorServico>", "<TomadorServico><IdentificacaoTomador><CpfCnpj><Cpf>00000000191</Cpf></CpfCnpj></IdentificacaoTomador>")):
+            self.assertIn(de, texto)
+            with self.assertRaisesRegex(NotaIlegivel, "pessoa física"):
+                self.ler(texto.replace(de, para, 1))
+
+    def test_iss_duvidoso(self):
+        self.assertEqual(self.ler(ABRASF.replace("</Valores>", "<ValorIssRetido>0.00</ValorIssRetido></Valores>", 1))[0]["retido_iss"], "500,00")
+        for texto in (EXEMPLO.replace("<tpRetISSQN>2</tpRetISSQN>", ""), ABRASF.replace("<IssRetido>1</IssRetido>", ""), ABRASF.replace("<IssRetido>1<", "<IssRetido>true<")):
+            campos, recados = self.ler(texto)
+            self.assertNotIn("retido_iss", campos)
+            self.assertIn("não informa com clareza se o ISS foi retido", " ".join(recados))
+
+    def test_item_da_lista(self):
+        for gravado, lido in (("07.10", "7.10"), ("7.10 / 7100", "7.10"), ("07.02.01", "7.02"), ("105", "1.05"), ("1401", "14.01"), ("10.5", ""), ("7.1", ""), ("071001", "")):
+            campos, recados = self.ler(ABRASF.replace("07.10", gravado, 1))
+            self.assertEqual(campos["servico"], lido, gravado)
+            self.assertEqual("código do serviço não foi lido" in " ".join(recados), not lido, gravado)
 
     def test_recusas(self):
         bomba = '<!DOCTYPE a [<!ENTITY b "x">]>'

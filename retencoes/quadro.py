@@ -132,6 +132,9 @@ def conferir(respostas, informado):
     if informado is None:
         return None
     r = respostas[0]
+    if len(respostas) == 1 and r["texto"] == "Retém" and r["situacao"] == RETER and r.get("aliquota_da_nota") and not informado and Decimal(r["valor"] or 0):
+        # O dever de reter é certo, ainda que a alíquota, lida na própria nota, não esteja conferida.
+        return {"conclusao": "Retido a menor", "informado": informado, "diferenca": None}
     if len(respostas) > 1 or r["texto"] not in ("Retém", "Não retém") or r["situacao"] == RETER and r["valor"] is None or r.get("aliquota_da_nota"):
         return {"conclusao": "Em aberto", "informado": informado, "diferenca": None}
     devido = Decimal(r["valor"]) if r["situacao"] == RETER else Decimal("0.00")
