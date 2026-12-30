@@ -1,0 +1,2876 @@
+[
+ {
+  "codigo": "1.01",
+  "resultado": "sujeito",
+  "naturezas": [
+   "programação"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Retém no desenvolvimento por encomenda. Programa padronizado, de uso geral, não retém.",
+  "fundamento": "IN RFB 2.356/2026, art. 79 (desde 2027); SC Cosit 239/2025",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "Digitação ou preparação de dados incluída no contrato retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, V e VI, e 113; SC Cosit 256/2023",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "1.02",
+  "resultado": "sujeito",
+  "naturezas": [
+   "programação"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Retém no desenvolvimento por encomenda. Programa padronizado, de uso geral, não retém.",
+  "fundamento": "IN RFB 2.356/2026, art. 79 (desde 2027); SC Cosit 239/2025",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "Digitação ou preparação de dados incluída no contrato retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, V e VI, e 113; SC Cosit 256/2023",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "1.03",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Hospedagem e processamento de dados não constam pelo nome do rol; não localizei solução de consulta específica entre pessoas jurídicas privadas.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Só a digitação e a preparação de dados para processamento. Hospedagem não.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 111, V e VI",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "1.04",
+  "resultado": "sujeito",
+  "naturezas": [
+   "programação"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Retém no desenvolvimento por encomenda. Programa padronizado, de uso geral, não retém.",
+  "fundamento": "IN RFB 2.356/2026, art. 79 (desde 2027); SC Cosit 239/2025",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "Digitação ou preparação de dados incluída no contrato retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, V e VI, e 113; SC Cosit 256/2023",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "1.05",
+  "resultado": "depende",
+  "naturezas": [
+   "programação"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Só retém quando o contrato incluir serviço de programação. Licença de programa padronizado não retém.",
+  "fundamento": "IN RFB 2.356/2026, art. 79 (desde 2027); SC Cosit 239/2025",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "Digitação ou preparação de dados incluída no contrato retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, V e VI, e 113; SC Cosit 256/2023",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "1.06",
+  "resultado": "sujeito",
+  "naturezas": [
+   "consultoria",
+   "assessoria e consultoria técnica"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "RIR, art. 714, § 1º, XII e VI; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "Digitação ou preparação de dados incluída no contrato retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, V e VI, e 113; SC Cosit 256/2023",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "1.07",
+  "resultado": "depende",
+  "naturezas": [
+   "manutenção",
+   "programação",
+   "ensino e treinamento"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Até 31/12/2026, manutenção e suporte retêm contribuições, mas não IRRF; treinamento retém ambos. Desde 2027, suporte vinculado a programa por encomenda é serviço profissional (1,5%); suporte de programa padronizado não é, e resta dúvida se conta como manutenção.",
+  "fundamento": "IN RFB 2.356/2026, art. 79 (desde 2027); SC Cosit 239/2025",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "Digitação ou preparação de dados incluída no contrato retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, V e VI, e 113; SC Cosit 256/2023",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "1.08",
+  "resultado": "depende",
+  "naturezas": [
+   "programação"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Retém quando envolver programação por encomenda. Mera atualização de conteúdo exige análise.",
+  "fundamento": "RIR, art. 714, § 1º, XXX; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "Digitação ou preparação de dados incluída no contrato retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, V e VI, e 113; SC Cosit 256/2023",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "1.09",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "2.01",
+  "resultado": "sujeito",
+  "naturezas": [
+   "pesquisa em geral"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "RIR, art. 714, § 1º, XXVIII; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "3.02",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Cessão de direito ou de espaço, sem prestação de serviço do rol.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "3.03",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Cessão de direito ou de espaço, sem prestação de serviço do rol.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "3.04",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Cessão de direito ou de espaço, sem prestação de serviço do rol.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "3.05",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Cessão de estrutura. Mão de obra faturada à parte exige análise.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só a montagem com equipe à disposição da tomadora. Locação sem mão de obra não retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XV, e 130, § 1º, XV",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.01",
+  "resultado": "sujeito",
+  "naturezas": [
+   "medicina",
+   "biologia e biomedicina"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Não retém quando o serviço é prestado por hospital, pronto-socorro, ambulatório, banco de sangue ou casa de saúde ou de repouso, nem quando executado dentro deles sob sua subordinação técnica e administrativa.",
+  "fundamento": "RIR, art. 714, § 1º, XXIV; IN RFB 2.356/2026, art. 8º, § 3º (desde 2027)",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.02",
+  "resultado": "sujeito",
+  "naturezas": [
+   "análise clínica laboratorial",
+   "radiologia e radioterapia",
+   "medicina"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Não retém quando o serviço é prestado por hospital, pronto-socorro, ambulatório, banco de sangue ou casa de saúde ou de repouso, nem quando executado dentro deles sob sua subordinação técnica e administrativa.",
+  "fundamento": "RIR, art. 714, § 1º, XXIV; IN RFB 2.356/2026, art. 8º, § 3º (desde 2027)",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.03",
+  "resultado": "depende",
+  "naturezas": [
+   "medicina",
+   "análise clínica laboratorial"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Hospital, casa de saúde, pronto-socorro e ambulatório não sofrem retenção sobre medicina. Clínicas e laboratórios que não se enquadrem nesses estabelecimentos sofrem.",
+  "fundamento": "RIR, art. 714, § 1º, XXIV; IN RFB 2.356/2026, art. 8º, § 3º (desde 2027)",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.04",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Instrumentação cirúrgica não consta pelo nome do rol do art. 714; o enquadramento em medicina ou em outra profissão exige análise.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.05",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Acupuntura não consta pelo nome do rol do art. 714; o enquadramento em medicina ou em outra profissão exige análise.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.06",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Enfermagem não consta pelo nome do rol do art. 714; o enquadramento em medicina ou em outra profissão exige análise.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.07",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Serviço farmacêutico não consta pelo nome do rol do art. 714; o enquadramento em medicina ou em outra profissão exige análise.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.08",
+  "resultado": "sujeito",
+  "naturezas": [
+   "terapêutica ocupacional",
+   "fisioterapia",
+   "fonoaudiologia"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Não retém quando o serviço é prestado por hospital, pronto-socorro, ambulatório, banco de sangue ou casa de saúde ou de repouso, nem quando executado dentro deles sob sua subordinação técnica e administrativa.",
+  "fundamento": "RIR, art. 714, § 1º, XXIV; IN RFB 2.356/2026, art. 8º, § 3º (desde 2027)",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.09",
+  "resultado": "depende",
+  "naturezas": [
+   "fisioterapia",
+   "psicologia e psicanálise",
+   "terapêutica ocupacional"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Só retém quando a terapia for uma das profissões do rol.",
+  "fundamento": "RIR, art. 714, § 1º, XX, XXXII e XXXVII; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.10",
+  "resultado": "sujeito",
+  "naturezas": [
+   "nutricionismo e dietética"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "RIR, art. 714, § 1º, XXV; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.11",
+  "resultado": "depende",
+  "naturezas": [
+   "medicina"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Retém quando prestada por médico. Não retém quando o serviço é prestado por hospital, pronto-socorro, ambulatório, banco de sangue ou casa de saúde ou de repouso, nem quando executado dentro deles sob sua subordinação técnica e administrativa.",
+  "fundamento": "RIR, art. 714, § 1º, XXIV; IN RFB 2.356/2026, art. 8º, § 3º (desde 2027)",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.12",
+  "resultado": "sujeito",
+  "naturezas": [
+   "odontologia"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "RIR, art. 714, § 1º, XXVI; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.13",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Ortóptica não consta pelo nome do rol do art. 714; o enquadramento em medicina ou em outra profissão exige análise.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.14",
+  "resultado": "sujeito",
+  "naturezas": [
+   "prótese"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Venda de prótese pronta não é serviço.",
+  "fundamento": "RIR, art. 714, § 1º, XXXI; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.15",
+  "resultado": "sujeito",
+  "naturezas": [
+   "psicologia e psicanálise"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Não retém quando o serviço é prestado por hospital, pronto-socorro, ambulatório, banco de sangue ou casa de saúde ou de repouso, nem quando executado dentro deles sob sua subordinação técnica e administrativa.",
+  "fundamento": "RIR, art. 714, § 1º, XXIV; IN RFB 2.356/2026, art. 8º, § 3º (desde 2027)",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.16",
+  "resultado": "sujeito",
+  "naturezas": [
+   "psicologia e psicanálise"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Não retém quando o serviço é prestado por hospital, pronto-socorro, ambulatório, banco de sangue ou casa de saúde ou de repouso, nem quando executado dentro deles sob sua subordinação técnica e administrativa.",
+  "fundamento": "RIR, art. 714, § 1º, XXIV; IN RFB 2.356/2026, art. 8º, § 3º (desde 2027)",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.17",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Casa de repouso sob orientação médica está excluída da medicina retida. Creche e asilo podem envolver ensino ou assistência social.",
+  "fundamento": "RIR, art. 714, § 1º, XXIV; IN RFB 2.356/2026, art. 8º, § 3º (desde 2027)",
+  "confirmado": false,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.18",
+  "resultado": "depende",
+  "naturezas": [
+   "medicina"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Retém quando prestada como serviço médico. Não retém quando o serviço é prestado por hospital, pronto-socorro, ambulatório, banco de sangue ou casa de saúde ou de repouso, nem quando executado dentro deles sob sua subordinação técnica e administrativa.",
+  "fundamento": "RIR, art. 714, § 1º, XXIV; IN RFB 2.356/2026, art. 8º, § 3º (desde 2027)",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.19",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Banco de sangue está expressamente excluído; os demais bancos não constam do rol.",
+  "fundamento": "RIR, art. 714, § 1º, XXIV; IN RFB 2.356/2026, art. 8º, § 3º (desde 2027)",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.20",
+  "resultado": "depende",
+  "naturezas": [
+   "análise clínica laboratorial"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Retém quando a coleta integrar a análise clínica laboratorial. Coleta isolada exige análise.",
+  "fundamento": "RIR, art. 714, § 1º, III; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.21",
+  "resultado": "depende",
+  "naturezas": [
+   "medicina",
+   "odontologia"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Depende do serviço prestado na unidade móvel. Ambulatório está excluído.",
+  "fundamento": "RIR, art. 714, § 1º, XXIV; IN RFB 2.356/2026, art. 8º, § 3º (desde 2027)",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só retém se a prestadora mantiver equipe à disposição da tomadora no atendimento de pacientes.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.22",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Plano de saúde tem disciplina própria, conforme a operadora, a modalidade e o repasse. Fora desta conferência.",
+  "fundamento": "IN RFB 2.356/2026, arts. 37 a 77 (desde 2027)",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "4.23",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Plano de saúde tem disciplina própria, conforme a operadora, a modalidade e o repasse. Fora desta conferência.",
+  "fundamento": "IN RFB 2.356/2026, arts. 37 a 77 (desde 2027)",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "5.01",
+  "resultado": "sujeito",
+  "naturezas": [
+   "veterinária"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Zootecnia não consta pelo nome do rol.",
+  "fundamento": "RIR, art. 714, § 1º, XL; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Só retém se for serviço de natureza rural, como manejo ou inseminação de animais.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 111, IV",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "5.02",
+  "resultado": "depende",
+  "naturezas": [
+   "veterinária"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "A exclusão de hospitais alcança a medicina; sua extensão à veterinária não é expressa.",
+  "fundamento": "RIR, art. 714, § 1º, XL; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "5.03",
+  "resultado": "depende",
+  "naturezas": [
+   "veterinária",
+   "análises técnicas"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Análise laboratorial veterinária não consta pelo nome; o enquadramento é por aproximação.",
+  "fundamento": "RIR, art. 714, § 1º, XL e IV; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "5.04",
+  "resultado": "depende",
+  "naturezas": [
+   "veterinária"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Retém quando prestada como serviço veterinário.",
+  "fundamento": "RIR, art. 714, § 1º, XL; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Só retém se for serviço de natureza rural, como manejo ou inseminação de animais.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 111, IV",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "5.05",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Não consta pelo nome do rol.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "5.06",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Não consta pelo nome do rol; pode integrar serviço veterinário.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "5.07",
+  "resultado": "depende",
+  "naturezas": [
+   "veterinária"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Depende do serviço prestado na unidade móvel.",
+  "fundamento": "RIR, art. 714, § 1º, XL; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "5.08",
+  "resultado": "depende",
+  "naturezas": [
+   "veterinária"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Só o tratamento veterinário retém. Guarda, adestramento, banho e tosa não constam do rol.",
+  "fundamento": "RIR, art. 714, § 1º, XL; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Só retém se for serviço de natureza rural, como manejo ou inseminação de animais.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 111, IV",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "5.09",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Plano veterinário não foi conferido.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "6.01",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "6.02",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "6.03",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "6.04",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Atividade física não consta pelo nome; aula contratada por empresa pode ser tida como ensino e treinamento.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só se caracterizado treinamento com cessão de mão de obra.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, X",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "6.05",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "6.06",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.01",
+  "resultado": "sujeito",
+  "naturezas": [
+   "engenharia",
+   "arquitetura",
+   "geologia",
+   "urbanismo"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Execução de obra não retém. Agronomia, agrimensura e paisagismo são tratados como engenharia ou arquitetura por aproximação.",
+  "fundamento": "RIR, art. 714, § 1º, XVII, V, XXII e XXXIX; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "Projeto, consultoria, fiscalização, gerenciamento e topografia não retêm.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 113 e 130, § 1º; SC Cosit 34/2019",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.02",
+  "resultado": "fora_do_rol",
+  "naturezas": [
+   "construção civil"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Obra de construção não retém IRRF nem contribuições. Fornecimento de mão de obra, sem obra contratada, é locação e retém.",
+  "fundamento": "RIR, art. 714, § 1º, XVII; IN RFB 2.356/2026, art. 8º, §§ 1º a 3º (desde 2027)",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Retém na empreitada parcial, na subempreitada e na cessão de mão de obra. Empreitada total não retém. O art. 130, § 1º, exclui itens como concreto usinado, topografia, poço artesiano e instalação de ar-condicionado.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 114, II, e 130",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.03",
+  "resultado": "sujeito",
+  "naturezas": [
+   "elaboração de projetos",
+   "engenharia",
+   "planejamento"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "RIR, art. 714, § 1º, XVI, XVII e XXIX; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "Projeto, consultoria, fiscalização, gerenciamento e topografia não retêm.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 113 e 130, § 1º",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.04",
+  "resultado": "fora_do_rol",
+  "naturezas": [
+   "construção civil"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Obra de construção não retém IRRF nem contribuições. Fornecimento de mão de obra, sem obra contratada, é locação e retém.",
+  "fundamento": "RIR, art. 714, § 1º, XVII; IN RFB 2.356/2026, art. 8º, §§ 1º a 3º (desde 2027)",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Retém na empreitada parcial, na subempreitada e na cessão de mão de obra. Empreitada total não retém. O art. 130, § 1º, exclui itens como concreto usinado, topografia, poço artesiano e instalação de ar-condicionado.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 114, II, e 130",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.05",
+  "resultado": "depende",
+  "naturezas": [
+   "conservação",
+   "manutenção",
+   "construção civil",
+   "conserto isolado"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Conservação de imóvel, como pintura e troca de piso, retém. Reforma que altera a estrutura e conserto isolado não retêm. Manutenção de elevador ou de instalação elétrica não retém IRRF até 31/12/2026.",
+  "fundamento": "RIR, art. 716; SC Cosit 190/2026 e 261/2024; IN RFB 2.356/2026, art. 8º, §§ 1º e 2º (desde 2027)",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Retém na empreitada parcial, na subempreitada e na cessão de mão de obra. Empreitada total não retém. O art. 130, § 1º, exclui itens como concreto usinado, topografia, poço artesiano e instalação de ar-condicionado.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 114, II, e 130",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.06",
+  "resultado": "depende",
+  "naturezas": [
+   "conservação",
+   "construção civil"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Substituição de revestimento sem alterar a estrutura é conservação e retém. Instalação em obra nova é construção civil e não retém.",
+  "fundamento": "SC Cosit 261/2024",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Retém na empreitada parcial, na subempreitada e na cessão de mão de obra. Empreitada total não retém. O art. 130, § 1º, exclui itens como concreto usinado, topografia, poço artesiano e instalação de ar-condicionado.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 114, II, e 130",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.07",
+  "resultado": "sujeito",
+  "naturezas": [
+   "conservação"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Conserto isolado não retém.",
+  "fundamento": "RIR, art. 716; SC Cosit 261/2024 (por aproximação)",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Retém como conservação ou como serviço de construção civil.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 111, I e III",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.08",
+  "resultado": "depende",
+  "naturezas": [
+   "conservação",
+   "construção civil"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Conservação de imóvel existente retém; etapa de obra não.",
+  "fundamento": "RIR, art. 716; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Retém na empreitada parcial, na subempreitada e na cessão de mão de obra. Empreitada total não retém. O art. 130, § 1º, exclui itens como concreto usinado, topografia, poço artesiano e instalação de ar-condicionado.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 114, II, e 130",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.09",
+  "resultado": "depende",
+  "naturezas": [
+   "limpeza"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "A varrição retém. Coleta, transporte, tratamento e destinação de resíduos não retêm. Sem separação de valores na nota, retém sobre o total.",
+  "fundamento": "RIR, art. 716; SC Cosit 538/2017; SC Disit/SRRF04 4.015/2024",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Varrição retém na cessão e na empreitada. Coleta e reciclagem só na cessão, e não quando feitas com contêiner ou caçamba estacionária.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, I, e 112, V",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.10",
+  "resultado": "sujeito",
+  "naturezas": [
+   "limpeza",
+   "conservação",
+   "manutenção"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Conserto isolado não retém. Manutenção de imóvel que seja conservação retém IRRF também em 2026.",
+  "fundamento": "RIR, art. 716; SC Cosit 190/2026",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 111, I",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.11",
+  "resultado": "depende",
+  "naturezas": [
+   "conservação",
+   "elaboração de projetos"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Conservação de jardim retém 1%. Projeto de decoração ou de interiores retém 1,5%. Execução de decoração e jardim novo exigem análise.",
+  "fundamento": "RIR, arts. 714, § 1º, XVI, e 716; SC Cosit 29/2023",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Conservação de jardim e ajardinamento em obra retêm. Decoração não consta do rol.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, I e III, e 130, III, \"b\"",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.12",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Tratamento de efluentes não consta pelo nome; pode envolver química ou análise técnica.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "nao_conferido",
+  "ressalva_inss": "O rol fala em tratamento de resíduos e materiais inservíveis; a extensão a efluentes não foi conferida.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, V",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.13",
+  "resultado": "sujeito",
+  "naturezas": [
+   "limpeza"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Pulverização agrícola não é limpeza.",
+  "fundamento": "IN SRF 459/2004, art. 1º, § 2º, I (contribuições, até 2026); IN RFB 2.356/2026, art. 8º, I (desde 2027)",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Higiene de edificações ou controle de pragas em serviço rural.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 111, I e IV",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.16",
+  "resultado": "depende",
+  "naturezas": [
+   "locação de mão de obra"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Só retém quando caracterizar locação ou cessão de mão de obra ao produtor rural.",
+  "fundamento": "RIR, art. 716; SC Cosit 102/2025 (serviço aeroagrícola)",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Serviço de natureza rural.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 111, IV; SC Cosit 102/2025",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.17",
+  "resultado": "fora_do_rol",
+  "naturezas": [
+   "construção civil"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Obra de construção não retém IRRF nem contribuições. Fornecimento de mão de obra, sem obra contratada, é locação e retém.",
+  "fundamento": "RIR, art. 714, § 1º, XVII; IN RFB 2.356/2026, art. 8º, §§ 1º a 3º (desde 2027)",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Retém na empreitada parcial, na subempreitada e na cessão de mão de obra. Empreitada total não retém. O art. 130, § 1º, exclui itens como concreto usinado, topografia, poço artesiano e instalação de ar-condicionado. Fundações especiais também são excluídas.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 114, II, e 130",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.18",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "A limpeza do rol trata de edificações e áreas de uso comum; a extensão a rios e canais não foi conferida.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "A dragagem é tratada como construção civil para a base de cálculo.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, e 118, II, \"b\", 2",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.19",
+  "resultado": "sujeito",
+  "naturezas": [
+   "engenharia",
+   "arquitetura",
+   "urbanismo"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "RIR, art. 714, § 1º, XVII, V e XXXIX; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "Projeto, consultoria, fiscalização, gerenciamento e topografia não retêm.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 113 e 130, § 1º",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.20",
+  "resultado": "depende",
+  "naturezas": [
+   "engenharia",
+   "geologia"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Cartografia e topografia são tratadas como engenharia por aproximação.",
+  "fundamento": "RIR, art. 714, § 1º, XVII e XXII; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "Projeto, consultoria, fiscalização, gerenciamento e topografia não retêm.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 113 e 130, § 1º",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.21",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Reúne pesquisa, perfuração e serviços de apoio de naturezas distintas; exige análise por contrato.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "nao_conferido",
+  "ressalva_inss": "Depende do serviço executado.",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "7.22",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Não consta pelo nome do rol.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "8.01",
+  "resultado": "depende",
+  "naturezas": [
+   "ensino e treinamento"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Retém quando for ensino ou treinamento de natureza profissional. Mensalidade de escola custeada por empresa exige atenção à imunidade e à isenção da prestadora.",
+  "fundamento": "RIR, art. 714, § 1º, XVIII; SC Cosit 50/2014",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só com cessão de mão de obra. Dispensada quando prestada pessoalmente pelos sócios, sem empregados.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, X, e 115, III",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "8.02",
+  "resultado": "depende",
+  "naturezas": [
+   "ensino e treinamento"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Retém como ensino e treinamento profissional. Orientação pedagógica e avaliação de conhecimentos prestadas isoladamente não retêm.",
+  "fundamento": "RIR, art. 714, § 1º, XVIII; SC Cosit 50/2014",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só com cessão de mão de obra. Dispensada quando prestada pessoalmente pelos sócios, sem empregados.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, X, e 115, III",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "9.01",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só o fornecimento de equipe de hotelaria à tomadora; hospedagem comum não retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, VII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "9.02",
+  "resultado": "depende",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "comissões e corretagens"
+  ],
+  "ressalva": "Retém só o IRRF de 1,5%, sobre a comissão. CSLL, PIS e Cofins não incidem na fonte. Na venda de passagens, viagens e hospedagens, quem recolhe é a própria agência que recebe a comissão.",
+  "fundamento": "RIR, art. 718, I; IN SRF 153/1987 (até 2026); IN RFB 2.356/2026, art. 85, V (desde 2027)",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "9.03",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "10.01",
+  "resultado": "sujeito",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "comissões e corretagens"
+  ],
+  "ressalva": "Retém só o IRRF de 1,5%, sobre a comissão. CSLL, PIS e Cofins não incidem na fonte. Em certas operações, quem recolhe é a própria beneficiária da comissão.",
+  "fundamento": "RIR, art. 718, I; IN SRF 153/1987 (até 2026); IN RFB 2.356/2026, art. 85 (desde 2027)",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "10.02",
+  "resultado": "sujeito",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "comissões e corretagens"
+  ],
+  "ressalva": "Retém só o IRRF de 1,5%, sobre a comissão. CSLL, PIS e Cofins não incidem na fonte. Em certas operações, quem recolhe é a própria beneficiária da comissão.",
+  "fundamento": "RIR, art. 718, I; IN SRF 153/1987 (até 2026); IN RFB 2.356/2026, art. 85 (desde 2027)",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "10.03",
+  "resultado": "sujeito",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "comissões e corretagens"
+  ],
+  "ressalva": "Retém só o IRRF de 1,5%, sobre a comissão. CSLL, PIS e Cofins não incidem na fonte.",
+  "fundamento": "RIR, art. 718, I",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "10.04",
+  "resultado": "sujeito",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "comissões e corretagens"
+  ],
+  "ressalva": "Retém só o IRRF de 1,5%, sobre a comissão. CSLL, PIS e Cofins não incidem na fonte.",
+  "fundamento": "RIR, art. 718, I",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "10.05",
+  "resultado": "sujeito",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "comissões e corretagens"
+  ],
+  "ressalva": "Retém só o IRRF de 1,5%, sobre a comissão. CSLL, PIS e Cofins não incidem na fonte. Em certas operações, quem recolhe é a própria beneficiária da comissão.",
+  "fundamento": "RIR, art. 718, I; IN SRF 153/1987 (até 2026); IN RFB 2.356/2026, art. 85 (desde 2027)",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "10.06",
+  "resultado": "depende",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "comissões e corretagens"
+  ],
+  "ressalva": "Retém só o IRRF de 1,5%, sobre a comissão. CSLL, PIS e Cofins não incidem na fonte. Agenciamento marítimo só retém sobre a comissão de intermediação.",
+  "fundamento": "RIR, art. 718, I; SC Cosit 162/2018",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "10.07",
+  "resultado": "sujeito",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "comissões e corretagens"
+  ],
+  "ressalva": "Retém só o IRRF de 1,5%, sobre a comissão. CSLL, PIS e Cofins não incidem na fonte.",
+  "fundamento": "RIR, art. 718, I",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "10.08",
+  "resultado": "sujeito",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "comissões e corretagens",
+   "propaganda e publicidade"
+  ],
+  "ressalva": "Retém só o IRRF de 1,5%, sobre a comissão. CSLL, PIS e Cofins não incidem na fonte. Quem recolhe o IRRF é a agência de publicidade.",
+  "fundamento": "RIR, art. 718, I e II e § 1º; IN RFB 2.356/2026, art. 81 (desde 2027)",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "10.09",
+  "resultado": "sujeito",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "comissões e corretagens"
+  ],
+  "ressalva": "Retém só o IRRF de 1,5%, sobre a comissão. CSLL, PIS e Cofins não incidem na fonte.",
+  "fundamento": "RIR, art. 718, I",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "10.10",
+  "resultado": "depende",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "comissões e corretagens"
+  ],
+  "ressalva": "Retém só o IRRF de 1,5%, sobre a comissão. CSLL, PIS e Cofins não incidem na fonte. A distribuição sem intermediação não consta do rol.",
+  "fundamento": "RIR, art. 718, I",
+  "confirmado": false,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só a entrega de produtos com cessão de mão de obra.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, IX",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "11.01",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Fornecimento de manobristas é locação de mão de obra e retém.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só com equipe de manobra à disposição da tomadora.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XVI",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "11.02",
+  "resultado": "sujeito",
+  "naturezas": [
+   "segurança",
+   "vigilância"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "RIR, art. 716; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Monitoramento eletrônico não retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 111, II e parágrafo único",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "11.03",
+  "resultado": "sujeito",
+  "naturezas": [
+   "segurança"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "RIR, art. 716; IN SRF 459/2004, art. 1º, § 2º, III; IN RFB 2.356/2026, art. 8º, III",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 111, II",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "11.04",
+  "resultado": "depende",
+  "naturezas": [
+   "locação de mão de obra"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Armazenagem não retém. Equipe de carga e descarga à disposição da tomadora é locação de mão de obra e retém.",
+  "fundamento": "RIR, art. 716; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Recepção, triagem, movimentação e acondicionamento, com equipe à disposição.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, III e XX",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "11.05",
+  "resultado": "depende",
+  "naturezas": [
+   "segurança"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Monitoramento e bloqueio de veículos com auxílio ao resgate é segurança e retém. Mero fornecimento de localização exige análise.",
+  "fundamento": "IN RFB 2.356/2026, art. 8º, III (desde 2027); SC Cosit 98/2018",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "Monitoramento eletrônico está expressamente excluído.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 111, parágrafo único",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "12.01",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "12.02",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "12.03",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "12.04",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "12.05",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "12.06",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "12.07",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só a promoção de eventos com cessão de mão de obra.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXI",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "12.08",
+  "resultado": "depende",
+  "naturezas": [
+   "organização de feiras e congressos"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Só retém a organização de feira, congresso, seminário ou evento congênere. Show e espetáculo não constam do rol.",
+  "fundamento": "RIR, art. 714, § 1º, XXVII; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só a promoção de eventos com cessão de mão de obra.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXI",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "12.09",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "12.10",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "12.11",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só a promoção de eventos com cessão de mão de obra.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXI",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "12.12",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "12.13",
+  "resultado": "depende",
+  "naturezas": [
+   "organização de feiras e congressos"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Só retém a organização de feira, congresso, seminário ou evento congênere. Show e espetáculo não constam do rol.",
+  "fundamento": "RIR, art. 714, § 1º, XXVII; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só a promoção de eventos com cessão de mão de obra.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXI",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "12.14",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "12.15",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só a promoção de eventos com cessão de mão de obra.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXI",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "12.16",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "12.17",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só a promoção de eventos com cessão de mão de obra.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXI",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "13.02",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "13.03",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "13.04",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Só a digitalização feita para preparar dados para processamento.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 111, VI",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "13.05",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "14.01",
+  "resultado": "depende",
+  "naturezas": [
+   "manutenção",
+   "conserto isolado"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Manutenção retém contribuições desde já e IRRF só a partir de 2027. Conserto isolado de bem defeituoso não retém.",
+  "fundamento": "Lei 10.833/2003, art. 30; IN SRF 459/2004, art. 1º, § 2º, II; SC Cosit 190/2026 e 391/2017; IN RFB 2.356/2026, arts. 2º, III, e 8º, II",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só com equipe mantida à disposição da tomadora. Serviço feito na oficina da prestadora não retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XIV, e 114, VI",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "14.02",
+  "resultado": "depende",
+  "naturezas": [
+   "manutenção",
+   "conserto isolado"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Manutenção retém contribuições desde já e IRRF só a partir de 2027. Conserto isolado de bem defeituoso não retém. Assistência técnica ligada a produto do próprio prestador está excluída dos serviços profissionais.",
+  "fundamento": "Lei 10.833/2003, art. 30; IN SRF 459/2004, art. 1º, § 2º, II; SC Cosit 190/2026 e 391/2017; IN RFB 2.356/2026, arts. 2º, III, e 8º, II; RIR, art. 714, § 1º, VI",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só com equipe mantida à disposição da tomadora. Serviço feito na oficina da prestadora não retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XIV, e 114, VI",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "14.03",
+  "resultado": "depende",
+  "naturezas": [
+   "manutenção",
+   "conserto isolado"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Manutenção retém contribuições desde já e IRRF só a partir de 2027. Conserto isolado de bem defeituoso não retém.",
+  "fundamento": "Lei 10.833/2003, art. 30; IN SRF 459/2004, art. 1º, § 2º, II; SC Cosit 190/2026 e 391/2017; IN RFB 2.356/2026, arts. 2º, III, e 8º, II",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só com equipe mantida à disposição da tomadora. Serviço feito na oficina da prestadora não retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XIV, e 114, VI",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "14.04",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Pode ser tida como manutenção de veículo ou como beneficiamento; não conferido.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "14.05",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Reúne beneficiamento, que não consta do rol, e restauração ou pintura, que podem ser manutenção.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só acabamento ou acondicionamento com cessão de mão de obra; serviço no estabelecimento da prestadora não retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, I a III, e 114, VI",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "14.06",
+  "resultado": "depende",
+  "naturezas": [
+   "manutenção",
+   "construção civil"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Instalação e montagem não constam pelo nome do rol. Retém se fizer parte de contrato de manutenção.",
+  "fundamento": "IN RFB 2.356/2026, art. 2º, III (desde 2027); Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Montagem com cessão de mão de obra. Se agregada a edificação, segue a construção civil.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XV, e 130",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "14.07",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "14.08",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "14.09",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "14.10",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Lavagem de roupas não corresponde à limpeza de edificações; não localizei solução de consulta.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "14.11",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Pode ser conserto isolado ou manutenção; não conferido.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "14.12",
+  "resultado": "depende",
+  "naturezas": [
+   "manutenção",
+   "conserto isolado"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Manutenção retém contribuições desde já e IRRF só a partir de 2027. Conserto isolado de bem defeituoso não retém.",
+  "fundamento": "Lei 10.833/2003, art. 30; IN SRF 459/2004, art. 1º, § 2º, II; SC Cosit 190/2026 e 391/2017; IN RFB 2.356/2026, arts. 2º, III, e 8º, II",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só com equipe mantida à disposição da tomadora. Serviço feito na oficina da prestadora não retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XIV, e 114, VI",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "14.13",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Reparo habitual em imóvel pode ser conservação.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_conferido",
+  "ressalva_inss": "Se integrar obra ou edificação, segue a construção civil; confeccionar móvel na oficina não retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, e 130",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "14.14",
+  "resultado": "depende",
+  "naturezas": [
+   "locação de mão de obra"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Içamento não consta do rol. Fornecimento de operador à disposição da tomadora pode ser locação de mão de obra.",
+  "fundamento": "RIR, art. 716; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Operação de guindaste com cessão de mão de obra. Transporte de cargas não retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XVI, e 114, V",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "15.01",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "comissões e corretagens"
+  ],
+  "ressalva": "Administração de consórcio está excluída dos serviços profissionais. Cartões seguem a regra das comissões, com recolhimento pela administradora.",
+  "fundamento": "RIR, art. 714, § 1º, I, e art. 718, I; IN RFB 2.356/2026, art. 85, VI",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "15.02",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Tarifa bancária sem serviço do rol. Serviço do rol prestado por banco retém.",
+  "fundamento": "SC Cosit 9/2025; RIR, art. 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "15.03",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Tarifa bancária sem serviço do rol. Serviço do rol prestado por banco retém.",
+  "fundamento": "SC Cosit 9/2025; RIR, art. 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "15.04",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Tarifa bancária sem serviço do rol. Serviço do rol prestado por banco retém.",
+  "fundamento": "SC Cosit 9/2025; RIR, art. 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "15.05",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Cadastro pode integrar seleção de riscos; não conferido.",
+  "fundamento": "SC Cosit 9/2025; RIR, art. 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "15.06",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Reúne tarifas e coleta de valores; a coleta pode ser transporte de valores.",
+  "fundamento": "SC Cosit 9/2025; RIR, art. 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "15.07",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Tarifa bancária sem serviço do rol. Serviço do rol prestado por banco retém.",
+  "fundamento": "SC Cosit 9/2025; RIR, art. 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "15.08",
+  "resultado": "depende",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "assessoria creditícia"
+  ],
+  "ressalva": "Só retém a parte que for assessoria creditícia, gestão de crédito ou seleção de riscos.",
+  "fundamento": "SC Cosit 9/2025; RIR, art. 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "15.09",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Tarifa bancária sem serviço do rol. Serviço do rol prestado por banco retém.",
+  "fundamento": "SC Cosit 9/2025; RIR, art. 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "15.10",
+  "resultado": "depende",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "assessoria creditícia"
+  ],
+  "ressalva": "Administração de contas a pagar e a receber retém. Mera cobrança não retém.",
+  "fundamento": "SC Cosit 9/2025; RIR, art. 723; Lei 10.833/2003, art. 30; SD Cosit 36/2008",
+  "confirmado": false,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só cobrança com cessão de mão de obra.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, IV",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "15.11",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Mera cobrança não é gestão de crédito.",
+  "fundamento": "SD Cosit 36/2008",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "15.12",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Custódia isolada não é segurança nem transporte de valores.",
+  "fundamento": "SC Cosit 98/2018 e 193/2021",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "15.13",
+  "resultado": "depende",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "comissões e corretagens"
+  ],
+  "ressalva": "Retém só o IRRF de 1,5%, sobre a comissão. CSLL, PIS e Cofins não incidem na fonte. Na corretagem de câmbio, quem recolhe é a própria beneficiária.",
+  "fundamento": "RIR, art. 718, I; IN SRF 153/1987 (até 2026); IN RFB 2.356/2026, art. 85 (desde 2027)",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "15.14",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Tarifa bancária sem serviço do rol. Serviço do rol prestado por banco retém.",
+  "fundamento": "SC Cosit 9/2025; RIR, art. 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "15.15",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Tarifa bancária sem serviço do rol. Serviço do rol prestado por banco retém.",
+  "fundamento": "SC Cosit 9/2025; RIR, art. 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "15.16",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Tarifa bancária sem serviço do rol. Serviço do rol prestado por banco retém.",
+  "fundamento": "SC Cosit 9/2025; RIR, art. 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "15.17",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Tarifa bancária sem serviço do rol. Serviço do rol prestado por banco retém.",
+  "fundamento": "SC Cosit 9/2025; RIR, art. 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "15.18",
+  "resultado": "depende",
+  "naturezas": [
+   "avaliação e perícia",
+   "análises técnicas",
+   "advocacia"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Só retêm a avaliação, a vistoria e a análise técnica ou jurídica cobradas como serviço.",
+  "fundamento": "SC Cosit 9/2025; RIR, art. 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "16.01",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só o fretamento ou a operação com veículo e motorista à disposição da tomadora.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XVIII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "16.02",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Transporte de passageiros à disposição da tomadora. Transporte de cargas não retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XVIII, e 114, V",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.01",
+  "resultado": "depende",
+  "naturezas": [
+   "assessoria e consultoria técnica",
+   "consultoria",
+   "pesquisa em geral",
+   "análises técnicas"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Retém quando inerente ao exercício de profissão. Cadastro e fornecimento de dados exigem análise.",
+  "fundamento": "RIR, art. 714, § 1º, IV, VI, XII e XXVIII; SC Cosit 50/2014",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.02",
+  "resultado": "depende",
+  "naturezas": [
+   "tradução ou interpretação comercial",
+   "locação de mão de obra"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Tradução e interpretação retêm 1,5%. Equipe administrativa à disposição da tomadora é locação e retém 1%. Teleatendimento como objeto exclusivo não retém contribuições.",
+  "fundamento": "RIR, arts. 714, § 1º, XXXVIII, e 716; SC Cosit 186/2015",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Digitação retém também na empreitada. Secretaria, expediente, recepção e teleatendimento só na cessão.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, V, e 112, XIX, XXII e XXIV",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.03",
+  "resultado": "sujeito",
+  "naturezas": [
+   "planejamento",
+   "consultoria"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "RIR, art. 714, § 1º, XXIX e XII; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.04",
+  "resultado": "sujeito",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "comissões e corretagens"
+  ],
+  "ressalva": "Retém só o IRRF de 1,5%, sobre a comissão. CSLL, PIS e Cofins não incidem na fonte.",
+  "fundamento": "RIR, art. 718, I; SC Cosit 24/2013 e 50/2014; SC Disit/SRRF08 8.048/2018",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.05",
+  "resultado": "sujeito",
+  "naturezas": [
+   "locação de mão de obra"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "RIR, art. 716; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Trabalho temporário e cessão retêm. Confirmar se o serviço executado consta dos arts. 111 e 112.",
+  "fundamento_inss": "Lei 8.212/1991, art. 31, § 4º; IN RFB 2.110/2022, arts. 108 a 112",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.06",
+  "resultado": "sujeito",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "propaganda e publicidade"
+  ],
+  "ressalva": "Retém só o IRRF de 1,5%, recolhido pela agência, sem os valores repassados a rádio, televisão, jornais e revistas. CSLL, PIS e Cofins não incidem na fonte.",
+  "fundamento": "RIR, art. 718, II e § 1º; IN SRF 123/1992 (até 2026, não lida); IN RFB 2.356/2026, art. 81 (desde 2027)",
+  "confirmado": false,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só a promoção de vendas com cessão de mão de obra.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXI",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.08",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Consultoria cobrada em separado retém.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.09",
+  "resultado": "sujeito",
+  "naturezas": [
+   "avaliação e perícia",
+   "análises técnicas"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "RIR, art. 714, § 1º, IX e IV; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.10",
+  "resultado": "sujeito",
+  "naturezas": [
+   "organização de feiras e congressos"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "RIR, art. 714, § 1º, XXVII; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só a promoção de eventos com cessão de mão de obra.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXI",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.11",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Festa e bufê não são feira nem congresso; não conferido.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "so_cessao",
+  "ressalva_inss": "Copa ou promoção de eventos, com cessão de mão de obra.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, VI e XXI",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.12",
+  "resultado": "sujeito",
+  "naturezas": [
+   "administração de bens ou negócios"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Consórcios e fundos mútuos para aquisição de bens estão excluídos.",
+  "fundamento": "RIR, art. 714, § 1º, I; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.13",
+  "resultado": "sujeito",
+  "naturezas": [
+   "leilão"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "A retenção cabe a quem paga a remuneração do leiloeiro pessoa jurídica.",
+  "fundamento": "RIR, art. 714, § 1º, XXIII; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.14",
+  "resultado": "sujeito",
+  "naturezas": [
+   "advocacia"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "RIR, art. 714, § 1º, II; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.15",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Arbitragem não consta pelo nome; a aproximação com advocacia ou perícia exige análise.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.16",
+  "resultado": "sujeito",
+  "naturezas": [
+   "auditoria"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "RIR, art. 714, § 1º, VIII; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.17",
+  "resultado": "sujeito",
+  "naturezas": [
+   "consultoria",
+   "assessoria e consultoria técnica"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Enquadramento por aproximação.",
+  "fundamento": "RIR, art. 714, § 1º, XII e VI; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.18",
+  "resultado": "sujeito",
+  "naturezas": [
+   "cálculo em geral"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "RIR, art. 714, § 1º, XI; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.19",
+  "resultado": "sujeito",
+  "naturezas": [
+   "contabilidade"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "RIR, art. 714, § 1º, XIII; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.20",
+  "resultado": "sujeito",
+  "naturezas": [
+   "consultoria",
+   "economia"
+  ],
+  "naturezas_a_criar": [
+   "assessoria creditícia"
+  ],
+  "ressalva": "Assessoria de crédito retém pela mesma alíquota, com código 5944.",
+  "fundamento": "RIR, art. 714, § 1º, XII e XV; Lei 10.833/2003, art. 30; RIR, art. 723",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.21",
+  "resultado": "sujeito",
+  "naturezas": [
+   "estatística"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "RIR, art. 714, § 1º, XIX; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.22",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Cobrança extrajudicial não retém. Se incluir administração de contas a receber ou gestão de crédito, retém.",
+  "fundamento": "SD Cosit 36/2008",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só com cessão de mão de obra.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, IV",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.23",
+  "resultado": "sujeito",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "assessoria creditícia"
+  ],
+  "ressalva": "Retém IRRF de 1,5% (código 5944) e contribuições, só sobre a comissão pelo serviço. A compra de títulos não retém.",
+  "fundamento": "RIR, art. 723; Lei 10.833/2003, art. 30; IN RFB 2.356/2026, art. 78 (desde 2027)",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.24",
+  "resultado": "depende",
+  "naturezas": [
+   "ensino e treinamento"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Retém quando a palestra for ensino ou treinamento profissional.",
+  "fundamento": "RIR, art. 714, § 1º, XVIII; SC Cosit 50/2014",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só com cessão de mão de obra. Dispensada quando prestada pessoalmente pelos sócios, sem empregados.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, X, e 115, III",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "17.25",
+  "resultado": "depende",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "propaganda e publicidade"
+  ],
+  "ressalva": "Paga a veículo de rádio, televisão, jornal ou revista, não retém. Nos demais meios, exige análise. Só há IRRF; CSLL, PIS e Cofins não incidem na fonte.",
+  "fundamento": "RIR, art. 718, II e § 1º",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "18.01",
+  "resultado": "depende",
+  "naturezas": [
+   "avaliação e perícia"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "A inspeção e a avaliação de riscos retêm como avaliação e perícia. As demais etapas exigem análise.",
+  "fundamento": "RIR, art. 714, § 1º, IX; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "19.01",
+  "resultado": "depende",
+  "naturezas": [],
+  "naturezas_a_criar": [
+   "comissões e corretagens"
+  ],
+  "ressalva": "Retém só o IRRF de 1,5%, sobre a comissão. CSLL, PIS e Cofins não incidem na fonte.",
+  "fundamento": "RIR, art. 718, I",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "20.01",
+  "resultado": "depende",
+  "naturezas": [
+   "locação de mão de obra"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Serviço portuário não consta pelo nome; a cessão de equipe pode ser locação de mão de obra.",
+  "fundamento": "RIR, art. 716; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Movimentação de cargas e operação de terminal com equipe à disposição. Trabalho avulso por sindicato ou órgão gestor não retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XVII e XX, e 114, I",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "20.02",
+  "resultado": "depende",
+  "naturezas": [
+   "limpeza",
+   "segurança",
+   "locação de mão de obra"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Serviço auxiliar ao transporte aéreo retém 1% de IRRF e as contribuições. Tarifa de uso do aeroporto não.",
+  "fundamento": "RIR, art. 716; SC Cosit 78/2016",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Movimentação de cargas e operação de terminal com equipe à disposição. Trabalho avulso por sindicato ou órgão gestor não retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XVII e XX, e 114, I",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "20.03",
+  "resultado": "depende",
+  "naturezas": [
+   "locação de mão de obra"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Terminal não consta pelo nome; a cessão de equipe pode ser locação de mão de obra.",
+  "fundamento": "RIR, art. 716; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Movimentação de cargas e operação de terminal com equipe à disposição. Trabalho avulso por sindicato ou órgão gestor não retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XVII e XX, e 114, I",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "21.01",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "O titular do cartório é pessoa física; a hipótese é estranha a este módulo.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "22.01",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Pedágio cobrado do usuário não é serviço do rol.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Só a operação de pedágio contratada com cessão de mão de obra.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XVII",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "23.01",
+  "resultado": "depende",
+  "naturezas": [
+   "desenho técnico"
+  ],
+  "naturezas_a_criar": [
+   "propaganda e publicidade"
+  ],
+  "ressalva": "Desenho industrial é tratado como desenho técnico por aproximação. Peça publicitária segue a regra da publicidade.",
+  "fundamento": "RIR, art. 714, § 1º, XIV; Lei 10.833/2003, art. 30; RIR, art. 718, II",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "24.01",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "25.01",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "25.02",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "25.03",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "25.04",
+  "resultado": "depende",
+  "naturezas": [
+   "conservação"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Conservação de cemitério contratada por empresa retém.",
+  "fundamento": "RIR, art. 716; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Conservação de área de uso comum.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 111, I",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "25.05",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "26.01",
+  "resultado": "depende",
+  "naturezas": [
+   "transporte de valores"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Só o transporte de valores retém. Correspondência e encomenda não.",
+  "fundamento": "ADN Cosit 6/2000; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "so_cessao",
+  "ressalva_inss": "Entrega de contas, documentos e produtos, com cessão de mão de obra. Transporte de cargas não retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, IX e XI, e 114, V",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "27.01",
+  "resultado": "sujeito",
+  "naturezas": [
+   "assistência social"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Verificar imunidade ou isenção da prestadora.",
+  "fundamento": "RIR, art. 714, § 1º, VII; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "28.01",
+  "resultado": "sujeito",
+  "naturezas": [
+   "avaliação e perícia"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "RIR, art. 714, § 1º, IX; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "29.01",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Biblioteconomia não consta pelo nome do rol.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "30.01",
+  "resultado": "sujeito",
+  "naturezas": [
+   "biologia e biomedicina",
+   "química"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Biotecnologia é enquadrada por aproximação.",
+  "fundamento": "RIR, art. 714, § 1º, X e XXXIII; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "31.01",
+  "resultado": "depende",
+  "naturezas": [
+   "engenharia",
+   "análises técnicas",
+   "manutenção"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Depende do serviço: análise técnica e engenharia retêm 1,5%; manutenção segue regra própria.",
+  "fundamento": "RIR, art. 714, § 1º, XVII e IV; IN RFB 2.356/2026, art. 2º, III (desde 2027); Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_conferido",
+  "ressalva_inss": "Manutenção só na cessão; edificações seguem a construção civil.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XIV, e 130",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "32.01",
+  "resultado": "sujeito",
+  "naturezas": [
+   "desenho técnico"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "RIR, art. 714, § 1º, XIV; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "33.01",
+  "resultado": "sujeito",
+  "naturezas": [
+   "serviço de despachante"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "O reembolso de despesas pagas em nome do cliente exige análise.",
+  "fundamento": "RIR, art. 714, § 1º, XXXVI; SC Cosit 162/2018",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "34.01",
+  "resultado": "nao_conferido",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "Investigação particular não consta pelo nome do rol; a aproximação com segurança não foi conferida.",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": false,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "35.01",
+  "resultado": "depende",
+  "naturezas": [
+   "relações públicas",
+   "assessoria e consultoria técnica"
+  ],
+  "naturezas_a_criar": [],
+  "ressalva": "Relações públicas e assessoria de imprensa retêm. Reportagem e jornalismo não constam pelo nome do rol.",
+  "fundamento": "RIR, art. 714, § 1º, XXXV e VI; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "36.01",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "37.01",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "38.01",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "39.01",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ },
+ {
+  "codigo": "40.01",
+  "resultado": "fora_do_rol",
+  "naturezas": [],
+  "naturezas_a_criar": [],
+  "ressalva": "",
+  "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
+  "confirmado": true,
+  "inss": "nao_consta",
+  "ressalva_inss": "",
+  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "correspondencia": "interpretacao"
+ }
+]

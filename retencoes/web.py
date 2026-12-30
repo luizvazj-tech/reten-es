@@ -9,7 +9,7 @@ from flask import Flask, Response, abort, flash, g, redirect, render_template, r
 
 from .armazenamento import Banco
 from .cadastros import VINCULOS
-from .consulta import REGIMES, TOMADORES, VINCULOS as FORMAS, Servicos, consultar, perguntas
+from .consulta import INTERPRETACAO, REGIMES, TOMADORES, VINCULOS as FORMAS, Servicos, consultar, perguntas
 from .importacao import LoteRecusado, ler, modelo, orientacoes, valor as ler_valor
 from .regras import CAMINHO, Catalogo
 
@@ -210,7 +210,9 @@ def criar(banco=None, regras=None, chave=None, https=None):
     @app.get("/consulta")
     def consulta():
         a = request.args
-        em = a.get("data") or datetime.now(BRASILIA).date().isoformat()
+        emissao = a.get("emissao") or datetime.now(BRASILIA).date().isoformat()
+        pagamento = a.get("pagamento") or emissao
+        datas = {"emissao": emissao, "pagamento": pagamento, "credito": a.get("credito") or pagamento}
         opcoes = {"tomador": [c for c, *_ in TOMADORES], "regime": ["", *(c for c, *_ in REGIMES)], "forma": ["", *FORMAS]}
         escolhas = {c: a.get(c, validas[0]) for c, validas in opcoes.items()}
         respostas = {c: {"sim": True, "nao": False}.get(a.get(c)) for c, _ in perguntas()}
@@ -218,8 +220,8 @@ def criar(banco=None, regras=None, chave=None, https=None):
             abort(400)
         texto, erro, servico, sugestoes, hipoteses, montante = a.get("servico", "").strip(), "", None, [], [], None
         try:
-            if not 2026 <= date.fromisoformat(em).year <= 2099:
-                erro = "O sistema tem regras a partir de 1º/01/2026. Informe uma data entre 2026 e 2099."
+            if any(not 2026 <= date.fromisoformat(d).year <= 2099 for d in datas.values()):
+                erro = "O sistema tem regras a partir de 1º/01/2026. Informe datas entre 2026 e 2099."
         except ValueError:
             abort(400)
         if a.get("valor", "").strip():
@@ -232,8 +234,8 @@ def criar(banco=None, regras=None, chave=None, https=None):
         if texto and not erro:
             servico, sugestoes = servicos.procurar(texto)
             if servico:
-                hipoteses = consultar(servico, em, catalogo, escolhas["tomador"], escolhas["regime"] or None, escolhas["forma"] or None, montante, respostas)
-        return render_template("consulta.html", texto=texto, erro=erro, servico=servico, sugestoes=sugestoes, hipoteses=hipoteses, em=em, montante=montante,
+                hipoteses = consultar(servico, datas, catalogo, escolhas["tomador"], escolhas["regime"] or None, escolhas["forma"] or None, montante, respostas)
+        return render_template("consulta.html", texto=texto, erro=erro, servico=servico, sugestoes=sugestoes, hipoteses=hipoteses, datas=datas, interpretacao=INTERPRETACAO, montante=montante,
                                escolhas=escolhas, respostas=respostas, perguntas=perguntas(), servicos=servicos.todos(), regimes=REGIMES,
                                tomadores=TOMADORES, formas=FORMAS, grupos=catalogo.grupos, tem_codigos=bool(servicos.codigos))
 

@@ -4,7 +4,7 @@
 {% macro resposta(r) %}
 <div class="resposta">
 {% if r.formas %}<p class="fraco">{{ r.formas|join(', ') }}</p>{% endif %}
-<p><span class="etiqueta {{ {'reter': 'retem', 'inconclusivo': 'aberto'}.get(r.situacao, 'livre') }}">{{ taxa(r) }}</span>{% if r.aviso %} <span class="etiqueta maior">Com aviso</span>{% endif %}{% if r.valor is not none and montante %} R$&nbsp;{{ r.valor|reais }}{% endif %}</p>
+<p><span class="etiqueta {{ 'depende' if r.texto == 'Depende:' else {'reter': 'retem', 'inconclusivo': 'aberto'}.get(r.situacao, 'livre') }}">{{ taxa(r) }}</span>{% if r.aviso %} <span class="etiqueta maior">Com aviso</span>{% endif %}{% if r.valor is not none and montante %} R$&nbsp;{{ r.valor|reais }}{% endif %}</p>
 {% if r.fundamento %}<p class="fraco">{{ r.fundamento }}</p>{% endif %}
 {% for m in r.motivos %}<p class="fraco">{{ m }}</p>{% endfor %}
 {% if r.aviso or r.mudancas or r.componentes %}
@@ -23,10 +23,12 @@
 <div class="inteiro"><label for="servico">{% if tem_codigos %}Código da LC nº 116/2003 ou nome do serviço{% else %}Nome do serviço{% endif %}</label>
 <input id="servico" name="servico" list="servicos" value="{{ texto }}" required maxlength="300" autocomplete="off">
 <datalist id="servicos">{% for s in servicos %}<option value="{{ s.nome|truncate(110) }}">{% endfor %}</datalist></div>
-<div><label for="regime">Regime do prestador</label><select id="regime" name="regime"><option value="">Todos os regimes</option>{% for c, n, _, _ in regimes %}<option value="{{ c }}"{% if escolhas.regime == c %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+<div><label for="regime">Regime do prestador</label><select id="regime" name="regime"><option value="">Todos os regimes</option>{% for c, n, _ in regimes %}<option value="{{ c }}"{% if escolhas.regime == c %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
 <div><label for="tomador">Regime do tomador</label><select id="tomador" name="tomador">{% for c, n, _ in tomadores %}<option value="{{ c }}"{% if escolhas.tomador == c %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
 <div><label for="forma">Forma de contratação</label><select id="forma" name="forma"><option value="">Mostrar todas</option>{% for c, n in formas.items() %}<option value="{{ c }}"{% if escolhas.forma == c %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
-<div><label for="data">Data da nota e do pagamento</label><input id="data" type="date" name="data" value="{{ em }}" min="2026-01-01" max="2099-12-31" required></div>
+<div><label for="emissao">Emissão da nota</label><input id="emissao" type="date" name="emissao" value="{{ datas.emissao }}" min="2026-01-01" max="2099-12-31" required></div>
+<div><label for="pagamento">Pagamento, se em outra data</label><input id="pagamento" type="date" name="pagamento" value="{{ request.args.get('pagamento', '') }}" min="2026-01-01" max="2099-12-31"></div>
+<div><label for="credito">Crédito contábil, se anterior</label><input id="credito" type="date" name="credito" value="{{ request.args.get('credito', '') }}" min="2026-01-01" max="2099-12-31"></div>
 <div><label for="valor">Valor (opcional)</label><input id="valor" name="valor" value="{{ request.args.get('valor', '') }}" inputmode="decimal" placeholder="8.400,00" maxlength="30"></div>
 <details class="inteiro"{% if respostas.values()|reject('none')|list %} open{% endif %}><summary>Responder às condições especiais</summary>
 <p class="fraco">O que ficar em “Não sei” é presumido na hipótese comum, e o resultado mostra o que mudaria.</p>
@@ -44,12 +46,12 @@
 {% elif servico %}
 <section class="resultado">
 <h2>{{ servico.nome[0]|upper }}{{ servico.nome[1:] }}</h2>
-<p class="fraco">Nota emitida, creditada e paga em {{ em|dia }}. Tomador: {{ (tomadores|selectattr(0, 'equalto', escolhas.tomador)|first)[1]|lower }}.</p>
-{% if servico.ressalva %}<p class="alerta">{{ servico.ressalva }}</p>{% endif %}
-{% if not servico.conferido %}<p class="alerta"><strong>Código ainda não conferido.</strong> A ligação deste código com as retenções depende de conferência em fonte oficial, e o sistema não afirma se há ou não retenção. Se o serviço corresponder a uma destas naturezas, consulte por ela: {% for n in servicos if not n.codigo %}<a href="{{ url_for('consulta', **dict(request.args.items(), servico=n.descricao)) }}">{{ n.descricao }}</a>{{ ', ' if not loop.last else '.' }}{% endfor %}</p>{% endif %}
+<p class="fraco">Nota emitida em {{ datas.emissao|dia }}, creditada em {{ datas.credito|dia }} e paga em {{ datas.pagamento|dia }}. Tomador: {{ (tomadores|selectattr(0, 'equalto', escolhas.tomador)|first)[1]|lower }}.</p>
+{% if servico.codigo %}{% if servico.ressalva %}<p class="alerta"><strong>{% if servico.resultado == 'depende' %}Só há retenção de IRRF e contribuições em certas hipóteses.{% elif servico.resultado == 'nao_conferido' %}Código não conferido para IRRF e contribuições.{% else %}Atenção.{% endif %}</strong> {{ servico.ressalva }}</p>{% endif %}
+<p class="fraco">{{ interpretacao }}</p>{% endif %}
 {% if hipoteses|length > 1 %}<p>Este código abrange mais de um serviço para fins de retenção. Use a tabela que corresponder ao caso.</p>{% endif %}
 {% for h in hipoteses %}
-{% if servico.codigo %}<h3>Se o serviço for {{ h.natureza }}</h3>{% endif %}
+{% if servico.codigo and h.natureza %}<h3>Se o serviço for {{ h.natureza }}</h3>{% endif %}
 {% if h.linhas|length == 1 %}
 <h3>{{ h.linhas[0].nome }}</h3>
 <div class="quadros">{% for celula in h.linhas[0].celulas %}<section class="cartao"><h3>{{ rotulo(grupos[loop.index0]) }}</h3>{% for r in celula %}{{ resposta(r) }}{% endfor %}</section>{% endfor %}</div>

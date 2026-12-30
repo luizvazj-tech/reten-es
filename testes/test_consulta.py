@@ -36,10 +36,80 @@ class Consulta(unittest.TestCase):
         self.assertEqual(self.servicos.procurar("xyz"), (None, []))
         self.assertEqual(self.servicos.procurar("  "), (None, []))
 
-    def test_codigo_nao_conferido_nunca_responde(self):
+    def celulas(self, codigo, dia="2027-03-10", regime="presumido", **k):
+        """[(hipótese, [respostas por tributo])]"""
+        return [(h["natureza"], h["linhas"][0]["celulas"]) for h in consultar(self.servicos.codigos[codigo], dia, self.cat, regime=regime, **k)]
+
+    def textos(self, *a, **k):
+        return [(n, [c[0]["texto"] for c in cs]) for n, cs in self.celulas(*a, **k)]
+
+    def test_codigo_sem_conferencia_nunca_responde_que_nao_retem(self):
         for s in self.servicos.codigos.values():
-            if not s.conferido:
-                self.assertEqual(consultar(s, "2027-03-10", self.cat), [])
+            for natureza, celulas in self.celulas(s.codigo):
+                irrf, csrf, inss = ([r["texto"] for r in c] for c in celulas)
+                if s.resultado == "nao_conferido":
+                    self.assertEqual((irrf, csrf), (["Não conferido"],) * 2, s.codigo)
+                elif natureza in s.a_criar:
+                    self.assertEqual((irrf, csrf), (["Regra pendente"],) * 2, s.codigo)
+                if s.inss == "nao_conferido":
+                    self.assertEqual(inss, ["Não conferido"], s.codigo)
+                if s.resultado == "depende":
+                    self.assertNotIn("Retém", irrf + csrf + inss, s.codigo)
+                if s.resultado == "fora_do_rol":
+                    self.assertFalse({"Retém", "Depende:"} & set(irrf + csrf), s.codigo)
+                if s.inss == "nao_consta":
+                    self.assertEqual(set(inss), {"Exige análise", "Não retém"}, s.codigo)
+
+    def test_inss_segue_o_rol_do_codigo(self):
+        for s in self.servicos.codigos.values():
+            for forma in VINCULOS:
+                for natureza, celulas in self.celulas(s.codigo, vinculo=forma):
+                    r = celulas[2][0]
+                    retem = r["aliquota"] is not None
+                    if retem:
+                        self.assertEqual(r["aliquota"], D("0.11"))
+                        self.assertIn(s.fundamento_inss, r["fundamento"])
+                    if forma == "sem_cessao" or s.inss in ("nao_consta", "nao_conferido"):
+                        self.assertFalse(retem, (s.codigo, forma))
+                    elif s.inss == "so_cessao" and natureza not in ("construção civil", "locação de mão de obra"):
+                        self.assertEqual(retem, forma == "cessao_de_mao_de_obra", (s.codigo, natureza, forma))
+                    elif s.inss == "cessao_ou_empreitada" and natureza != "locação de mão de obra" and forma != "empreitada_total":
+                        self.assertTrue(retem, (s.codigo, natureza, forma))
+
+    def test_casos_por_codigo(self):
+        cessao = dict(vinculo="cessao_de_mao_de_obra")
+        self.assertEqual(self.textos("7.10", **cessao)[0], ("limpeza", ["Retém"] * 3))
+        self.assertEqual(self.textos("17.14", vinculo="sem_cessao"), [("advocacia", ["Retém", "Retém", "Não retém"])])
+        self.assertEqual(self.textos("6.01", vinculo="sem_cessao"), [("", ["Não retém"] * 3)])
+        self.assertEqual(self.textos("6.01", **cessao)[0][1], ["Exige análise"] * 3)
+        self.assertEqual(self.textos("7.02", vinculo="empreitada_parcial"), [("construção civil", ["Não retém", "Não retém", "Retém"])])
+        self.assertEqual(self.textos("14.01", "2026-12-10", vinculo="sem_cessao"), [("manutenção", ["Não retém", "Depende:", "Não retém"]), ("conserto isolado", ["Não retém"] * 3)])
+        self.assertEqual(self.textos("1.03", vinculo="empreitada_parcial"), [("", ["Não conferido", "Não conferido", "Depende:"])])
+
+    def test_mei_e_simples_por_codigo(self):
+        for s in self.servicos.codigos.values():
+            for regime in ("mei", "simples"):
+                for _, celulas in self.celulas(s.codigo, regime=regime, vinculo="sem_cessao"):
+                    self.assertEqual({c[0]["texto"] for c in celulas[:2]}, {"Não retém"}, (s.codigo, regime))
+        inss = self.celulas("14.01", regime="mei")[0][1][2][0]
+        self.assertEqual(inss["texto"], "Não retém")
+        self.assertIn("encargo", inss["aviso"])
+
+    def test_datas_distintas(self):
+        datas = {"emissao": "2026-12-10", "credito": "2026-12-20", "pagamento": "2027-03-05"}
+        irrf, csrf, _ = self.celulas("14.01", datas, vinculo="sem_cessao")[0][1]
+        self.assertEqual((irrf[0]["texto"], csrf[0]["aliquota"]), ("Não retém", D("0.01")))
+
+    def test_tabela_invalida_e_recusada(self):
+        import tempfile
+        from pathlib import Path
+        from retencoes.consulta import LIGACOES
+        original = json.loads(LIGACOES.read_text(encoding="utf-8"))
+        for troca in ({"naturezas": ["inexistente"]}, {"codigo": "3.01"}, {"resultado": "talvez"}, {"fundamento": ""}, {"codigo": "1.02"}, {"naturezas": []}):
+            with tempfile.TemporaryDirectory() as pasta, self.subTest(troca), self.assertRaises(ValueError):
+                p = Path(pasta) / "t.json"
+                p.write_text(json.dumps([{**original[0], **troca}, *original[1:]]), encoding="utf-8")
+                Servicos(self.cat, ligacoes=p)
 
     def test_regimes_e_tributos(self):
         l = self.linhas("limpeza", vinculo="cessao_de_mao_de_obra")
@@ -94,20 +164,23 @@ class TelaDeConsulta(test_web.Telas):
 
     def test_tela(self):
         c = self.entrar("leo")
-        p = c.get("/consulta?servico=limpeza&data=2027-01-10").text
+        p = c.get("/consulta?servico=limpeza&emissao=2027-01-10").text
         for trecho in ("Lucro presumido ou lucro real", "Retém 4,65%", "Com aviso", "Retém 11%", "código de receita pendente"):
             self.assertIn(trecho, p)
         self.assertEqual(p.count('scope="row"'), len(REGIMES) - 1)
-        self.assertIn("R$&nbsp;126,00", c.get("/consulta?servico=medicina&regime=real&data=2027-01-10&valor=8.400,00").text)
+        self.assertIn("R$&nbsp;126,00", c.get("/consulta?servico=medicina&regime=real&emissao=2027-01-10&valor=8.400,00").text)
+        p = c.get("/consulta?servico=14.01&emissao=2027-01-10").text
+        for trecho in ("Só há retenção", "A correspondência é interpretação", "Se o serviço for manutenção", "Depende: 1%"):
+            self.assertIn(trecho, p)
         self.assertIn("Qual destes", c.get("/consulta?servico=ensino").text + c.get("/consulta?servico=vigil").text)
         self.assertIn("Nenhum serviço encontrado", c.get("/consulta?servico=%3Cscript%3E").text)
         self.assertNotIn("<script>", c.get("/consulta?servico=%3Cscript%3E").text)
 
     def test_entradas_invalidas(self):
         c = self.entrar("leo")
-        for q in ("data=xx", "regime=outro", "tomador=outro", "forma=outra"):
+        for q in ("emissao=xx", "credito=xx", "regime=outro", "tomador=outro", "forma=outra"):
             self.assertEqual(c.get(f"/consulta?servico=limpeza&{q}").status_code, 400)
-        for q in ("data=2025-01-01", "data=9999-12-31", "valor=abc", "valor=0", "valor=" + "9" * 30):
+        for q in ("emissao=2025-01-01", "pagamento=9999-12-31", "valor=abc", "valor=0", "valor=" + "9" * 30):
             r = c.get(f"/consulta?servico=limpeza&{q}")
             self.assertEqual((r.status_code, 'class="erro"' in r.text), (200, True), q)
         self.assertEqual(self.app.test_client().get("/consulta").status_code, 302)
@@ -116,7 +189,7 @@ class TelaDeConsulta(test_web.Telas):
         self.app = self.ficticia
         c = self.entrar("leo")
         nome = re.search(r'<option value="([^"]+)">', c.get("/consulta").text.split("datalist")[1])[1]
-        p = c.get("/consulta", query_string={"servico": nome, "data": "2026-12-10"}).text
+        p = c.get("/consulta", query_string={"servico": nome, "emissao": "2026-12-10"}).text
         self.assertIn("Demonstração", p)
         self.assertIn('class="matriz"', p)
         self.assertNotIn("Código da LC", p)

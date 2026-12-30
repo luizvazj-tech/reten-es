@@ -16,7 +16,7 @@ A nota é identificada por tomador, prestador, número e ano de emissão. O limi
 - `retencoes/auditoria.py`: confronto entre o que foi retido e o que foi apurado.
 - `retencoes/armazenamento.py`: gravação por escritório, histórico inalterável de apurações e registro de acessos.
 - `retencoes/importacao.py`: leitura da planilha de notas em CSV.
-- `retencoes/consulta.py`: consulta sem nota, por serviço, regime e tributo; `dados/lc116.json` traz a lista da LC nº 116/2003.
+- `retencoes/consulta.py`: consulta sem nota, por serviço, regime e tributo; `dados/lc116.json` traz a lista da LC nº 116/2003, e `dados/codigos-lc116.json`, a ligação de cada código com as retenções, que é interpretação.
 - `retencoes/web.py`, `telas/` e `estilo/`: telas de notas, importação, regras, histórico e memória de cálculo.
 
 ## Abrir o sistema

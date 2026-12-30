@@ -63,3 +63,5 @@ summary{cursor:pointer;color:var(--azul);font-weight:500;padding:6px 0}
 .quadros{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:12px}.quadros h3{margin-top:0}
 .sugestoes{padding-left:20px}.sugestoes li{padding:5px 0}
 @media(max-width:800px){.matriz,.matriz tbody,.matriz tr,.matriz th,.matriz td{display:block;width:auto!important}.matriz thead{display:none}.matriz tbody th{background:#e6f0f6}.matriz td::before{content:attr(data-tributo);display:block;font-weight:600;margin-bottom:8px}.perguntas{grid-template-columns:1fr}}
+.etiqueta.depende{background:#fde0c8;color:#7a2f00;outline:1px solid var(--ambar)}
+.resultado>.alerta{max-width:900px}
