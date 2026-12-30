@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Nota fictícia, para experimentar a auditoria. O INSS foi destacado com erro de propósito. -->
+<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01"><infNFSe Id="NFS0">
+<xLocEmi>São Paulo</xLocEmi><nNFSe>1</nNFSe><cLocIncid>3550308</cLocIncid>
+<emit><CNPJ>11222333000181</CNPJ><xNome>Limpeza Fictícia Ltda.</xNome><enderNac><cMun>3550308</cMun><UF>SP</UF></enderNac></emit>
+<valores><vBC>10000.00</vBC><pAliqAplic>5.00</pAliqAplic><vISSQN>500.00</vISSQN><vTotalRet>1965.00</vTotalRet><vLiq>8035.00</vLiq></valores>
+<DPS versao="1.01"><infDPS Id="DPS0"><tpAmb>2</tpAmb><dhEmi>2026-12-10T10:00:00-03:00</dhEmi><dCompet>2026-12-10</dCompet>
+<prest><CNPJ>11222333000181</CNPJ><regTrib><opSimpNac>1</opSimpNac><regEspTrib>0</regEspTrib></regTrib></prest>
+<toma><CNPJ>12ABC34501DE35</CNPJ><xNome>Tomadora Fictícia S.A.</xNome><end><endNac><cMun>3550308</cMun></endNac></end></toma>
+<serv><locPrest><cLocPrestacao>3550308</cLocPrestacao></locPrest><cServ><cTribNac>071001</cTribNac><xDescServ>Limpeza de escritório, exemplo fictício</xDescServ></cServ></serv>
+<valores><vServPrest><vServ>10000.00</vServ></vServPrest><trib><tribMun><tribISSQN>1</tribISSQN><tpRetISSQN>2</tpRetISSQN></tribMun>
+<tribFed><piscofins><tpRetPisCofins>3</tpRetPisCofins></piscofins><vRetCP>900.00</vRetCP><vRetIRRF>100.00</vRetIRRF><vRetCSLL>465.00</vRetCSLL></tribFed></trib></valores>
+</infDPS></DPS></infNFSe></NFSe>

@@ -1,0 +1,46 @@
+{% macro taxa(r) %}{% if r.aliquota is not none %}{{ r.texto }} {{ r.aliquota|percentual }}{% else %}{{ r.texto|replace(":", "") }}{% endif %}{% endmacro %}
+{% macro selo(r) %}<span class="etiqueta {{ 'depende' if r.texto == 'Depende:' else {'reter': 'retem', 'inconclusivo': 'aberto'}.get(r.situacao, 'livre') }}">{{ taxa(r) }}</span>{% endmacro %}
+{% macro resposta(r, com_valor=false) %}
+<div class="resposta">
+{% if r.formas %}<p class="fraco">{{ r.formas|join(', ') }}</p>{% endif %}
+<p>{{ selo(r) }}{% if r.aviso %} <span class="etiqueta maior">Com aviso</span>{% endif %}{% if r.valor is not none and com_valor %} R$&nbsp;{{ r.valor|reais }}{% endif %}</p>
+{% if r.fundamento %}<p class="fraco">{{ r.fundamento }}</p>{% endif %}
+{% for m in r.motivos %}<p class="fraco">{{ m }}</p>{% endfor %}
+{% if r.aviso or r.mudancas or r.componentes %}
+<details><summary>{{ 'Condições e detalhes' if r.mudancas else 'Aviso e detalhes' if r.aviso else 'Detalhes' }}</summary>
+{% for m in r.mudancas %}<p><strong>{{ taxa(m) }}</strong> se {{ m.se|join('; ou se ') }}.</p>{% endfor %}
+{% for c in r.componentes %}<p>{{ c.tributo }}: {{ c.aliquota|percentual }}, {% if c.codigo_receita %}código {{ c.codigo_receita }}{% else %}código de receita pendente{% endif %}.</p>{% endfor %}
+{% if r.aviso %}<p class="alerta"><strong>Aviso.</strong> {{ r.aviso }}</p>{% endif %}
+{% if r.regra %}<p class="fraco">Regra {{ r.regra }}</p>{% endif %}
+</details>{% endif %}
+{% if r.outras %}<details><summary>Outras hipóteses e observações</summary>{% for o in r.outras %}<p>{{ o }}</p>{% endfor %}</details>{% endif %}
+</div>
+{% endmacro %}
+{% macro quadro_iss(iss) %}{% set m = iss.municipio %}
+<h2 id="iss">ISS em {{ m.municipio }}</h2>
+<p class="fraco">Considera o serviço prestado em {{ m.municipio }}. {% if m.situacao == 'conferida' %}Lei municipal lida em fonte oficial{% if m.texto_ate %}, com alterações até {{ m.texto_ate|dia }}{% endif %}.{% endif %}</p>
+{% if m.situacao != 'conferida' %}<p class="alerta"><strong>{{ 'Lei municipal não conferida.' if m.situacao == 'nao_conferida' else 'Conferência parcial.' }}</strong> Confirme na lei municipal vigente antes de decidir.{% if m.texto_ate %} O texto lido tem alterações até {{ m.texto_ate|dia }}.{% endif %}</p>{% endif %}
+<table class="matriz iss"><thead><tr><th scope="col">Regime do prestador</th>{% for x in iss.locais %}<th scope="col">Prestador {{ x }}</th>{% endfor %}</tr></thead><tbody>
+{% for l in iss.linhas %}<tr><th scope="row">{{ l.nome }}</th>{% for celula in l.celulas %}<td data-tributo="Prestador {{ iss.locais[loop.index0] }}">{% for r in celula %}{{ resposta(r) }}{% endfor %}</td>{% endfor %}</tr>
+{% endfor %}</tbody></table>
+{% if m.excecoes %}<p><strong>Exceções.</strong> {{ m.excecoes }}</p>{% endif %}
+{% if m.prazo %}<p><strong>Prazo de recolhimento.</strong> {{ m.prazo }}</p>{% endif %}
+{% if m.pendencias %}<p><strong>Falta conferir.</strong> {{ m.pendencias }}</p>{% endif %}
+{% if m.fonte %}<p class="fraco"><a href="{{ m.fonte }}" rel="noreferrer">Texto consultado da lei municipal</a></p>{% endif %}
+{% endmacro %}
+{% macro busca(texto, erro, servico, sugestoes) %}{% if erro %}<div class="erro" role="alert">{{ erro }}</div>
+{% elif texto and not servico %}
+<section class="resultado">
+{% if sugestoes %}<h2>Qual destes serviços?</h2>
+<ul class="sugestoes">{% for s in sugestoes[:40] %}<li><a href="{{ url_for(request.endpoint, **dict(request.args.items(), servico=s.codigo or s.descricao)) }}">{{ s.nome }}</a></li>{% endfor %}</ul>
+{% if sugestoes|length > 40 %}<p class="fraco">Há mais {{ sugestoes|length - 40 }}. Use outras palavras para reduzir a lista.</p>{% endif %}
+{% else %}<div class="erro" role="alert">Nenhum serviço encontrado. Tente o código ou outra palavra da descrição.</div>{% endif %}
+</section>
+{% endif %}{% endmacro %}
+{% macro ressalva(servico, interpretacao) %}{% if servico.codigo %}{% if servico.ressalva %}<p class="alerta"><strong>{% if servico.resultado == 'depende' %}Só há retenção de IRRF e contribuições em certas hipóteses.{% elif servico.resultado == 'nao_conferido' %}Código não conferido para IRRF e contribuições.{% else %}Atenção.{% endif %}</strong> {{ servico.ressalva }}</p>{% endif %}
+<p class="fraco">{{ interpretacao }}</p>{% endif %}
+{% endmacro %}
+{% macro campo_servico(texto, servicos, tem_codigos) %}<div class="inteiro"><label for="servico">{% if tem_codigos %}Código da LC nº 116/2003 ou nome do serviço{% else %}Nome do serviço{% endif %}</label>
+<input id="servico" name="servico" list="servicos" value="{{ texto }}" required maxlength="300" autocomplete="off">
+<datalist id="servicos">{% for s in servicos %}<option value="{{ s.nome|truncate(110) }}">{% endfor %}</datalist></div>
+{% endmacro %}

@@ -11,7 +11,7 @@
 <strong>Retenções</strong>
 {% if usuario %}
 <nav aria-label="Principal">
-{% for destino, texto in (('notas', 'Notas'), ('consulta', 'Consulta'), ('regras', 'Regras e vigências'), ('historico', 'Histórico')) if not so_consulta or destino in ('consulta', 'regras') %}
+{% for destino, texto in (('consulta', 'Consulta por código'), ('simulador', 'Simulador'), ('auditar_nota', 'Auditar nota'), ('notas', 'Notas'), ('regras', 'Regras e vigências'), ('historico', 'Histórico')) if not so_consulta or destino not in ('notas', 'historico') %}
 <a href="{{ url_for(destino) }}"{% if request.endpoint == destino %} aria-current="page"{% endif %}>{{ texto }}</a>
 {% endfor %}
 <form method="post" action="{{ url_for('sair') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="simples">Sair</button></form>

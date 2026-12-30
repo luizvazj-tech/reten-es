@@ -1,82 +1,56 @@
 {% extends 'base.html' %}
-{% block titulo %}Consulta{% endblock %}
-{% macro taxa(r) %}{{ r.texto }}{% if r.aliquota is not none %} {{ r.aliquota|percentual }}{% endif %}{% endmacro %}
-{% macro resposta(r) %}
-<div class="resposta">
-{% if r.formas %}<p class="fraco">{{ r.formas|join(', ') }}</p>{% endif %}
-<p><span class="etiqueta {{ 'depende' if r.texto == 'Depende:' else {'reter': 'retem', 'inconclusivo': 'aberto'}.get(r.situacao, 'livre') }}">{{ taxa(r) }}</span>{% if r.aviso %} <span class="etiqueta maior">Com aviso</span>{% endif %}{% if r.valor is not none and montante %} R$&nbsp;{{ r.valor|reais }}{% endif %}</p>
-{% if r.fundamento %}<p class="fraco">{{ r.fundamento }}</p>{% endif %}
-{% for m in r.motivos %}<p class="fraco">{{ m }}</p>{% endfor %}
-{% if r.aviso or r.mudancas or r.componentes %}
-<details><summary>{{ 'Condições e detalhes' if r.mudancas else 'Aviso e detalhes' if r.aviso else 'Detalhes' }}</summary>
-{% for m in r.mudancas %}<p><strong>{{ taxa(m) }}</strong> se {{ m.se|join('; ou se ') }}.</p>{% endfor %}
-{% for c in r.componentes %}<p>{{ c.tributo }}: {{ c.aliquota|percentual }}, {% if c.codigo_receita %}código {{ c.codigo_receita }}{% else %}código de receita pendente{% endif %}.</p>{% endfor %}
-{% if r.aviso %}<p class="alerta"><strong>Aviso.</strong> {{ r.aviso }}</p>{% endif %}
-{% if r.regra %}<p class="fraco">Regra {{ r.regra }}</p>{% endif %}
-</details>{% endif %}
-{% if r.outras %}<details><summary>Outras hipóteses e observações</summary>{% for o in r.outras %}<p>{{ o }}</p>{% endfor %}</details>{% endif %}
-</div>
-{% endmacro %}
+{% import '_respostas.html' as partes with context %}
+{% block titulo %}Consulta por código{% endblock %}
+{% macro nomes(lista) %}{% for n in lista %}<span class="nome">{{ n }}</span>{% endfor %}{% endmacro %}
 {% block corpo %}
-<h1>Consulta de retenções</h1>
-<p>Informe o serviço para saber, em cada regime do prestador e em cada tributo, se há retenção. Nada é gravado.</p>
-<form method="get" class="cartao consulta">
-<div class="inteiro"><label for="servico">{% if tem_codigos %}Código da LC nº 116/2003 ou nome do serviço{% else %}Nome do serviço{% endif %}</label>
-<input id="servico" name="servico" list="servicos" value="{{ texto }}" required maxlength="300" autocomplete="off">
-<datalist id="servicos">{% for s in servicos %}<option value="{{ s.nome|truncate(110) }}">{% endfor %}</datalist></div>
-<div><label for="regime">Regime do prestador</label><select id="regime" name="regime"><option value="">Todos os regimes</option>{% for c, n, _ in regimes %}<option value="{{ c }}"{% if escolhas.regime == c %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
-<div><label for="tomador">Regime do tomador</label><select id="tomador" name="tomador">{% for c, n, _ in tomadores %}<option value="{{ c }}"{% if escolhas.tomador == c %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
-<div><label for="forma">Forma de contratação</label><select id="forma" name="forma"><option value="">Mostrar todas</option>{% for c, n in formas.items() %}<option value="{{ c }}"{% if escolhas.forma == c %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
-{% if capitais %}<div><label for="capital">Capital do tomador, para o ISS</label><select id="capital" name="capital"><option value="">Não consultar o ISS</option>{% for m in capitais %}<option value="{{ m.ibge }}"{% if escolhas.capital == m.ibge %} selected{% endif %}>{{ m.municipio }} ({{ m.uf }}){% if m.situacao != 'conferida' %} - {{ 'não conferida' if m.situacao == 'nao_conferida' else 'conferência parcial' }}{% endif %}</option>{% endfor %}</select></div>
-<div><label for="local">Prestador estabelecido</label><select id="local" name="local"><option value="">Mostrar as duas hipóteses</option>{% for c, n, _ in locais %}<option value="{{ c }}"{% if escolhas.local == c %} selected{% endif %}>{{ n[0]|upper }}{{ n[1:] }}</option>{% endfor %}</select></div>
-{% endif %}<div><label for="emissao">Emissão da nota</label><input id="emissao" type="date" name="emissao" value="{{ datas.emissao }}" min="2026-01-01" max="2099-12-31" required></div>
-<div><label for="pagamento">Pagamento, se em outra data</label><input id="pagamento" type="date" name="pagamento" value="{{ request.args.get('pagamento', '') }}" min="2026-01-01" max="2099-12-31"></div>
-<div><label for="credito">Crédito contábil, se anterior</label><input id="credito" type="date" name="credito" value="{{ request.args.get('credito', '') }}" min="2026-01-01" max="2099-12-31"></div>
-<div><label for="valor">Valor (opcional)</label><input id="valor" name="valor" value="{{ request.args.get('valor', '') }}" inputmode="decimal" placeholder="8.400,00" maxlength="30"></div>
-<details class="inteiro"{% if respostas.values()|reject('none')|list %} open{% endif %}><summary>Responder às condições especiais</summary>
-<p class="fraco">O que ficar em “Não sei” é presumido na hipótese comum, e o resultado mostra o que mudaria.</p>
-<div class="perguntas">{% for c, t in perguntas %}<label for="{{ c }}">Informe {{ t }}</label><select id="{{ c }}" name="{{ c }}"><option value="">Não sei</option><option value="sim"{% if respostas[c] is true %} selected{% endif %}>Sim</option><option value="nao"{% if respostas[c] is false %} selected{% endif %}>Não</option></select>{% endfor %}</div></details>
-<button>Consultar</button>
+<h1>Consulta por código de serviço</h1>
+<p>Digite só o código para ver as regras de retenção em todos os regimes do prestador e do tomador.</p>
+<form method="get" class="cartao busca">
+{{ partes.campo_servico(texto, servicos, tem_codigos) }}
+<input type="hidden" name="periodo" value="{{ periodo }}">
+<button>Ver regras</button>
 </form>
-{% if erro %}<div class="erro" role="alert">{{ erro }}</div>
-{% elif texto and not servico %}
-<section class="resultado">
-{% if sugestoes %}<h2>Qual destes serviços?</h2>
-<ul class="sugestoes">{% for s in sugestoes[:40] %}<li><a href="{{ url_for('consulta', **dict(request.args.items(), servico=s.codigo or s.descricao)) }}">{{ s.nome }}</a></li>{% endfor %}</ul>
-{% if sugestoes|length > 40 %}<p class="fraco">Há mais {{ sugestoes|length - 40 }}. Use outras palavras para reduzir a lista.</p>{% endif %}
-{% else %}<div class="erro" role="alert">Nenhum serviço encontrado. Tente o código ou outra palavra da descrição.</div>{% endif %}
-</section>
-{% elif servico %}
+{{ partes.busca(texto, '', servico, sugestoes) }}
+{% if servico %}
+{% set base = {'servico': servico.codigo or servico.descricao} %}
 <section class="resultado">
 <h2>{{ servico.nome[0]|upper }}{{ servico.nome[1:] }}</h2>
-<p class="fraco">Nota emitida em {{ datas.emissao|dia }}, creditada em {{ datas.credito|dia }} e paga em {{ datas.pagamento|dia }}. Tomador: {{ (tomadores|selectattr(0, 'equalto', escolhas.tomador)|first)[1]|lower }}.</p>
-{% if servico.codigo %}{% if servico.ressalva %}<p class="alerta"><strong>{% if servico.resultado == 'depende' %}Só há retenção de IRRF e contribuições em certas hipóteses.{% elif servico.resultado == 'nao_conferido' %}Código não conferido para IRRF e contribuições.{% else %}Atenção.{% endif %}</strong> {{ servico.ressalva }}</p>{% endif %}
-<p class="fraco">{{ interpretacao }}</p>{% endif %}
-{% if hipoteses|length > 1 %}<p>Este código abrange mais de um serviço para fins de retenção. Use a tabela que corresponder ao caso.</p>{% endif %}
-{% for h in hipoteses %}
-{% if servico.codigo and h.natureza %}<h3>Se o serviço for {{ h.natureza }}</h3>{% endif %}
-{% if h.linhas|length == 1 %}
-<h3>{{ h.linhas[0].nome }}</h3>
-{% if h.linhas[0].nota %}<p class="fraco">{{ h.linhas[0].nota }}</p>{% endif %}
-<div class="quadros">{% for celula in h.linhas[0].celulas %}<section class="cartao"><h3>{{ rotulo(grupos[loop.index0]) }}</h3>{% for r in celula %}{{ resposta(r) }}{% endfor %}</section>{% endfor %}</div>
-{% else %}
-<table class="matriz"><thead><tr><th scope="col">Regime do prestador</th>{% for x in grupos %}<th scope="col">{{ rotulo(x) }}</th>{% endfor %}</tr></thead><tbody>
-{% for l in h.linhas %}<tr><th scope="row">{{ l.nome }}{% if l.nota %}<p class="fraco pequeno">{{ l.nota }}</p>{% endif %}</th>{% for celula in l.celulas %}<td data-tributo="{{ rotulo(grupos[loop.index0]) }}">{% for r in celula %}{{ resposta(r) }}{% endfor %}</td>{% endfor %}</tr>
-{% endfor %}</tbody></table>
-{% endif %}{% endfor %}
-{% if iss %}{% set m = iss.municipio %}
-<h2>ISS em {{ m.municipio }}</h2>
-<p class="fraco">Considera o serviço prestado em {{ m.municipio }}. {% if m.situacao == 'conferida' %}Lei municipal lida em fonte oficial{% if m.texto_ate %}, com alterações até {{ m.texto_ate|dia }}{% endif %}.{% endif %}</p>
-{% if m.situacao != 'conferida' %}<p class="alerta"><strong>{{ 'Lei municipal não conferida.' if m.situacao == 'nao_conferida' else 'Conferência parcial.' }}</strong> Confirme na lei municipal vigente antes de decidir.{% if m.texto_ate %} O texto lido tem alterações até {{ m.texto_ate|dia }}.{% endif %}</p>{% endif %}
-<table class="matriz iss"><thead><tr><th scope="col">Regime do prestador</th>{% for x in iss.locais %}<th scope="col">Prestador {{ x }}</th>{% endfor %}</tr></thead><tbody>
-{% for l in iss.linhas %}<tr><th scope="row">{{ l.nome }}</th>{% for celula in l.celulas %}<td data-tributo="Prestador {{ iss.locais[loop.index0] }}">{% for r in celula %}{{ resposta(r) }}{% endfor %}</td>{% endfor %}</tr>
-{% endfor %}</tbody></table>
-{% if m.excecoes %}<p><strong>Exceções.</strong> {{ m.excecoes }}</p>{% endif %}
-{% if m.prazo %}<p><strong>Prazo de recolhimento.</strong> {{ m.prazo }}</p>{% endif %}
-{% if m.pendencias %}<p><strong>Falta conferir.</strong> {{ m.pendencias }}</p>{% endif %}
-{% if m.fonte %}<p class="fraco"><a href="{{ m.fonte }}" rel="noreferrer">Texto consultado da lei municipal</a></p>{% endif %}
-{% endif %}
-{% if hipoteses %}<p class="fraco">{% if not montante %}IRRF e contribuições são dispensados até R$ 10,00, e o INSS, abaixo de R$ 10,00. Informe o valor para aplicar esses limites. {% endif %}{% if not iss %}{% if servico.codigo %}Para consultar o ISS, escolha a capital do tomador. {% elif capitais %}O ISS só pode ser consultado pelo código da LC nº 116/2003. {% endif %}{% endif %}O resultado não substitui a conferência profissional.</p>{% endif %}
+<p><a class="botao secundario" href="{{ url_for('simulador', **base) }}">Simular um caso com este serviço</a></p>
+<nav class="abas" aria-label="Período">{% for i, f in intervalos %}<a href="{{ url_for('consulta', periodo=i.isoformat(), iss_tomador=iss_tomador, **base) }}"{% if i.isoformat() == periodo %} aria-current="true"{% endif %}>{% if f %}De {{ i|dia }} a {{ f|dia }}{% else %}A partir de {{ i|dia }}{% endif %}</a>{% endfor %}</nav>
+{{ partes.ressalva(servico, interpretacao) }}
+{% if hipoteses|length > 1 %}<p>Este código abrange mais de um serviço para fins de retenção. Use o quadro que corresponder ao caso.</p>{% endif %}
+{% if hipoteses|length > 1 or capitais %}<nav class="atalhos" aria-label="Nesta página">Ir para: {% if hipoteses|length > 1 %}{% for h in hipoteses %}<a href="#h{{ loop.index }}">{{ h.natureza }}</a> {% endfor %}{% endif %}{% if capitais %}<a href="#capitais">ISS nas capitais</a>{% endif %}</nav>{% endif %}
+{% for h in hipoteses %}{% set volta = loop.index %}
+{% if servico.codigo and h.natureza %}<h2 class="hipotese" id="h{{ volta }}">Se o serviço for {{ h.natureza }}</h2>{% endif %}
+{% for g in h.grupos %}
+<section class="cartao quadro">
+<h3>{{ rotulo(g.grupo) }}</h3>
+<div class="rolagem"><table class="cruzada"><thead><tr><th scope="col">Prestador</th>{% for c in g.colunas %}<th scope="col">{% if g.colunas|length == 1 %}Qualquer tomador{% else %}Tomador: {{ nomes(c) }}{% endif %}</th>{% endfor %}</tr></thead><tbody>
+{% for prestadores, celulas in g.linhas %}<tr><th scope="row">{% if g.linhas|length == 1 %}Qualquer prestador{% else %}{{ nomes(prestadores) }}{% endif %}</th>{% for celula in celulas %}<td>{% for r in celula %}<p>{% if r.formas %}<span class="fraco pequeno">{{ r.formas|join(', ') }}</span><br>{% endif %}{{ partes.selo(r) }} {% for n in r.notas %}<a class="chamada" href="#r{{ volta }}-{{ g.grupo }}-{{ n }}" aria-label="Ver a regra {{ n }}">{{ n }}</a>{% endfor %}</p>{% endfor %}</td>{% endfor %}</tr>
+{% endfor %}</tbody></table></div>
+<ol class="regras-do-quadro">{% for n in g.notas %}<li id="r{{ volta }}-{{ g.grupo }}-{{ loop.index }}">
+<p>{{ partes.selo(n) }}{% if n.fundamento %} {{ n.fundamento }}.{% endif %}{% for m in n.motivos %} {{ m }}{% endfor %}</p>
+{% for m in n.mudancas %}<p><strong>{{ partes.taxa(m) }}</strong> se {{ m.se|join('; ou se ') }}.</p>{% endfor %}
+{% if n.componentes %}<p class="fraco">{% for c in n.componentes %}{{ c.tributo }} {{ c.aliquota|percentual }}, {% if c.codigo_receita %}código {{ c.codigo_receita }}{% else %}código de receita pendente{% endif %}{{ '; ' if not loop.last else '.' }}{% endfor %}</p>{% endif %}
+{% if n.aviso %}<p class="alerta"><strong>Aviso.</strong> {{ n.aviso }}</p>{% endif %}
+</li>{% endfor %}</ol>
+</section>
+{% endfor %}{% endfor %}
+{% if anexo_iv and servico.codigo %}<p class="fraco"><strong>Simples Nacional, Anexo IV.</strong> {{ anexo_iv }}</p>{% endif %}
+<p class="fraco">Quando nada se informa sobre o caso, vale a hipótese comum, e cada regra indica o que a altera. IRRF e contribuições são dispensados até R$ 10,00, e o INSS, abaixo de R$ 10,00.</p>
+{% if capitais %}
+<section class="cartao quadro">
+<h3 id="capitais">ISS nas capitais</h3>
+<p>MEI não sofre a retenção em nenhuma delas (LC 123/2006, art. 21, § 4º, IV). O quadro considera o serviço prestado na capital. Toque no nome da capital para ver o fundamento e as exceções.</p>
+<nav class="abas" aria-label="Tomador para o ISS">{% for c, n in iss_tomadores.items() %}<a href="{{ url_for('consulta', periodo=periodo, iss_tomador=c, _anchor='capitais', **base) }}"{% if c == iss_tomador %} aria-current="true"{% endif %}>Tomador: {{ n|lower }}</a>{% endfor %}</nav>
+<div class="rolagem"><table class="cruzada capitais"><thead><tr><th scope="col" rowspan="2">Capital</th>{% for r in capitais.regimes %}<th scope="colgroup" colspan="2">{{ r }}</th>{% endfor %}</tr>
+<tr>{% for r in capitais.regimes %}<th scope="col">Prestador da capital</th><th scope="col">De outro Município</th>{% endfor %}</tr></thead><tbody>
+{% for l in capitais.linhas %}<tr><th scope="row"><a href="{{ url_for('consulta', periodo=periodo, iss_tomador=iss_tomador, capital=l.municipio.ibge, _anchor='iss', **base) }}">{{ l.municipio.municipio }}</a></th>{% for par in l.celulas %}{% for celula in par %}<td>{% for r in celula %}{{ partes.selo(r) }}{% endfor %}</td>{% endfor %}{% endfor %}</tr>
+{% endfor %}</tbody></table></div>
+</section>
+{% if iss %}{{ partes.quadro_iss(iss) }}{% endif %}
+{% elif tem_codigos %}<p class="fraco">O ISS só pode ser consultado pelo código da LC nº 116/2003.</p>{% endif %}
+<p class="fraco">O resultado não substitui a conferência profissional.</p>
 </section>
 {% endif %}
 {% endblock %}

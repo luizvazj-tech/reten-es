@@ -189,7 +189,7 @@ def _fixa(texto, *motivos, situacao=INCONCLUSIVO, aviso="", fundamento=""):
 # Naturezas que emprestam a regra do INSS a serviços do rol que o catálogo não nomeia.
 _POR_CESSAO, _POR_EMPREITADA, _OBRA, _LOCACAO = "manutenção", "limpeza", "construção civil", "locação de mão de obra"
 _INSS_PROPRIO = {"limpeza", "conservação", "segurança", "vigilância", "transporte de valores", "manutenção", _OBRA, _LOCACAO}
-_ANEXO_IV = ("Só cabe nas atividades do Anexo IV: construção e obras de engenharia, projetos e serviços de paisagismo e decoração de interiores, "
+ANEXO_IV = ("Só cabe nas atividades do Anexo IV: construção e obras de engenharia, projetos e serviços de paisagismo e decoração de interiores, "
              "vigilância, limpeza ou conservação e advocacia (LC nº 123/2006, art. 18, § 5º-C). Não vale para qualquer código.")
 _FORA_DO_ROL, _DO_ROL = "conserto isolado", "consultoria"
 _MEI_INSS = ("Por interpretação, não há retenção de 11% sobre serviços de MEI: a lei prevê somente o encargo da contratante "
@@ -304,7 +304,7 @@ def consultar(servico, datas, catalogo, tomador="comum", regime=None, vinculo=No
                 if codigo == "mei":
                     celulas = [_fixa("Não retém", _MEI_INSS, situacao=DISPENSADO, aviso=_MEI_ENCARGO) if g == "INSS" else c for g, c in zip(catalogo.grupos, celulas)]
                 por_forma.append(celulas)
-            linhas.append({"regime": codigo, "nome": nome, "nota": _ANEXO_IV if codigo == "simples_iv" and not catalogo.ficticio else "", "celulas": [_agrupar(formas, coluna) for coluna in zip(*por_forma)]})
+            linhas.append({"regime": codigo, "nome": nome, "nota": ANEXO_IV if codigo == "simples_iv" and not catalogo.ficticio else "", "celulas": [_agrupar(formas, coluna) for coluna in zip(*por_forma)]})
         saida.append({"natureza": natureza or pendente, "linhas": _juntar(linhas)})
     return saida
 

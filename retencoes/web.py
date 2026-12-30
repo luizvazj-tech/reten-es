@@ -1,20 +1,25 @@
 """Telas do sistema. Todo cálculo ocorre no servidor."""
 import hmac
 import os
+import re
 import secrets
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
+from functools import lru_cache
 
 from flask import Flask, Response, abort, flash, g, redirect, render_template, request, session, url_for
 
+from . import nfse
 from .armazenamento import Banco
 from .cadastros import VINCULOS
-from .consulta import INTERPRETACAO, REGIMES, TOMADORES, VINCULOS as FORMAS, Servicos, consultar, perguntas
+from .consulta import ANEXO_IV, INTERPRETACAO, REGIMES, TOMADORES, VINCULOS as FORMAS, Servicos, consultar, perguntas
 from .iss import LOCAIS, Iss
+from .quadro import conferir, fechar_conta, iss_nas_capitais, periodos, quadro, valor_do_iss
 from .importacao import LoteRecusado, ler, modelo, orientacoes, valor as ler_valor
 from .regras import CAMINHO, Catalogo
 
-GRUPOS = {"IRRF": "Imposto de renda (IRRF)", "CSRF": "CSLL, PIS e Cofins", "INSS": "INSS"}
+GRUPOS = {"IRRF": "Imposto de renda (IRRF)", "CSRF": "CSLL, PIS e Cofins", "INSS": "INSS", "ISS": "ISS"}
+ISS_TOMADORES = {"comum": "Empresa", "condominio": "Condomínio edilício", "fundo": "Fundo de investimento"}
 MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
 SITUACOES = {"pendente": "Pendente de conferência", "bloqueada": "Bloqueada", "conferida": "Conferida"}
 CAUSAS = {"regra": "Regra pendente", "dado": "Falta informação", "analise": "Exige análise"}
@@ -42,6 +47,18 @@ def nome_mes(valor):
 
 def percentual(valor):
     return f"{(Decimal(valor) * 100).normalize():f}".replace(".", ",") + "%"
+
+
+def rotulo(grupo):
+    return GRUPOS.get(grupo, f"Tributo {grupo}")
+
+
+def ler_aliquota(texto):
+    """Percentual de ISS, até 5% (LC nº 116/2003, art. 8º). Devolve a fração."""
+    limpo = texto.replace("%", "").replace(",", ".").strip()
+    if not re.fullmatch(r"[0-9]{1,2}(\.[0-9]{1,4})?", limpo) or not 0 < Decimal(limpo) <= 5:
+        raise ValueError("Alíquota de ISS: informe um percentual de até 5, por exemplo 2,5.")
+    return Decimal(limpo) / 100
 
 
 def resumo(n):
@@ -76,7 +93,7 @@ def criar(banco=None, regras=None, chave=None, https=None, so_consulta=False):
 
     for f in (reais, dia, instante, nome_mes, percentual):
         app.add_template_filter(f)
-    app.jinja_env.globals.update(classe=lambda e: CLASSES.get(e, "aberto"), rotulo=lambda x: GRUPOS.get(x, f"Tributo {x}"),
+    app.jinja_env.globals.update(classe=lambda e: CLASSES.get(e, "aberto"), rotulo=rotulo,
                                  ficticio=catalogo.ficticio, so_consulta=so_consulta, situacoes=SITUACOES)
 
     @app.context_processor
@@ -96,7 +113,7 @@ def criar(banco=None, regras=None, chave=None, https=None, so_consulta=False):
             g.sessao = g.banco.escritorio(g.usuario["escritorio_id"], g.usuario["email"])
         elif request.endpoint not in ("entrar", "saude"):
             return redirect(url_for("entrar"))
-        if so_consulta and request.endpoint not in ("entrar", "sair", "saude", "consulta", "regras"):
+        if so_consulta and request.endpoint not in ("entrar", "sair", "saude", "consulta", "simulador", "auditar_nota", "nota_ficticia", "regras"):
             return redirect(url_for("consulta")) if request.endpoint == "notas" else abort(404)
         if request.method == "POST" and request.endpoint in ("importar", "refazer") and g.usuario["perfil"] != "operador":
             abort(403)
@@ -211,9 +228,35 @@ def criar(banco=None, regras=None, chave=None, https=None, so_consulta=False):
         except LookupError:
             abort(404)
 
+    def procurar():
+        """O serviço digitado, ou as sugestões."""
+        texto = request.args.get("servico", "").strip()
+        return texto, *(servicos.procurar(texto) if texto else (None, []))
+
+    @lru_cache(maxsize=64)
+    def quadro_de(nome, inicio):
+        return quadro(servicos.procurar(nome)[0], inicio, catalogo)
+
     @app.get("/consulta")
     def consulta():
-        a = request.args
+        a, hoje = request.args, datetime.now(BRASILIA).date()
+        intervalos = periodos(catalogo)
+        inicios = [i.isoformat() for i, _ in intervalos]
+        atual = max((i for i in inicios if i <= hoje.isoformat()), default=inicios[0])
+        periodo, para, capital = a.get("periodo") or atual, a.get("iss_tomador") or "comum", a.get("capital", "")
+        if periodo not in inicios or para not in ISS_TOMADORES or capital and not (iss and capital in iss.municipios):
+            abort(400)
+        texto, servico, sugestoes = procurar()
+        do_iss = servico and servico.codigo and iss
+        return render_template("consulta.html", texto=texto, servico=servico, sugestoes=sugestoes, servicos=servicos.todos(), tem_codigos=bool(servicos.codigos),
+                               interpretacao=INTERPRETACAO, anexo_iv=ANEXO_IV, periodo=periodo, intervalos=intervalos, iss_tomador=para, iss_tomadores=ISS_TOMADORES,
+                               hipoteses=quadro_de(servico.codigo or servico.descricao, periodo) if servico else [],
+                               capitais=iss_nas_capitais(iss, servico.codigo, periodo, para) if do_iss else None,
+                               iss=iss.consultar(servico.codigo, capital, periodo, para) if do_iss and capital else None)
+
+    @app.get("/simulador")
+    def simulador():
+        a, erro, resultado = request.args, "", []
         emissao = a.get("emissao") or datetime.now(BRASILIA).date().isoformat()
         pagamento = a.get("pagamento") or emissao
         datas = {"emissao": emissao, "pagamento": pagamento, "credito": a.get("credito") or pagamento}
@@ -223,28 +266,61 @@ def criar(banco=None, regras=None, chave=None, https=None, so_consulta=False):
         respostas = {c: {"sim": True, "nao": False}.get(a.get(c)) for c, _ in perguntas()}
         if any(escolhas[c] not in validas for c, validas in opcoes.items()):
             abort(400)
-        texto, erro, servico, sugestoes, hipoteses, montante, do_iss = a.get("servico", "").strip(), "", None, [], [], None, None
         try:
             if any(not 2026 <= date.fromisoformat(d).year <= 2099 for d in datas.values()):
                 erro = "O sistema tem regras a partir de 1º/01/2026. Informe datas entre 2026 e 2099."
         except ValueError:
             abort(400)
-        if a.get("valor", "").strip():
-            try:
+        montante, aliquota, informados = None, None, {}
+        try:
+            if a.get("valor", "").strip():
                 montante = ler_valor(a["valor"], "Valor")
                 if Decimal(montante) == 0:
                     raise ValueError("Valor: deve ser maior que zero.")
-            except ValueError as e:
+            if a.get("iss_aliquota", "").strip():
+                aliquota = ler_aliquota(a["iss_aliquota"])
+            for g_ in (*catalogo.grupos, "ISS"):
+                if a.get(f"retido_{g_.lower()}", "").strip():
+                    informados[g_] = Decimal(ler_valor(a[f"retido_{g_.lower()}"], f"{rotulo(g_)} retido na nota"))
+        except ValueError as e:
+            erro = str(e)
+        texto, servico, sugestoes = procurar()
+        faltam = [n for n, v in (("o valor", montante), ("o regime do prestador", escolhas["regime"]), ("a forma de contratação", escolhas["forma"]),
+                                 ("onde o prestador é estabelecido", escolhas["local"] or not escolhas["capital"])) if not v]
+        if servico and not erro and not faltam:
+            do_iss = None
+            if servico.codigo and escolhas["capital"]:
+                do_iss = iss.consultar(servico.codigo, escolhas["capital"], emissao, escolhas["tomador"], escolhas["regime"], escolhas["local"])
+            for h in consultar(servico, datas, catalogo, escolhas["tomador"], escolhas["regime"], escolhas["forma"], montante, respostas):
+                itens = list(zip(catalogo.grupos, h["linhas"][0]["celulas"]))
+                if do_iss:
+                    itens.append(("ISS", [valor_do_iss(r, montante, aliquota, servico.codigo) for r in do_iss["linhas"][0]["celulas"][0]]))
+                resultado.append({"natureza": h["natureza"], "itens": [(n, r, conferir(r, informados.get(n))) for n, r in itens], **fechar_conta(montante, itens)})
+        else:
+            do_iss = None
+        return render_template("simulador.html", texto=texto, erro=erro, servico=servico, sugestoes=sugestoes, faltam=faltam if servico and not erro else [], resultado=resultado,
+                               datas=datas, interpretacao=INTERPRETACAO, montante=montante, escolhas=escolhas, respostas=respostas, perguntas=perguntas(), informados=informados,
+                               servicos=servicos.todos(), regimes=REGIMES, tomadores=TOMADORES, formas=FORMAS, grupos=catalogo.grupos, tem_codigos=bool(servicos.codigos),
+                               iss=do_iss, capitais=iss.municipios.values() if iss else (), locais=LOCAIS)
+
+    @app.route("/auditar", methods=["GET", "POST"])
+    def auditar_nota():
+        erro = ""
+        if request.method == "POST":
+            arquivo = request.files.get("arquivo")
+            try:
+                campos, recados = nfse.ler(arquivo.read(nfse.LIMITE + 1) if arquivo else b"", tuple(iss.municipios) if iss else ())
+                for r in recados:
+                    flash(r)
+                return redirect(url_for("simulador", **campos))
+            except nfse.NotaIlegivel as e:
                 erro = str(e)
-        if texto and not erro:
-            servico, sugestoes = servicos.procurar(texto)
-            if servico:
-                hipoteses = consultar(servico, datas, catalogo, escolhas["tomador"], escolhas["regime"] or None, escolhas["forma"] or None, montante, respostas)
-                if servico.codigo and escolhas["capital"]:
-                    do_iss = iss.consultar(servico.codigo, escolhas["capital"], emissao, escolhas["tomador"], escolhas["regime"], escolhas["local"])
-        return render_template("consulta.html", iss=do_iss, capitais=iss.municipios.values() if iss else (), locais=LOCAIS, texto=texto, erro=erro, servico=servico, sugestoes=sugestoes, hipoteses=hipoteses, datas=datas, interpretacao=INTERPRETACAO, montante=montante,
-                               escolhas=escolhas, respostas=respostas, perguntas=perguntas(), servicos=servicos.todos(), regimes=REGIMES,
-                               tomadores=TOMADORES, formas=FORMAS, grupos=catalogo.grupos, tem_codigos=bool(servicos.codigos))
+        return render_template("auditar.html", erro=erro), 422 if erro else 200
+
+    @app.get("/nota-ficticia.xml")
+    def nota_ficticia():
+        return Response((CAMINHO.parent / "nota-ficticia.xml").read_text(encoding="utf-8"), mimetype="application/xml",
+                        headers={"Content-Disposition": "attachment; filename=nota-ficticia.xml"})
 
     @app.get("/regras")
     def regras():

@@ -1,3 +1,5 @@
+import html
+import io
 import itertools
 import json
 import re
@@ -208,49 +210,87 @@ class TelaDeConsulta(test_web.Telas):
         from retencoes.web import criar
         self.ficticia, self.app = self.app, criar(self.caminho, CAMINHO, "x" * 32, https=False)
 
-    def test_tela(self):
-        c = self.entrar("leo")
-        p = c.get("/consulta?servico=limpeza&emissao=2027-01-10").text
-        for trecho in ("Lucro presumido ou lucro real", "Retém 4,65%", "Com aviso", "Retém 11%", "código de receita pendente"):
-            self.assertIn(trecho, p)
-        self.assertEqual(p.count('scope="row"'), len(REGIMES) - 1)
-        self.assertIn("R$&nbsp;126,00", c.get("/consulta?servico=medicina&regime=real&emissao=2027-01-10&valor=8.400,00").text)
-        p = c.get("/consulta?servico=14.01&emissao=2027-01-10").text
-        for trecho in ("Só há retenção", "A correspondência é interpretação", "Se o serviço for manutenção", "Depende: 1%"):
-            self.assertIn(trecho, p)
-        self.assertIn("Qual destes", c.get("/consulta?servico=ensino").text + c.get("/consulta?servico=vigil").text)
-        self.assertIn("Nenhum serviço encontrado", c.get("/consulta?servico=%3Cscript%3E").text)
-        self.assertNotIn("<script>", c.get("/consulta?servico=%3Cscript%3E").text)
+    CASO = "valor=8.400,00&regime=presumido&forma=cessao_de_mao_de_obra&emissao=2027-01-10"
 
-    def test_iss(self):
+    def test_consulta_so_pelo_codigo(self):
         c = self.entrar("leo")
-        p = c.get("/consulta?servico=7.02&capital=3550308&emissao=2027-01-10").text
-        self.assertIn("ISS em São Paulo", p)
-        self.assertIn("Prestador em outro Município", p)
-        self.assertIn("Retém 5%", p)
-        self.assertIn("Conferência parcial.", c.get("/consulta?servico=7.02&capital=1721000&local=fora&regime=simples").text)
-        self.assertIn("escolha a capital", c.get("/consulta?servico=7.02").text)
-        self.assertIn("só pode ser consultado pelo código", c.get("/consulta?servico=limpeza&capital=3550308").text)
-        self.assertEqual(c.get("/consulta?servico=7.02&capital=1").status_code, 400)
-        self.assertEqual(c.get("/consulta?servico=7.02&local=lua").status_code, 400)
+        p = c.get("/consulta?servico=7.10&periodo=2027-01-01").text
+        for trecho in ("Retém 4,65%", "Retém 11%", "código de receita pendente", "Fundo de investimento", "MEI", "Imune ou isento", "Cooperativa", "ISS nas capitais", "Porto Velho",
+                       "De 01/01/2026 a 31/12/2026", "A partir de 01/03/2027", "A correspondência é interpretação"):
+            self.assertIn(trecho, p)
+        self.assertEqual(p.count("capital="), 27)
+        self.assertIn("Só há retenção", c.get("/consulta?servico=14.01").text)
+        self.assertIn("ISS em São Paulo", c.get("/consulta?servico=7.02&capital=3550308").text)
+        self.assertIn("só pode ser consultado pelo código", c.get("/consulta?servico=limpeza").text)
+        self.assertIn("Qual destes", c.get("/consulta?servico=ensino").text + c.get("/consulta?servico=vigil").text)
+        for tela in ("consulta", "simulador"):
+            p = c.get(f"/{tela}?servico=%3Cscript%3E").text
+            self.assertIn("Nenhum serviço encontrado", p)
+            self.assertNotIn("<script>", p)
+            self.assertEqual(self.app.test_client().get(f"/{tela}").status_code, 302)
+        for q in ("periodo=2027-01-02", "periodo=x", "capital=1", "iss_tomador=outro"):
+            self.assertEqual(c.get(f"/consulta?servico=7.10&{q}").status_code, 400, q)
+
+    def test_simulador(self):
+        c = self.entrar("leo")
+        p = c.get(f"/simulador?servico=limpeza&{self.CASO}").text
+        # 1% + 4,65% + 11% de 8.400,00.
+        for trecho in ("R$&nbsp;84,00", "R$&nbsp;390,60", "R$&nbsp;924,00", "R$&nbsp;1.398,60", "R$&nbsp;7.001,40", "Líquido antes do ISS", "Com aviso"):
+            self.assertIn(trecho, p)
+        self.assertNotIn("Cálculo incompleto", p)
+        p = c.get(f"/simulador?servico=7.10&{self.CASO}&capital=1302603&local=dentro").text
+        self.assertIn("R$&nbsp;420,00", p)
+        self.assertIn("R$&nbsp;6.581,40", p)
+        p = c.get(f"/simulador?servico=7.10&{self.CASO}&capital=1721000&local=dentro").text
+        self.assertIn("Cálculo incompleto", p)
+        self.assertIn("Líquido provisório", p)
+        self.assertIn("informe o valor, o regime do prestador, a forma de contratação", c.get("/simulador?servico=7.10").text)
+        self.assertIn("informe onde o prestador", c.get(f"/simulador?servico=7.10&{self.CASO}&capital=1302603").text)
+
+    def test_simulador_audita(self):
+        c = self.entrar("leo")
+        p = c.get(f"/simulador?servico=limpeza&{self.CASO}&retido_irrf=84,00&retido_csrf=390,00&retido_inss=930,00").text
+        for trecho in ("Confere", "Retido a menor", "diferença de R$&nbsp;0,60", "Retido a maior", "diferença de R$&nbsp;6,00"):
+            self.assertIn(trecho, p)
 
     def test_entradas_invalidas(self):
         c = self.entrar("leo")
-        for q in ("emissao=xx", "credito=xx", "regime=outro", "tomador=outro", "forma=outra"):
-            self.assertEqual(c.get(f"/consulta?servico=limpeza&{q}").status_code, 400)
-        for q in ("emissao=2025-01-01", "pagamento=9999-12-31", "valor=abc", "valor=0", "valor=" + "9" * 30):
-            r = c.get(f"/consulta?servico=limpeza&{q}")
+        for q in ("emissao=xx", "credito=xx", "regime=outro", "tomador=outro", "forma=outra", "capital=1", "local=lua"):
+            self.assertEqual(c.get(f"/simulador?servico=limpeza&{q}").status_code, 400)
+        for q in ("emissao=2025-01-01", "pagamento=9999-12-31", "valor=abc", "valor=0", "valor=" + "9" * 30, "iss_aliquota=6", "iss_aliquota=0", "iss_aliquota=x", "retido_iss=-1"):
+            r = c.get(f"/simulador?servico=limpeza&{q}")
             self.assertEqual((r.status_code, 'class="erro"' in r.text), (200, True), q)
-        self.assertEqual(self.app.test_client().get("/consulta").status_code, 302)
+
+    def enviar(self, c, conteudo):
+        csrf = re.search(r'name="csrf" value="([^"]+)"', c.get("/auditar").text)[1]
+        return c.post("/auditar", data={"csrf": csrf, "arquivo": (io.BytesIO(conteudo), "nota.xml")})
+
+    def test_auditar_xml(self):
+        c = self.entrar("leo")
+        exemplo = c.get("/nota-ficticia.xml").data
+        r = self.enviar(c, exemplo)
+        self.assertEqual(r.status_code, 302)
+        destino = r.headers["Location"]
+        self.assertNotIn("11222333000181", destino)
+        p = c.get(destino).text
+        self.assertIn("Para calcular, informe a forma de contratação", p)
+        self.assertIn("A nota não informa a forma de contratação", p)
+        p = c.get(destino + "&forma=cessao_de_mao_de_obra").text
+        self.assertIn("diferença de R$&nbsp;200,00", p)
+        self.assertIn(">Confere<", p)
+        self.assertEqual(self.enviar(c, b"%PDF-1.7").status_code, 422)
+        self.assertEqual(c.post("/auditar", data={}).status_code, 400)
 
     def test_na_demonstracao(self):
         self.app = self.ficticia
         c = self.entrar("leo")
-        nome = re.search(r'<option value="([^"]+)">', c.get("/consulta").text.split("datalist")[1])[1]
-        p = c.get("/consulta", query_string={"servico": nome, "emissao": "2026-12-10"}).text
+        nome = html.unescape(re.search(r'<option value="([^"]+)">', c.get("/consulta").text.split("datalist")[1])[1])
+        p = c.get("/consulta", query_string={"servico": nome}).text
         self.assertIn("Demonstração", p)
-        self.assertIn('class="matriz"', p)
+        self.assertIn('class="cruzada"', p)
         self.assertNotIn("Código da LC", p)
+        p = c.get("/simulador", query_string={"servico": nome, "valor": "1.000,00", "regime": "real", "forma": "sem_cessao", "emissao": "2026-12-10"}).text
+        self.assertIn("Retenções apuradas", p)
 
 
 for nome in [n for n in dir(test_web.Telas) if n.startswith("test_")]:
