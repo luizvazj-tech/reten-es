@@ -155,6 +155,7 @@ def _versao(d):
 class Catalogo:
     def __init__(self, dados):
         self.grupos = tuple(dados["grupos"])
+        self.ficticio = bool(dados.get("ficticio"))
         self.naturezas = frozenset(dados["naturezas"])
         self.versoes = tuple(_versao(d) for d in dados["regras"])
         for v in self.versoes:

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from . import VERSAO_MOTOR
+from .cadastros import ROTULOS
 from .regras import BLOQUEADA, CONFERIDA
 from .valores import ARREDONDAMENTOS, CENTAVO
 
@@ -22,10 +23,11 @@ class Item:
     componentes: tuple
     motivos: tuple
     regras: tuple
+    causa: str | None = None
 
     def como_dict(self):
         return {
-            "grupo": self.grupo, "situacao": self.situacao,
+            "grupo": self.grupo, "situacao": self.situacao, "causa": self.causa,
             "valor": None if self.valor is None else str(self.valor),
             "base": None if self.base is None else str(self.base),
             "componentes": [dict(c) for c in self.componentes],
@@ -87,19 +89,22 @@ def _grupo(grupo, operacao, catalogo, datas):
     vigentes = catalogo.vigentes(grupo, datas)
     registros = tuple(_registro(v) for v in vigentes)
 
-    def aberto(*motivos):
-        return Item(grupo, INCONCLUSIVO, None, None, (), motivos, registros)
+    def aberto(causa, *motivos):
+        return Item(grupo, INCONCLUSIVO, None, None, (), motivos, registros, causa)
+
+    def faltando(campos):
+        return aberto("dado", *(f"Informação faltante: {ROTULOS.get(c, c)}." for c in dict.fromkeys(campos)))
 
     if not vigentes:
-        return aberto("Não há regra cadastrada para a data.")
+        return aberto("regra", "Não há regra cadastrada para a data.")
     if operacao.nota.medida_judicial:
-        return aberto("Há medida judicial informada: a retenção exige análise individual.")
+        return aberto("analise", "Há medida judicial informada: a retenção exige análise individual.")
     impedidas = [v for v in vigentes if v.situacao != CONFERIDA]
     if impedidas:
-        return aberto(*(f"{v.regra} {'bloqueada' if v.situacao == BLOQUEADA else 'pendente de conferência no texto oficial'}." for v in impedidas))
+        return aberto("regra", *(f"{v.regra} {'bloqueada' if v.situacao == BLOQUEADA else 'pendente de conferência no texto oficial'}." for v in impedidas))
 
     if operacao.contrato.natureza_servico not in catalogo.naturezas:
-        return aberto(f"Natureza de serviço não cadastrada: {operacao.contrato.natureza_servico}.")
+        return aberto("dado", f"Natureza de serviço não cadastrada: {operacao.contrato.natureza_servico}.")
 
     aplicaveis, faltantes = [], []
     for v in vigentes:
@@ -109,9 +114,9 @@ def _grupo(grupo, operacao, catalogo, datas):
         elif resposta is None:
             faltantes += campos
     if faltantes:
-        return aberto(*(f"Informação faltante: {c}." for c in dict.fromkeys(faltantes)))
+        return faltando(faltantes)
     if len(aplicaveis) > 1:
-        return aberto(f"Mais de uma regra aplicável: {', '.join(v.regra for v in aplicaveis)}.")
+        return aberto("analise", f"Mais de uma regra aplicável: {', '.join(v.regra for v in aplicaveis)}.")
     if not aplicaveis:
         return Item(grupo, NAO_INCIDE, Decimal("0.00"), None, (), ("Nenhuma regra vigente alcança a operação.",), registros)
 
@@ -124,7 +129,9 @@ def _grupo(grupo, operacao, catalogo, datas):
             return Item(grupo, DISPENSADO, Decimal("0.00"), None, (), (f"{d.motivo} ({d.fundamento}).",), registros)
         faltantes += campos
     if faltantes:
-        return aberto(*(f"Informação faltante: {c}." for c in dict.fromkeys(faltantes)))
+        return faltando(faltantes)
+    if v.base == "valor_bruto_menos_materiais" and operacao.nota.materiais_comprovados is None:
+        return faltando(["nota.materiais_comprovados"])
     situacao, valor, base, componentes, motivos = _calcular(v, operacao)
     return Item(grupo, situacao, valor, base, componentes, motivos, registros)
 

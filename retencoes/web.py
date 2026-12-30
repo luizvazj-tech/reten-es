@@ -1,0 +1,203 @@
+"""Telas do sistema. Todo cálculo ocorre no servidor."""
+import hmac
+import os
+import secrets
+from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
+
+from flask import Flask, Response, abort, flash, g, redirect, render_template, request, session, url_for
+
+from .armazenamento import Banco
+from .importacao import LoteRecusado, ler, modelo
+from .regras import CAMINHO, Catalogo
+
+GRUPOS = {"IRRF": "Imposto de renda (IRRF)", "CSRF": "CSLL, PIS e Cofins", "INSS": "INSS"}
+MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
+SITUACOES = {"pendente": "Pendente de conferência", "bloqueada": "Bloqueada", "conferida": "Conferida"}
+CAUSAS = {"regra": "Regra pendente", "dado": "Falta informação", "analise": "Exige análise"}
+CONCLUSOES = {"retido_a_menor": "Retido a menor", "retido_a_maior": "Retido a maior", "nao_informado": "Retenção não informada"}
+CLASSES = {"Confere": "confere", "Retido a menor": "menor", "Retido a maior": "maior"}
+BRASILIA = timezone(timedelta(hours=-3))
+
+
+def reais(valor):
+    return f"{Decimal(valor):,.2f}".translate(str.maketrans(",.", ".,"))
+
+
+def dia(valor):
+    return "" if not valor else (valor if isinstance(valor, date) else date.fromisoformat(valor)).strftime("%d/%m/%Y")
+
+
+def instante(valor):
+    return datetime.fromisoformat(valor).astimezone(BRASILIA).strftime("%d/%m/%Y às %H:%M")
+
+
+def nome_mes(valor):
+    ano, mes = valor.split("-")
+    return f"{MESES[int(mes) - 1]} de {ano}"
+
+
+def percentual(valor):
+    return f"{(Decimal(valor) * 100).normalize():f}".replace(".", ",") + "%"
+
+
+def resumo(n):
+    """Conclusões da nota. Divergência já apurada aparece mesmo havendo tributo em aberto."""
+    linhas = []
+    for item, a in zip(n["resultado"]["itens"], n["auditoria"]):
+        etiqueta = CAUSAS[item["causa"]] if item["situacao"] == "inconclusivo" else CONCLUSOES.get(a["conclusao"], "Confere")
+        linhas.append({**item, "etiqueta": etiqueta, "praticado": a["praticado"], "diferenca": a["diferenca"]})
+    achadas = {l["etiqueta"] for l in linhas}
+    ordem = [*CONCLUSOES.values(), *CAUSAS.values()]
+    etiquetas = [e for e in ordem if e in achadas] or ["Confere"]
+    retidos = [l["praticado"] for l in linhas]
+    devidos = [l["valor"] for l in linhas]
+    return {**n, "linhas": linhas, "etiquetas": etiquetas, "providencia": etiquetas != ["Confere"],
+            "retido": None if None in retidos else sum(map(Decimal, retidos)),
+            "devido": None if None in devidos else sum(map(Decimal, devidos))}
+
+
+def criar(banco=None, regras=None, chave=None, https=None):
+    app = Flask(__name__, template_folder="telas", static_folder="estilo")
+    banco = banco or os.environ.get("RETENCOES_BANCO", "retencoes.db")
+    chave = chave or os.environ.get("RETENCOES_CHAVE", "")
+    if len(chave) < 32:
+        raise RuntimeError("Defina RETENCOES_CHAVE com ao menos 32 caracteres aleatórios.")
+    https = os.environ.get("RETENCOES_SEM_HTTPS") != "1" if https is None else https
+    app.config.update(SECRET_KEY=chave, SESSION_COOKIE_SECURE=https, SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
+                      PERMANENT_SESSION_LIFETIME=timedelta(hours=8), MAX_CONTENT_LENGTH=5 * 1024 * 1024)
+    catalogo = Catalogo.carregar(regras or os.environ.get("RETENCOES_REGRAS", CAMINHO))
+
+    for f in (reais, dia, instante, nome_mes, percentual):
+        app.add_template_filter(f)
+    app.jinja_env.globals.update(classe=lambda e: CLASSES.get(e, "aberto"), rotulo=lambda x: GRUPOS.get(x, f"Tributo {x}"),
+                                 ficticio=catalogo.ficticio, situacoes=SITUACOES)
+
+    @app.context_processor
+    def comum():
+        return {"usuario": g.get("usuario"), "csrf": session.get("csrf", "")}
+
+    @app.before_request
+    def porta():
+        if request.endpoint == "static":
+            return None
+        g.banco = Banco(banco)
+        session.setdefault("csrf", secrets.token_urlsafe(32))
+        if request.method == "POST" and not hmac.compare_digest(session["csrf"].encode(), request.form.get("csrf", "").encode()):
+            abort(400)
+        g.usuario = g.banco.usuario(session["usuario"]) if "usuario" in session else None
+        if g.usuario:
+            g.sessao = g.banco.escritorio(g.usuario["escritorio_id"], g.usuario["email"])
+        elif request.endpoint != "entrar":
+            return redirect(url_for("entrar"))
+        if request.method == "POST" and request.endpoint in ("importar", "refazer") and g.usuario["perfil"] != "operador":
+            abort(403)
+        return None
+
+    @app.teardown_request
+    def fechar(_):
+        if "banco" in g:
+            g.banco.fechar()
+
+    @app.after_request
+    def protecao(resposta):
+        resposta.headers["Content-Security-Policy"] = "default-src 'none'; style-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+        resposta.headers["X-Content-Type-Options"] = "nosniff"
+        resposta.headers["Referrer-Policy"] = "same-origin"
+        if https:
+            resposta.headers["Strict-Transport-Security"] = "max-age=31536000"
+        if request.endpoint != "static":
+            resposta.headers["Cache-Control"] = "no-store"
+        return resposta
+
+    @app.route("/entrar", methods=["GET", "POST"])
+    def entrar():
+        if request.method == "POST":
+            usuario = g.banco.entrar(request.form.get("email", ""), request.form.get("senha", ""))
+            if usuario:
+                session.clear()
+                session.permanent = True
+                session["usuario"] = usuario["id"]
+                return redirect(url_for("notas"))
+            flash("E-mail ou senha não conferem. Após cinco tentativas, a entrada fica suspensa por 15 minutos.")
+        return render_template("entrar.html")
+
+    @app.post("/sair")
+    def sair():
+        session.clear()
+        return redirect(url_for("entrar"))
+
+    @app.get("/")
+    def notas():
+        meses = g.sessao.meses()
+        mes = request.args.get("mes") or (meses[0] if meses else None)
+        if mes and mes not in meses:
+            abort(404)
+        lista = [resumo(n) for n in g.sessao.notas(mes)] if mes else []
+        numero = request.args.get("nota", type=int)
+        if "nota" in request.args and numero not in [n["numero"] for n in lista]:
+            abort(404)
+        if numero is None and lista:
+            numero = next((n for n in lista if n["providencia"]), lista[0])["numero"]
+        escolhida = resumo(g.sessao.consultar(numero)) if numero else None
+        return render_template("notas.html", meses=meses, mes=mes, notas=lista, escolhida=escolhida,
+                               providencias=sum(n["providencia"] for n in lista))
+
+    @app.route("/importar", methods=["GET", "POST"])
+    def importar():
+        erros = []
+        if request.method == "POST":
+            arquivo = request.files.get("arquivo")
+            try:
+                lidas = ler(arquivo.read() if arquivo else b"", catalogo.grupos)
+                g.sessao.importar(lidas, catalogo)
+                flash("1 nota importada." if len(lidas) == 1 else f"{len(lidas)} notas importadas.")
+                return redirect(url_for("notas", mes=max(d["pagamento"]["data"] for d, _ in lidas)[:7]))
+            except LoteRecusado as e:
+                erros = e.erros
+        return render_template("importar.html", erros=erros, naturezas=sorted(catalogo.naturezas)), 422 if erros else 200
+
+    @app.get("/modelo.csv")
+    def modelo_csv():
+        return Response(modelo(catalogo.grupos), mimetype="text/csv",
+                        headers={"Content-Disposition": "attachment; filename=modelo-de-notas.csv"})
+
+    @app.post("/refazer")
+    def refazer():
+        mes = request.form.get("mes", "")
+        if mes not in g.sessao.meses():
+            abort(404)
+        g.sessao.refazer(mes, catalogo)
+        flash("Apurações refeitas com as regras atuais. As anteriores permanecem no histórico.")
+        return redirect(url_for("notas", mes=mes))
+
+    @app.get("/memoria/<int:numero>")
+    def memoria(numero):
+        try:
+            return render_template("memoria.html", n=resumo(g.sessao.consultar(numero)))
+        except LookupError:
+            abort(404)
+
+    @app.get("/regras")
+    def regras():
+        em = request.args.get("em") or datetime.now(BRASILIA).date().isoformat()
+        try:
+            escolhido = date.fromisoformat(em)
+        except ValueError:
+            abort(400)
+        return render_template("regras.html", em=escolhido, regras=[(v, v.vigente(escolhido)) for v in catalogo.versoes])
+
+    @app.get("/historico")
+    def historico():
+        return render_template("historico.html", apuracoes=[resumo(n) for n in g.sessao.historico()])
+
+    @app.errorhandler(400)
+    @app.errorhandler(403)
+    @app.errorhandler(404)
+    @app.errorhandler(413)
+    def erro(e):
+        textos = {400: "O pedido não pôde ser validado. Volte e tente novamente.", 403: "Seu perfil permite apenas consulta.",
+                  404: "Página ou nota não encontrada.", 413: "O arquivo passa de 5 MB. Divida-o em partes."}
+        return render_template("erro.html", texto=textos[e.code]), e.code
+
+    return app

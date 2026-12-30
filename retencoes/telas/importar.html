@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block titulo %}Importar notas{% endblock %}
+{% block corpo %}
+<div class="estreito">
+<h1>Importar notas</h1>
+{% if erros %}
+<div class="erro" role="alert"><strong>O lote não foi importado. Corrija e envie de novo.</strong>
+<ul>{% for e in erros[:30] %}<li>{{ e }}</li>{% endfor %}</ul>
+{% if erros|length > 30 %}<p>E mais {{ erros|length - 30 }} ocorrência(s).</p>{% endif %}
+</div>
+{% endif %}
+{% if usuario.perfil == 'operador' %}
+<p>Preencha o <a href="{{ url_for('modelo_csv') }}">modelo de planilha</a> com uma nota por linha e salve em CSV. Deixe em branco o que não souber: o sistema apontará o dado que faltar, sem supor a resposta.</p>
+<form method="post" enctype="multipart/form-data" class="cartao">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="arquivo">Planilha de notas (CSV)</label>
+<input id="arquivo" type="file" name="arquivo" accept=".csv,text/csv" required>
+<button>Importar notas</button>
+</form>
+<p class="fraco">Se a nota já existir, uma nova apuração é criada e a anterior fica no histórico.</p>
+<p class="fraco">{% if naturezas %}Naturezas de serviço aceitas: {{ naturezas|join(', ') }}.{% else %}As naturezas de serviço ainda não foram cadastradas, pois dependem da conferência das regras.{% endif %}</p>
+{% else %}<p>Seu perfil permite apenas consulta.</p>{% endif %}
+</div>
+{% endblock %}

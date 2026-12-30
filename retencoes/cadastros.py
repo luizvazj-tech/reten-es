@@ -94,17 +94,18 @@ class Nota:
     numero: str
     emissao: date
     valor_bruto: Decimal
-    materiais_comprovados: Decimal = Decimal("0.00")
+    materiais_comprovados: Decimal | None = None
     medida_judicial: bool | None = None
 
     def __post_init__(self):
         _fixar(self, numero=_texto(self.numero, "Número da nota"), emissao=data(self.emissao, "Emissão"),
-               valor_bruto=dinheiro(self.valor_bruto, "Valor bruto"),
-               materiais_comprovados=dinheiro(self.materiais_comprovados, "Materiais comprovados"))
+               valor_bruto=dinheiro(self.valor_bruto, "Valor bruto"))
+        if self.materiais_comprovados is not None:
+            _fixar(self, materiais_comprovados=dinheiro(self.materiais_comprovados, "Materiais comprovados"))
         _logicos(self, "medida_judicial")
         if self.valor_bruto == 0:
             raise ValueError("Valor bruto: deve ser maior que zero.")
-        if self.materiais_comprovados > self.valor_bruto:
+        if self.materiais_comprovados is not None and self.materiais_comprovados > self.valor_bruto:
             raise ValueError("Materiais comprovados: não podem superar o valor bruto.")
 
 
@@ -142,6 +143,21 @@ class Operacao:
 
 
 PARTES = {"tomador": Tomador, "prestador": Prestador, "contrato": Contrato, "nota": Nota, "pagamento": Pagamento}
+ROTULOS = {
+    "prestador.simples_nacional": "se o prestador é optante pelo Simples Nacional",
+    "prestador.anexo_simples": "anexo do Simples Nacional do prestador",
+    "prestador.declaracao_simples_valida": "declaração válida de opção pelo Simples Nacional",
+    "prestador.cprb": "se o prestador está sujeito à CPRB",
+    "prestador.possui_empregados": "se o prestador possui empregados",
+    "prestador.faturamento_mes_anterior": "faturamento do prestador no mês anterior",
+    "prestador.servico_pessoal_dos_socios": "se o serviço é prestado pessoalmente pelos sócios",
+    "contrato.vinculo": "forma de contratação",
+    "contrato.materiais_previstos": "se o contrato prevê materiais",
+    "contrato.equipamento_inerente": "se o equipamento é inerente ao serviço",
+    "contrato.atividade_especial": "se há atividade especial",
+    "nota.materiais_comprovados": "valor dos materiais comprovados",
+    "nota.medida_judicial": "se há medida judicial",
+}
 CAMPOS = {f"{parte}.{f.name}" for parte, classe in PARTES.items() for f in fields(classe)}
 
 

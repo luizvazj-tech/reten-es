@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block titulo %}Regras e vigências{% endblock %}
+{% block corpo %}
+<h1>Regras e vigências</h1>
+<form method="get" class="ferramentas"><label for="em">Vigentes em</label><input id="em" type="date" name="em" value="{{ em.isoformat() }}" required><button class="secundario">Ver</button></form>
+{% for v, vigente in regras %}
+<section class="cartao regra{% if not vigente %} fora{% endif %}">
+<h2>{{ v.regra }}. {{ v.enunciado }}</h2>
+<p><span class="etiqueta {{ 'confere' if v.situacao == 'conferida' else 'aberto' }}">{{ situacoes[v.situacao] }}</span> <strong>{{ 'Vigente na data' if vigente else 'Fora da vigência na data' }}</strong></p>
+<p>{{ v.fundamento }}</p>
+<p class="fraco">Versão {{ v.numero }}. {% if v.inicio %}Desde {{ v.inicio|dia }}.{% else %}Início a conferir.{% endif %} {% if v.fim %}Até {{ v.fim|dia }}.{% endif %} {{ v.observacao }}</p>
+{% for c in v.componentes %}<p>{{ c.tributo }}: {{ c.aliquota|percentual }}</p>{% endfor %}
+</section>
+{% endfor %}
+{% endblock %}

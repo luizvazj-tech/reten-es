@@ -1,0 +1,24 @@
+{
+  "ficticio": true,
+  "grupos": ["A", "B", "C"],
+  "naturezas": ["conserto ficticio", "vigia ficticio", "projeto ficticio"],
+  "regras": [
+    {"regra": "A", "versao": 2, "grupo": "A", "enunciado": "Tributo A sobre serviços fictícios", "fundamento": "Lei fictícia, art. 1º", "situacao": "conferida",
+     "fonte_oficial": "https://exemplo.invalid/lei", "conferida_por": "Pessoa Fictícia", "conferida_em": "2026-01-01", "inicio": "2026-01-01", "fim": null,
+     "criterio": "pagamento", "base": "valor_bruto", "arredondamento": "meio_para_cima", "componentes": [{"tributo": "Tributo A", "aliquota": "0.02"}],
+     "condicoes": [{"campo": "contrato.natureza_servico", "operador": "em", "valor": ["conserto ficticio", "vigia ficticio", "projeto ficticio"]}],
+     "dispensas": [{"motivo": "Dispensa do optante pelo Simples", "fundamento": "Lei fictícia, art. 3º", "condicoes": [{"campo": "prestador.simples_nacional", "operador": "igual", "valor": true}]}],
+     "limite": {"valor": "20.00", "inclusive": true, "comparar": "depois_de_arredondar", "fundamento": "Lei fictícia, art. 4º"}},
+    {"regra": "B", "versao": 1, "grupo": "B", "enunciado": "Tributo B sobre consertos fictícios", "fundamento": "Lei fictícia, art. 7º", "situacao": "conferida",
+     "fonte_oficial": "https://exemplo.invalid/lei", "conferida_por": "Pessoa Fictícia", "conferida_em": "2026-01-01", "inicio": "2025-03-01", "fim": null,
+     "criterio": "emissao", "base": "valor_bruto_menos_materiais", "arredondamento": "meio_para_cima", "componentes": [{"tributo": "Tributo B", "aliquota": "0.05"}],
+     "condicoes": [{"campo": "contrato.natureza_servico", "operador": "igual", "valor": "conserto ficticio"}],
+     "dispensas": [], "limite": null},
+    {"regra": "C", "versao": 1, "grupo": "C", "enunciado": "Tributo C sobre obras fictícias", "fundamento": "Lei fictícia, art. 9º", "situacao": "conferida",
+     "fonte_oficial": "https://exemplo.invalid/lei", "conferida_por": "Pessoa Fictícia", "conferida_em": "2026-01-01", "inicio": "2025-01-01", "fim": "2026-12-31",
+     "criterio": "pagamento", "base": "valor_bruto", "arredondamento": "meio_para_cima", "componentes": [{"tributo": "Tributo C", "aliquota": "0.03"}],
+     "condicoes": [{"campo": "contrato.atividade_especial", "operador": "igual", "valor": true}],
+     "dispensas": [], "limite": null},
+    {"regra": "C", "versao": 2, "grupo": "C", "enunciado": "Tributo C em 2027", "fundamento": "Em definição", "situacao": "bloqueada", "observacao": "Exemplo de regra bloqueada.", "inicio": "2027-01-01"}
+  ]
+}

@@ -105,7 +105,7 @@ class Motor(unittest.TestCase):
 
     def test_informacao_faltante(self):
         r = roda(catalogo(regra()), prestador__simples_nacional=None)
-        self.assertEqual(r.itens[0].motivos, ("Informação faltante: prestador.simples_nacional.",))
+        self.assertEqual(r.itens[0].motivos, ("Informação faltante: se o prestador é optante pelo Simples Nacional.",))
         self.assertIsNone(r.liquido)
 
     def test_dispensa_nao_incidencia_conflito_e_liminar(self):

@@ -1,0 +1,7 @@
+tomador_cnpj;tomador_nome;prestador_cnpj;prestador_nome;simples_nacional;objeto;natureza_servico;numero_nota;emissao;valor_bruto;materiais_comprovados;atividade_especial;data_pagamento;pago_integralmente;retido_a;retido_b;retido_c
+12ABC34501DE35;Tomadora Fictícia;11222333000181;Oficina Modelo Ltda.;não;Conserto de máquinas;conserto ficticio;1038;01/12/2026;8.400,00;2.400,00;não;15/12/2026;sim;0,00;300,00;0,00
+12ABC34501DE35;Tomadora Fictícia;11222333000181;Oficina Modelo Ltda.;não;Conserto de máquinas;conserto ficticio;1039;02/12/2026;3.200,00;0,00;não;16/12/2026;sim;64,00;160,00;0,00
+12ABC34501DE35;Tomadora Fictícia;22333444000181;Vigia Teste Ltda.;;Vigia noturno;vigia ficticio;1040;03/12/2026;12.500,00;;não;17/12/2026;sim;250,00;0,00;0,00
+12ABC34501DE35;Tomadora Fictícia;33444555000181;Projeta Ficção Ltda.;sim;Projeto elétrico;projeto ficticio;1041;04/12/2026;5.000,00;;não;18/12/2026;sim;100,00;0,00;0,00
+12ABC34501DE35;Tomadora Fictícia;33444555000181;Projeta Ficção Ltda.;não;Projeto elétrico;projeto ficticio;1042;04/12/2026;950,00;;não;18/12/2026;sim;0,00;0,00;0,00
+12ABC34501DE35;Tomadora Fictícia;22333444000181;Vigia Teste Ltda.;não;Vigia noturno;vigia ficticio;1043;28/12/2026;4.000,00;;não;05/01/2027;sim;;0,00;0,00

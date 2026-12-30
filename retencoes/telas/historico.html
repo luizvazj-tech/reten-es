@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block titulo %}Histórico{% endblock %}
+{% block corpo %}
+<h1>Histórico de apurações</h1>
+<p class="fraco">As apurações não podem ser alteradas nem excluídas. São exibidas as 200 mais recentes.</p>
+<table>
+<thead><tr><th scope="col">Apuração</th><th scope="col">Nota</th><th scope="col" class="largo">Prestador</th><th scope="col" class="largo">Responsável</th><th scope="col">Conclusão</th></tr></thead>
+<tbody>
+{% for n in apuracoes %}
+<tr><th scope="row"><a href="{{ url_for('memoria', numero=n.numero) }}">Nº {{ n.numero }}</a><br><span class="fraco">{{ n.feita_em|instante }}</span></th>
+<td>{{ n.operacao.nota.numero }}</td><td class="largo">{{ n.operacao.prestador.nome }}</td><td class="largo">{{ n.feita_por }}</td>
+<td>{% for e in n.etiquetas %}<span class="etiqueta {{ classe(e) }}">{{ e }}</span> {% endfor %}</td></tr>
+{% else %}<tr><td colspan="5">Nenhuma apuração registrada.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endblock %}

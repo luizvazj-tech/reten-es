@@ -1,0 +1,160 @@
+import re
+import tempfile
+import unittest
+from pathlib import Path
+
+from retencoes.armazenamento import Banco
+from retencoes.importacao import LoteRecusado, ler, modelo, valor
+from retencoes.regras import CAMINHO, Catalogo
+from retencoes.web import criar
+
+DADOS = CAMINHO.parent
+CSV = (DADOS / "demonstracao.csv").read_bytes()
+GRUPOS = ("A", "B", "C")
+SENHA = "senha-ficticia-1"
+
+
+class Importacao(unittest.TestCase):
+    def test_valores(self):
+        for texto, esperado in (("8.400,00", "8400.00"), ("8400,5", "8400.50"), ("8400", "8400.00"), ("8400.00", "8400.00"), ("R$ 1.234.567,89", "1234567.89")):
+            self.assertEqual(valor(texto, "x"), esperado)
+        for ruim in ("8.400", "8,400.00", "-1,00", "1.23,00", "=1+1", "1e3", "１２"):
+            with self.subTest(ruim), self.assertRaises(ValueError):
+                valor(ruim, "x")
+
+    def test_lote_valido(self):
+        notas = ler(CSV, GRUPOS)
+        self.assertEqual(len(notas), 6)
+        self.assertNotIn("simples_nacional", notas[2][0]["prestador"])
+        self.assertNotIn("A", notas[5][1])
+        self.assertEqual(ler(CSV.decode().encode("cp1252"), GRUPOS), notas)
+
+    def test_recusas(self):
+        cab, *linhas = CSV.decode().splitlines()
+        def lote(*l, c=cab):
+            return "\n".join([c, *l]).encode()
+        casos = {
+            "vazio": b"", "so cabecalho": modelo(GRUPOS).encode(), "excel": b"PK\x03\x04\x00",
+            "repetida": lote(linhas[0], linhas[0]), "coluna": lote(linhas[0], c=cab.replace("objeto", "outra")),
+            "parcial": lote(linhas[0].replace(";sim;0,00", ";não;0,00")), "cnpj": lote(linhas[0].replace("12ABC34501DE35", "12ABC34501DE36")),
+            "ambiguo": lote(linhas[0].replace("8.400,00", "8.400")), "data": lote(linhas[0].replace("15/12/2026", "31/02/2026")),
+            "colunas a menos": lote("a;b"),
+        }
+        for nome, conteudo in casos.items():
+            with self.subTest(nome), self.assertRaises(LoteRecusado):
+                ler(conteudo, GRUPOS)
+
+
+class Telas(unittest.TestCase):
+    def setUp(self):
+        pasta = tempfile.TemporaryDirectory()
+        self.addCleanup(pasta.cleanup)
+        self.caminho = str(Path(pasta.name) / "t.db")
+        b = Banco(self.caminho)
+        self.um, self.dois = b.criar_escritorio("Um"), b.criar_escritorio("Dois")
+        b.criar_usuario(self.um, "ana@exemplo.invalid", SENHA, "operador")
+        b.criar_usuario(self.um, "leo@exemplo.invalid", SENHA, "leitura")
+        b.criar_usuario(self.dois, "bia@exemplo.invalid", SENHA, "operador")
+        b.fechar()
+        self.app = criar(self.caminho, DADOS / "demonstracao.json", "x" * 32, https=False)
+
+    def csrf(self, c, pagina="/entrar"):
+        return re.search(r'name="csrf" value="([^"]+)"', c.get(pagina).text)[1]
+
+    def entrar(self, nome, senha=SENHA):
+        c = self.app.test_client()
+        self.ultima = c.post("/entrar", data={"csrf": self.csrf(c), "email": f"{nome}@exemplo.invalid", "senha": senha})
+        return c
+
+    def importar(self, c, conteudo=CSV):
+        import io
+        return c.post("/importar", data={"csrf": self.csrf(c, "/regras"), "arquivo": (io.BytesIO(conteudo), "n.csv")})
+
+    def test_exige_entrada(self):
+        c = self.app.test_client()
+        for rota in ("/", "/importar", "/regras", "/historico", "/memoria/1", "/modelo.csv"):
+            self.assertEqual(c.get(rota).headers.get("Location"), "/entrar")
+
+    def test_lista_e_calculo(self):
+        c = self.entrar("ana")
+        self.assertEqual(self.importar(c).headers["Location"], "/?mes=2027-01")
+        p = c.get("/?mes=2026-12").text
+        for trecho in ("5 notas, 3 exigem", "Retido a menor", "Retido a maior", "Falta informação", "Confere", "7.932,00", "468,00", "Demonstração"):
+            self.assertIn(trecho, p)
+        self.assertIn("já excluídos os materiais", p)
+        p = c.get("/?mes=2027-01").text
+        self.assertIn("C bloqueada.", p)
+        self.assertIn("Retenção não informada", p)
+        self.assertIn("Lei fictícia, art. 7º", c.get("/memoria/1").text)
+        self.assertEqual(c.get("/?mes=2026-12&nota=6").status_code, 404)
+        self.assertEqual(c.get("/?mes=1999-01").status_code, 404)
+
+    def test_separacao_entre_escritorios(self):
+        self.importar(self.entrar("ana"))
+        bia = self.entrar("bia")
+        self.assertIn("Nenhuma nota", bia.get("/").text)
+        self.assertEqual(bia.get("/memoria/1").status_code, 404)
+        self.assertEqual(bia.get("/?mes=2026-12&nota=1").status_code, 404)
+        self.assertNotIn("Oficina Modelo", bia.get("/historico").text)
+
+    def test_perfil_de_leitura(self):
+        self.importar(self.entrar("ana"))
+        leo = self.entrar("leo")
+        self.assertEqual(leo.get("/?mes=2026-12").status_code, 200)
+        self.assertEqual(self.importar(leo).status_code, 403)
+        self.assertEqual(leo.post("/refazer", data={"csrf": self.csrf(leo, "/regras"), "mes": "2026-12"}).status_code, 403)
+
+    def test_pedido_forjado(self):
+        c = self.entrar("ana")
+        for dados in ({}, {"csrf": "x"}, {"csrf": "é"}):
+            self.assertEqual(c.post("/refazer", data={**dados, "mes": "2026-12"}).status_code, 400)
+
+    def test_refazer_preserva_historico(self):
+        c = self.entrar("ana")
+        self.importar(c)
+        c.post("/refazer", data={"csrf": self.csrf(c, "/regras"), "mes": "2026-12"})
+        self.assertIn("5 notas", c.get("/?mes=2026-12").text)
+        self.assertEqual(c.get("/memoria/1").status_code, 200)
+        self.assertEqual(c.get("/historico").text.count('scope="row"'), 11)
+
+    def test_lote_recusado_nao_grava(self):
+        c = self.entrar("ana")
+        r = self.importar(c, CSV + b"\nx;y")
+        self.assertEqual(r.status_code, 422)
+        self.assertIn("Linha 9", r.text)
+        self.assertIn("Nenhuma nota", c.get("/").text)
+
+    def test_texto_da_planilha_nao_vira_codigo(self):
+        c = self.entrar("ana")
+        self.importar(c, CSV.replace("Oficina Modelo".encode(), b"<script>x</script>"))
+        p = c.get("/?mes=2026-12").text
+        self.assertNotIn("<script>", p)
+        self.assertIn("&lt;script&gt;", p)
+
+    def test_suspensao_apos_falhas(self):
+        for _ in range(5):
+            self.entrar("ana", "errada")
+        self.entrar("ana")
+        self.assertEqual(self.ultima.status_code, 200)
+        self.entrar("bia")
+        self.assertEqual(self.ultima.status_code, 302)
+
+    def test_regras_reais_ficam_em_aberto(self):
+        app = criar(self.caminho, CAMINHO, "x" * 32, https=False)
+        self.app = app
+        c = self.entrar("ana")
+        lote = CSV.decode().replace("retido_a;retido_b;retido_c", "retido_irrf;retido_csrf;retido_inss").encode()
+        self.importar(c, lote)
+        p = c.get("/?mes=2026-12").text
+        self.assertIn("5 notas, 5 exigem", p)
+        self.assertIn("Regra pendente", p)
+        self.assertNotIn("Demonstração", p)
+        self.assertIn("Bloqueada", c.get("/regras?em=2027-01-15").text)
+
+    def test_chave_fraca(self):
+        with self.assertRaises(RuntimeError):
+            criar(self.caminho, CAMINHO, "curta")
+
+
+if __name__ == "__main__":
+    unittest.main()
