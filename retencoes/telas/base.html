@@ -19,7 +19,7 @@
 {% endif %}
 </header>
 {% if ficticio %}<p class="faixa">Demonstração com empresas, percentuais e normas fictícios, sem valor jurídico. Não importe dados reais: o conteúdo é apagado periodicamente.</p>{% endif %}
-{% if so_consulta %}<p class="faixa">Versão para revisão profissional. Contém só a consulta e as regras, sem notas.</p>{% endif %}
+{% if so_consulta %}<p class="faixa">Versão para revisão profissional. Nenhuma nota é gravada. Envie somente notas fictícias.</p>{% endif %}
 <main>
 {% for m in get_flashed_messages() %}<p class="recado" role="status">{{ m }}</p>{% endfor %}
 {% block corpo %}{% endblock %}

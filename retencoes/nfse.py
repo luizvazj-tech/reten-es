@@ -13,6 +13,9 @@ LIMITE = 1024 * 1024
 NOMES = {"IRRF": "IRRF", "CSRF": "CSLL, PIS e Cofins", "INSS": "INSS"}
 
 
+SEM_TOMADOR = "A nota não identifica o tomador. O sistema só serve a serviços entre pessoas jurídicas."
+
+
 class NotaIlegivel(ValueError):
     pass
 
@@ -175,6 +178,8 @@ def _nacional(inf, capitais):
     for parte, e in (("tomador", dps.find("toma")), ("prestador", dps.find("prest")), ("prestador", inf.find("emit"))):
         if e is not None and any(e.find(c) is not None for c in ("CPF", "NIF", "cNaoNIF")):
             recusar_pessoa_fisica(parte)
+    if dps.find("toma") is None:
+        recados.append(SEM_TOMADOR)
     if _texto(dps, "tpAmb") == "2":
         recados.append("A nota foi emitida em ambiente de teste e não tem valor fiscal.")
     trib = dps.find("valores/trib")
@@ -214,6 +219,8 @@ def _abrasf(inf, capitais):
     for parte, nomes in (("tomador", ("Tomador", "TomadorServico")), ("prestador", ("Prestador", "PrestadorServico"))):
         if any(e.tag in nomes and any(c.tag == "Cpf" and (c.text or "").strip() for c in e.iter()) for e in inf.iter()):
             recusar_pessoa_fisica(parte)
+    if not any(e.tag in ("Tomador", "TomadorServico") for e in inf.iter()):
+        recados.append(SEM_TOMADOR)
     parcelas = [_numero(valores, c) for c in ("ValorPis", "ValorCofins", "ValorCsll")]
     federais = {"IRRF": _numero(valores, "ValorIr"), "CSRF": None if parcelas == [None] * 3 else sum((p or Decimal(0) for p in parcelas), Decimal(0)),
                 "INSS": _numero(valores, "ValorInss")}

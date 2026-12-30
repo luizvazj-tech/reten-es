@@ -141,6 +141,9 @@ class LeituraDaNota(unittest.TestCase):
             with self.assertRaisesRegex(NotaIlegivel, "pessoa física"):
                 self.ler(texto.replace(de, para, 1))
 
+        self.assertIn("não identifica o tomador", " ".join(self.ler(re.sub("<toma>.*</toma>", "", EXEMPLO, flags=re.S))[1]))
+        self.assertIn("não identifica o tomador", " ".join(self.ler(re.sub("<TomadorServico>.*</TomadorServico>", "", ABRASF, flags=re.S))[1]))
+
     def test_iss_duvidoso(self):
         self.assertEqual(self.ler(ABRASF.replace("</Valores>", "<ValorIssRetido>0.00</ValorIssRetido></Valores>", 1))[0]["retido_iss"], "500,00")
         for texto in (EXEMPLO.replace("<tpRetISSQN>2</tpRetISSQN>", ""), ABRASF.replace("<IssRetido>1</IssRetido>", ""), ABRASF.replace("<IssRetido>1<", "<IssRetido>true<")):
