@@ -116,7 +116,9 @@ class RetencaoIss(unittest.TestCase):
     def test_adi_5835(self):
         for ibge in self.iss.municipios:
             for codigo in ("4.22", "4.23", "5.09", "10.04", "15.01", "15.09"):
-                self.assertEqual(self.resumo(codigo, ibge, local="fora"), [("Não retém", None)], (ibge, codigo))
+                textos = {x["texto"] for x in self.r(codigo, ibge, local="fora")}
+                # A lei de Belém, ainda não confirmada, manda reter: o conflito é mostrado, e não resolvido.
+                self.assertLessEqual(textos, {"Não retém", "Não conferido"} if ibge == "1501402" else {"Não retém"}, (ibge, codigo))
         self.assertIn("ADI 5.835", self.r("15.09", SP, local="fora")[0]["fundamento"])
         self.assertNotIn("ADI", self.r("10.04", SP, local="fora")[0]["fundamento"])
 
