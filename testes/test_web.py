@@ -79,7 +79,7 @@ class Telas(unittest.TestCase):
         c = self.entrar("ana")
         self.assertEqual(self.importar(c).headers["Location"], "/?mes=2027-01")
         p = c.get("/?mes=2026-12").text
-        for trecho in ("5 notas, 3 exigem", "Retido a menor", "Retido a maior", "Falta informação", "Confere", "7.932,00", "468,00", "Demonstração"):
+        for trecho in ("5 notas, 3 exigem", "Retido a menor", "Retido a maior", "Falta informação", "Confere", "7.932,00", "468,00", "Demonstração", "Líquido antes do ISS", "não apura o ISS"):
             self.assertIn(trecho, p)
         self.assertIn("já excluídos os materiais", p)
         p = c.get("/?mes=2027-01").text
@@ -138,6 +138,11 @@ class Telas(unittest.TestCase):
         self.assertEqual(self.ultima.status_code, 200)
         self.entrar("bia")
         self.assertEqual(self.ultima.status_code, 302)
+        # A tentativa durante a suspensão não foi registrada: o prazo não se renova.
+        import sqlite3
+        c = sqlite3.connect(self.caminho)
+        self.assertEqual(c.execute("SELECT COUNT(*) FROM falha_entrada").fetchone()[0], 5)
+        c.close()
 
     def test_regras_reais_na_tela(self):
         self.app = criar(self.caminho, CAMINHO, "x" * 32, https=False)

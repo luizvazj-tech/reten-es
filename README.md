@@ -4,6 +4,8 @@ Sistema para consultar regras, apurar e auditar retenções sobre serviços entr
 
 **Estado atual:** R1 a R6 calculam conforme o parecer de conferência de 30/12/2026. R4 (4,65% em janeiro e fevereiro de 2027) calcula com aviso de interpretação e código de receita pendente. Dado ausente, hipótese não conferida ou caso especial deixa a nota "em aberto", nunca em zero.
 
+A nota é identificada por tomador, prestador, número e ano de emissão. O limite de R$ 10,00 do IRRF considera a soma do dia entre notas lançadas do mesmo prestador e tomador, incluídas as filiais; nota já gravada é refeita, com histórico, quando a soma muda a sua conclusão. O ISS não é apurado.
+
 ## Organização
 
 - `retencoes/dados/regras.json`: parâmetros legais, separados do código, com vigência, fundamento e situação.

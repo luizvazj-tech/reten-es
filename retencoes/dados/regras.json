@@ -55,8 +55,23 @@
   "construção civil",
   "conserto isolado"
  ],
- "orientacao_naturezas": "Use \"medicina\" apenas quando não prestada por hospital, pronto-socorro, ambulatório, banco de sangue ou casa de saúde ou de repouso. Use \"construção civil\", e não \"engenharia\", para obras. Use \"conserto isolado\" para o mero reparo de bem defeituoso e \"conservação\" para pintura ou troca de piso de imóvel. Não use \"transporte de valores\" para custódia ou tesouraria isolada. Serviços fora desta lista, como assessoria creditícia, comissões e publicidade, ainda não são calculados.",
+ "orientacao_naturezas": "Use \"medicina\" apenas quando não prestada por hospital, pronto-socorro, ambulatório, banco de sangue ou casa de saúde ou de repouso. Serviço de saúde prestado dentro desses estabelecimentos, sob subordinação técnica e administrativa, exige a resposta da coluna saude_em_hospital. Use \"construção civil\", e não \"engenharia\", para obras. Use \"conserto isolado\" para o mero reparo de bem defeituoso, que não é manutenção (IN RFB nº 2.356/2026, art. 8º, II), e \"conservação\" para pintura ou troca de piso de imóvel. Não use \"transporte de valores\" para custódia ou tesouraria isolada. Serviços fora desta lista, como assessoria creditícia, comissões e publicidade, ainda não são calculados.",
  "enquadramentos": [
+  {
+   "grupo": "INSS",
+   "criterio": "emissao",
+   "motivo": "Locação de mão de obra: a cessão, a empreitada de mão de obra e o trabalho temporário sofrem 11%, qualquer que seja o nome do contrato; confirme o enquadramento",
+   "fundamento": "Lei nº 8.212/1991, art. 31, caput e § 4º, III e IV",
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "locação de mão de obra"
+     ]
+    }
+   ]
+  },
   {
    "grupo": "INSS",
    "criterio": "emissao",
@@ -96,7 +111,6 @@
       "tradução ou interpretação comercial",
       "urbanismo",
       "veterinária",
-      "locação de mão de obra",
       "transporte de valores",
       "conserto isolado"
      ]
@@ -171,22 +185,6 @@
      "campo": "contrato.conservacao_de_imovel",
      "operador": "igual",
      "valor": true
-    }
-   ]
-  },
-  {
-   "grupo": "IRRF",
-   "criterio": "pagamento_ou_credito",
-   "inicio": "2027-01-01",
-   "motivo": "Conserto isolado: confirme se a instrução normativa o exclui da retenção de 1%",
-   "fundamento": "IN RFB nº 2.356/2026, art. 2º, III",
-   "condicoes": [
-    {
-     "campo": "contrato.natureza_servico",
-     "operador": "em",
-     "valor": [
-      "conserto isolado"
-     ]
     }
    ]
   },
@@ -318,6 +316,33 @@
      "condicoes": [
       {
        "campo": "prestador.sociedade_ligada",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Serviço de saúde em hospital ou estabelecimento semelhante, sob subordinação técnica e administrativa: a retenção pode não caber",
+     "fundamento": "Parecer Normativo CST nº 8/1986, item 23",
+     "condicoes": [
+      {
+       "campo": "contrato.natureza_servico",
+       "operador": "em",
+       "valor": [
+        "análise clínica laboratorial",
+        "fisioterapia",
+        "fonoaudiologia",
+        "medicina",
+        "nutricionismo e dietética",
+        "odontologia",
+        "prótese",
+        "psicologia e psicanálise",
+        "radiologia e radioterapia",
+        "terapêutica ocupacional"
+       ]
+      },
+      {
+       "campo": "contrato.saude_em_hospital",
        "operador": "igual",
        "valor": true
       }
@@ -481,6 +506,33 @@
      "condicoes": [
       {
        "campo": "prestador.sociedade_ligada",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Serviço de saúde em hospital ou estabelecimento semelhante, sob subordinação técnica e administrativa: a retenção pode não caber",
+     "fundamento": "IN RFB nº 2.356/2026, art. 8º, § 3º, II, “c”",
+     "condicoes": [
+      {
+       "campo": "contrato.natureza_servico",
+       "operador": "em",
+       "valor": [
+        "análise clínica laboratorial",
+        "fisioterapia",
+        "fonoaudiologia",
+        "medicina",
+        "nutricionismo e dietética",
+        "odontologia",
+        "prótese",
+        "psicologia e psicanálise",
+        "radiologia e radioterapia",
+        "terapêutica ocupacional"
+       ]
+      },
+      {
+       "campo": "contrato.saude_em_hospital",
        "operador": "igual",
        "valor": true
       }
@@ -659,7 +711,6 @@
       "limpeza",
       "conservação",
       "segurança",
-      "vigilância",
       "locação de mão de obra"
      ]
     }
@@ -853,7 +904,7 @@
    "fundamento": "Ato Declaratório Normativo Cosit nº 6/2000; IN RFB nº 2.356/2026, arts. 2º, VI, e 3º, I",
    "situacao": "conferida",
    "observacao": "",
-   "aviso": "",
+   "aviso": "O art. 4º, § 2º, II, da IN RFB nº 2.356/2026 indica o código 1708 para limpeza, conservação, segurança e locação de mão de obra, sem citar transporte de valores. O código 1708 é provável, mas está pendente de confirmação.",
    "fonte_oficial": "https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=5813",
    "conferida_por": "Parecer de conferência elaborado por Claude",
    "conferida_em": "2026-12-30",
@@ -868,7 +919,8 @@
     {
      "tributo": "IRRF",
      "aliquota": "0.01",
-     "codigo_receita": "1708"
+     "codigo_receita": null,
+     "codigo_pendente": true
     }
    ],
    "condicoes": [
@@ -877,6 +929,131 @@
      "operador": "em",
      "valor": [
       "transporte de valores"
+     ]
+    }
+   ],
+   "dispensas": [
+    {
+     "motivo": "Tomador optante pelo Simples Nacional",
+     "fundamento": "IN RFB nº 2.356/2026, art. 27",
+     "condicoes": [
+      {
+       "campo": "tomador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador optante pelo Simples Nacional, com declaração ou consulta válida",
+     "fundamento": "IN RFB nº 2.356/2026, arts. 22, XI, e 23",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      },
+      {
+       "campo": "prestador.declaracao_simples_valida",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "analises": [
+    {
+     "motivo": "Prestador optante pelo Simples sem declaração ou consulta válida",
+     "fundamento": "IN RFB nº 2.356/2026, art. 23",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      },
+      {
+       "campo": "prestador.declaracao_simples_valida",
+       "operador": "igual",
+       "valor": false
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador imune ou isento: a retenção pode ser afastada ou parcial",
+     "fundamento": "IN RFB nº 2.356/2026, art. 22",
+     "condicoes": [
+      {
+       "campo": "prestador.imune_ou_isento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Cooperativa ou outro regime especial: aplica-se regra própria",
+     "fundamento": "Decreto nº 9.580/2018, art. 719",
+     "condicoes": [
+      {
+       "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Tomador condomínio ou fundo de investimento: confirme se há dever de reter o IRRF",
+     "fundamento": "Verificar fonte oficial",
+     "condicoes": [
+      {
+       "campo": "tomador.condominio_ou_fundo",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "limite": {
+    "valor": "10.00",
+    "inclusive": true,
+    "comparar": "depois_de_arredondar",
+    "agregacao": "mesma_ocasiao",
+    "fundamento": "Lei nº 9.430/1996, art. 67; IN RFB nº 2.356/2026, art. 135, § 1º, I"
+   },
+   "prazo": "Lei nº 11.196/2005, art. 70, I; IN RFB nº 2.356/2026, art. 4º"
+  },
+  {
+   "regra": "R2-V",
+   "versao": 1,
+   "grupo": "IRRF",
+   "enunciado": "IRRF de 1% sobre vigilância a partir de 2027",
+   "fundamento": "Decreto nº 9.580/2018, art. 716; IN RFB nº 2.356/2026, art. 3º, I",
+   "situacao": "conferida",
+   "observacao": "Até 31/12/2026, a vigilância consta da regra R2.",
+   "aviso": "O art. 4º, § 2º, II, da IN RFB nº 2.356/2026 indica o código 1708 para limpeza, conservação, segurança e locação de mão de obra, sem citar vigilância. O código 1708 é provável, mas está pendente de confirmação.",
+   "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm",
+   "conferida_por": "Parecer de conferência elaborado por Claude",
+   "conferida_em": "2026-12-30",
+   "inicio": "2027-01-01",
+   "fim": null,
+   "criterio": "pagamento_ou_credito",
+   "base": "valor_bruto",
+   "arredondamento": "truncar",
+   "tolerancia_destaque": "0.01",
+   "criterio_centavos": "Centavos truncados na segunda casa decimal, aceito destaque até R$ 0,01 maior, por analogia ao critério da Receita Federal para o INSS (Perguntas Frequentes da EFD-Reinf, 7.9). Não há regra específica localizada para este tributo.",
+   "componentes": [
+    {
+     "tributo": "IRRF",
+     "aliquota": "0.01",
+     "codigo_receita": null,
+     "codigo_pendente": true
+    }
+   ],
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "vigilância"
      ]
     }
    ],
@@ -1198,6 +1375,22 @@
      ]
     },
     {
+     "motivo": "Prestador optante pelo Simples Nacional, com declaração",
+     "fundamento": "Lei nº 10.833/2003, art. 32, III",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      },
+      {
+       "campo": "prestador.declaracao_simples_valida",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
      "motivo": "Prestador optante pelo Simples Nacional",
      "fundamento": "Lei nº 10.833/2003, art. 32, III",
      "condicoes": [
@@ -1206,10 +1399,38 @@
        "operador": "igual",
        "valor": true
       }
-     ]
+     ],
+     "aviso": "Guarde a declaração de opção pelo Simples Nacional assinada pelo prestador, exigida pelo art. 11 da IN SRF nº 459/2004. O cadastro não a registra."
     }
    ],
    "analises": [
+    {
+     "motivo": "Serviço de saúde em hospital ou estabelecimento semelhante, sob subordinação técnica e administrativa: a retenção pode não caber",
+     "fundamento": "Parecer Normativo CST nº 8/1986, item 23",
+     "condicoes": [
+      {
+       "campo": "contrato.natureza_servico",
+       "operador": "em",
+       "valor": [
+        "análise clínica laboratorial",
+        "fisioterapia",
+        "fonoaudiologia",
+        "medicina",
+        "nutricionismo e dietética",
+        "odontologia",
+        "prótese",
+        "psicologia e psicanálise",
+        "radiologia e radioterapia",
+        "terapêutica ocupacional"
+       ]
+      },
+      {
+       "campo": "contrato.saude_em_hospital",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
     {
      "motivo": "Prestador imune ou isento: a retenção pode ser afastada ou parcial",
      "fundamento": "Lei nº 10.833/2003, art. 31, § 2º",
@@ -1349,6 +1570,22 @@
      ]
     },
     {
+     "motivo": "Prestador optante pelo Simples Nacional, com declaração",
+     "fundamento": "Lei nº 10.833/2003, art. 32, III",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      },
+      {
+       "campo": "prestador.declaracao_simples_valida",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
      "motivo": "Prestador optante pelo Simples Nacional",
      "fundamento": "Lei nº 10.833/2003, art. 32, III",
      "condicoes": [
@@ -1357,10 +1594,38 @@
        "operador": "igual",
        "valor": true
       }
-     ]
+     ],
+     "aviso": "Guarde a declaração de opção pelo Simples Nacional assinada pelo prestador, exigida pelo art. 11 da IN SRF nº 459/2004. O cadastro não a registra."
     }
    ],
    "analises": [
+    {
+     "motivo": "Serviço de saúde em hospital ou estabelecimento semelhante, sob subordinação técnica e administrativa: a retenção pode não caber",
+     "fundamento": "Parecer Normativo CST nº 8/1986, item 23",
+     "condicoes": [
+      {
+       "campo": "contrato.natureza_servico",
+       "operador": "em",
+       "valor": [
+        "análise clínica laboratorial",
+        "fisioterapia",
+        "fonoaudiologia",
+        "medicina",
+        "nutricionismo e dietética",
+        "odontologia",
+        "prótese",
+        "psicologia e psicanálise",
+        "radiologia e radioterapia",
+        "terapêutica ocupacional"
+       ]
+      },
+      {
+       "campo": "contrato.saude_em_hospital",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
     {
      "motivo": "Prestador imune ou isento: a retenção pode ser afastada ou parcial",
      "fundamento": "Lei nº 10.833/2003, art. 31, § 2º",
@@ -1401,7 +1666,7 @@
    "fundamento": "Lei nº 10.833/2003, arts. 30 e 31, na redação da LC nº 214/2025, art. 509; IN RFB nº 2.356/2026, arts. 5º a 7º",
    "situacao": "conferida",
    "observacao": "A lei fixava 1º/01/2027 (LC nº 214/2025, art. 544, III). A data de 1º/03/2027 decorre da decisão do STF, sujeita a referendo.",
-   "aviso": "",
+   "aviso": "O início em 1º/03/2027 decorre da decisão do STF de 21/12/2026 nas ADIs 8.053 e 8.071, sujeita a referendo do Plenário. Confirme se ela continua em vigor antes de recolher.",
    "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm",
    "conferida_por": "Parecer de conferência elaborado por Claude",
    "conferida_em": "2026-12-30",
@@ -1521,6 +1786,33 @@
      ]
     },
     {
+     "motivo": "Serviço de saúde em hospital ou estabelecimento semelhante, sob subordinação técnica e administrativa: a retenção pode não caber",
+     "fundamento": "IN RFB nº 2.356/2026, art. 8º, § 3º, II, “c”",
+     "condicoes": [
+      {
+       "campo": "contrato.natureza_servico",
+       "operador": "em",
+       "valor": [
+        "análise clínica laboratorial",
+        "fisioterapia",
+        "fonoaudiologia",
+        "medicina",
+        "nutricionismo e dietética",
+        "odontologia",
+        "prótese",
+        "psicologia e psicanálise",
+        "radiologia e radioterapia",
+        "terapêutica ocupacional"
+       ]
+      },
+      {
+       "campo": "contrato.saude_em_hospital",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
      "motivo": "Prestador imune ou isento: a retenção pode ser afastada ou parcial",
      "fundamento": "Lei nº 10.833/2003, art. 31, § 2º",
      "condicoes": [
@@ -1622,9 +1914,71 @@
        ]
       }
      ]
+    },
+    {
+     "motivo": "Empreitada executada nas dependências da contratada",
+     "fundamento": "IN RFB nº 2.110/2022, art. 114, VI",
+     "condicoes": [
+      {
+       "campo": "contrato.vinculo",
+       "operador": "em",
+       "valor": [
+        "empreitada",
+        "empreitada_total",
+        "empreitada_parcial",
+        "subempreitada"
+       ]
+      },
+      {
+       "campo": "contrato.nas_dependencias_da_contratada",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
     }
    ],
    "analises": [
+    {
+     "motivo": "Monitoramento eletrônico: a norma o exclui da retenção sobre vigilância",
+     "fundamento": "IN RFB nº 2.110/2022, art. 111, parágrafo único",
+     "condicoes": [
+      {
+       "campo": "contrato.natureza_servico",
+       "operador": "em",
+       "valor": [
+        "vigilância",
+        "segurança"
+       ]
+      },
+      {
+       "campo": "contrato.monitoramento_eletronico",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador imune ou isento: a retenção não se aplica quando a imunidade alcança as contribuições sociais",
+     "fundamento": "IN RFB nº 2.110/2022, art. 114, III, na redação da IN RFB nº 2.289/2025",
+     "condicoes": [
+      {
+       "campo": "prestador.imune_ou_isento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Cooperativa ou outro regime especial: a sujeição aos 11% não foi confirmada",
+     "fundamento": "Verificar fonte oficial",
+     "condicoes": [
+      {
+       "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
     {
      "motivo": "Atividade especial: a alíquota pode ser de 13%, 14% ou 15%",
      "fundamento": "Decreto nº 3.048/1999, art. 219, § 12; IN RFB nº 2.110/2022, art. 131",
@@ -1746,9 +2100,41 @@
        ]
       }
      ]
+    },
+    {
+     "motivo": "Empreitada executada nas dependências da contratada",
+     "fundamento": "IN RFB nº 2.110/2022, art. 114, VI",
+     "condicoes": [
+      {
+       "campo": "contrato.vinculo",
+       "operador": "em",
+       "valor": [
+        "empreitada",
+        "empreitada_total",
+        "empreitada_parcial",
+        "subempreitada"
+       ]
+      },
+      {
+       "campo": "contrato.nas_dependencias_da_contratada",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
     }
    ],
    "analises": [
+    {
+     "motivo": "Serviço excluído da retenção na construção civil: confirme a hipótese e a forma de faturamento",
+     "fundamento": "IN RFB nº 2.110/2022, art. 130, § 1º",
+     "condicoes": [
+      {
+       "campo": "contrato.construcao_excluida",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
     {
      "motivo": "Informe se a empreitada é total ou parcial: na total não há retenção obrigatória, mas há responsabilidade solidária",
      "fundamento": "Lei nº 8.212/1991, art. 30, VI; IN RFB nº 2.110/2022, arts. 114 e 130",
@@ -1757,6 +2143,28 @@
        "campo": "contrato.vinculo",
        "operador": "igual",
        "valor": "empreitada"
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador imune ou isento: a retenção não se aplica quando a imunidade alcança as contribuições sociais",
+     "fundamento": "IN RFB nº 2.110/2022, art. 114, III, na redação da IN RFB nº 2.289/2025",
+     "condicoes": [
+      {
+       "campo": "prestador.imune_ou_isento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Cooperativa ou outro regime especial: a sujeição aos 11% não foi confirmada",
+     "fundamento": "Verificar fonte oficial",
+     "condicoes": [
+      {
+       "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
       }
      ]
     },
@@ -1889,9 +2297,80 @@
        ]
       }
      ]
+    },
+    {
+     "motivo": "Empreitada executada nas dependências da contratada",
+     "fundamento": "IN RFB nº 2.110/2022, art. 114, VI",
+     "condicoes": [
+      {
+       "campo": "contrato.vinculo",
+       "operador": "em",
+       "valor": [
+        "empreitada",
+        "empreitada_total",
+        "empreitada_parcial",
+        "subempreitada"
+       ]
+      },
+      {
+       "campo": "contrato.nas_dependencias_da_contratada",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
     }
    ],
    "analises": [
+    {
+     "motivo": "Serviço prestado pessoalmente pelos sócios: verificar a dispensa, que exige atuação sem o concurso de empregados ou de outros contribuintes individuais",
+     "fundamento": "IN RFB nº 2.110/2022, art. 115, III",
+     "condicoes": [
+      {
+       "campo": "contrato.natureza_servico",
+       "operador": "em",
+       "valor": [
+        "ensino e treinamento",
+        "análise clínica laboratorial",
+        "fisioterapia",
+        "fonoaudiologia",
+        "medicina",
+        "nutricionismo e dietética",
+        "odontologia",
+        "prótese",
+        "psicologia e psicanálise",
+        "radiologia e radioterapia",
+        "terapêutica ocupacional"
+       ]
+      },
+      {
+       "campo": "prestador.servico_pessoal_dos_socios",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador imune ou isento: a retenção não se aplica quando a imunidade alcança as contribuições sociais",
+     "fundamento": "IN RFB nº 2.110/2022, art. 114, III, na redação da IN RFB nº 2.289/2025",
+     "condicoes": [
+      {
+       "campo": "prestador.imune_ou_isento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Cooperativa ou outro regime especial: a sujeição aos 11% não foi confirmada",
+     "fundamento": "Verificar fonte oficial",
+     "condicoes": [
+      {
+       "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
     {
      "motivo": "Atividade especial: a alíquota pode ser de 13%, 14% ou 15%",
      "fundamento": "Decreto nº 3.048/1999, art. 219, § 12; IN RFB nº 2.110/2022, art. 131",

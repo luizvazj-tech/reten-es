@@ -153,7 +153,10 @@ def criar(banco=None, regras=None, chave=None, https=None):
             try:
                 lidas = ler(arquivo.read() if arquivo else b"", catalogo.grupos)
                 g.sessao.importar(lidas, catalogo)
-                flash("1 nota importada." if len(lidas) == 1 else f"{len(lidas)} notas importadas.")
+                texto = "1 nota importada." if len(lidas) == 1 else f"{len(lidas)} notas importadas."
+                if g.sessao.refeitas:
+                    texto += f" A soma do dia mudou a conclusão de {g.sessao.refeitas} nota(s) já lançada(s), que foram refeitas."
+                flash(texto)
                 return redirect(url_for("notas", mes=max(d["pagamento"]["data"] for d, _ in lidas)[:7]))
             except LoteRecusado as e:
                 erros = e.erros

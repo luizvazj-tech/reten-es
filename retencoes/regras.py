@@ -49,6 +49,7 @@ class Dispensa:
     motivo: str
     fundamento: str
     condicoes: tuple
+    aviso: str = ""
 
 
 @dataclass(frozen=True)
@@ -71,7 +72,7 @@ class Limite:
     """Dispensa por valor. `inclusive` diz se o próprio limite está dispensado.
 
     agregacao="mesma_ocasiao": só dispensa se não houve outros pagamentos ao
-    prestador na mesma ocasião. `alerta` é exibido quando a nota destaca valor
+    prestador no mesmo dia, somadas as notas que o sistema já conhece. `alerta` é exibido quando a nota destaca valor
     alcançado pela dispensa.
     """
     valor: Decimal
@@ -168,7 +169,7 @@ def _versao(d):
         for x in d["dispensas"]:
             if not x.get("motivo") or not x.get("fundamento") or not x.get("condicoes"):
                 raise ValueError(f"{onde}: dispensa sem motivo, fundamento ou condição.")
-            dispensas += (Dispensa(x["motivo"], x["fundamento"], _condicoes(x["condicoes"], onde)),)
+            dispensas += (Dispensa(x["motivo"], x["fundamento"], _condicoes(x["condicoes"], onde), x.get("aviso", "")),)
         for x in d.get("analises", []):
             if not x.get("motivo") or not x.get("fundamento") or not x.get("condicoes"):
                 raise ValueError(f"{onde}: hipótese de análise sem motivo, fundamento ou condição.")
@@ -177,6 +178,8 @@ def _versao(d):
             l = d["limite"]
             if l["comparar"] not in COMPARACOES or l.get("agregacao", "individual") not in AGREGACOES or type(l["inclusive"]) is not bool or not l.get("fundamento"):
                 raise ValueError(f"{onde}: limite de dispensa incompleto.")
+            if l.get("agregacao") == "mesma_ocasiao" and d["criterio"] != "pagamento_ou_credito":
+                raise ValueError(f"{onde}: a soma do dia exige o critério de pagamento ou crédito.")
             limite = Limite(decimal(l["valor"], onde), l["inclusive"], l["comparar"], l["fundamento"], l.get("agregacao", "individual"), l.get("alerta", ""))
     elif DE_CALCULO & set(d):
         raise ValueError(f"{onde}: parâmetros de cálculo só são aceitos depois da conferência oficial.")
@@ -221,6 +224,11 @@ class Catalogo:
     @classmethod
     def carregar(cls, caminho=CAMINHO):
         return cls(json.loads(Path(caminho).read_text(encoding="utf-8")))
+
+    @property
+    def grupos_somados(self):
+        """Grupos cujo limite considera a soma do dia."""
+        return tuple(g for g in self.grupos if any(v.grupo == g and v.limite and v.limite.agregacao == "mesma_ocasiao" for v in self.versoes))
 
     def vigentes(self, grupo, datas):
         """Versões vigentes do grupo, ou None quando falta a data que o critério exige."""

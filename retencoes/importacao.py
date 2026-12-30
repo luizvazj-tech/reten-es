@@ -28,6 +28,9 @@ LOGICOS = {
     "cprb": ("prestador", "cprb"), "possui_empregados": ("prestador", "possui_empregados"),
     "servico_pessoal_dos_socios": ("prestador", "servico_pessoal_dos_socios"),
     "materiais_previstos": ("contrato", "materiais_previstos"), "equipamento_inerente": ("contrato", "equipamento_inerente"),
+    "monitoramento_eletronico": ("contrato", "monitoramento_eletronico"),
+    "nas_dependencias_da_contratada": ("contrato", "nas_dependencias_da_contratada"),
+    "construcao_excluida": ("contrato", "construcao_excluida"), "saude_em_hospital": ("contrato", "saude_em_hospital"),
     "atividade_especial": ("contrato", "atividade_especial"), "medida_judicial": ("nota", "medida_judicial"),
 }
 VALORES = {
@@ -167,5 +170,13 @@ def ler(conteudo, grupos):
 
 
 def chave(dados):
+    """Identidade da nota. O ano entra porque a numeração pode recomeçar; zeros à esquerda não distinguem."""
     o = operacao(dados)
-    return f"{o.tomador.cnpj}|{o.prestador.cnpj}|{o.nota.numero}"
+    numero = o.nota.numero.upper().lstrip("0") or "0"
+    return f"{o.tomador.cnpj}|{o.prestador.cnpj}|{o.nota.emissao.year}|{numero}"
+
+
+def chave_do_dia(o):
+    """Notas somadas no limite do IRRF: raízes do tomador e do prestador e dia do pagamento ou crédito."""
+    fato = min(o.pagamento.data, o.nota.credito_contabil or o.pagamento.data)
+    return f"{o.tomador.cnpj[:8]}|{o.prestador.cnpj[:8]}|{fato.isoformat()}"

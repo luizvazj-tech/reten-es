@@ -9,6 +9,7 @@
 <p class="nota-{{ classe(l.etiqueta) }}"><strong>{{ l.etiqueta }}</strong>{% if l.praticado is not none %}: retido R$&nbsp;{{ l.praticado|reais }}{% endif %}</p>
 </section>
 {% endfor %}
-<p class="liquido"><span>Líquido correto</span><span>{% if n.resultado.liquido is none %}Em aberto{% else %}R$&nbsp;{{ n.resultado.liquido|reais }}{% endif %}</span></p>
+<p class="liquido"><span>Líquido antes do ISS</span><span>{% if n.resultado.liquido is none %}Em aberto{% else %}R$&nbsp;{{ n.resultado.liquido|reais }}{% endif %}</span></p>
+<p class="fraco">Este sistema não apura o ISS. Se houver ISS retido, desconte-o também.</p>
 {% if n.sem_medida %}<p class="fraco">Medida judicial não informada: o cálculo supõe que não existe.</p>{% endif %}
 {% if n.linhas|selectattr("vencimento")|list %}<p class="fraco">Os vencimentos consideram feriados nacionais. Confira feriado bancário local.</p>{% endif %}

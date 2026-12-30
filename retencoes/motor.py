@@ -2,7 +2,7 @@
 
 O líquido só é informado quando todos os grupos de tributos foram decididos.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 
 from . import VERSAO_MOTOR
@@ -13,6 +13,14 @@ from .valores import ARREDONDAMENTOS, CENTAVO, dinheiro
 
 RETER, DISPENSADO, NAO_INCIDE, INCONCLUSIVO = "reter", "dispensado", "nao_incide", "inconclusivo"
 AVISO = "Este resultado não substitui a conferência profissional."
+
+
+@dataclass(frozen=True)
+class Dia:
+    """Outras notas conhecidas do mesmo prestador, tomador e dia, para um grupo."""
+    valor: Decimal
+    notas: tuple
+    em_aberto: bool = False
 
 
 @dataclass(frozen=True)
@@ -28,6 +36,11 @@ class Item:
     aviso: str = ""
     vencimento: str | None = None
     prazo: str = ""
+
+    @property
+    def calculado(self):
+        """Valor antes da dispensa por limite."""
+        return sum((Decimal(c["valor"]) for c in self.componentes), Decimal("0.00"))
 
     def como_dict(self):
         return {
@@ -118,7 +131,7 @@ def _calcular(v, operacao):
     return RETER, total, base, componentes, ()
 
 
-def _grupo(grupo, operacao, catalogo, datas, destaque):
+def _grupo(grupo, operacao, catalogo, datas, destaque, dia=None):
     """Ordem: data, liminar, situação da regra, incidência, dispensa, análise e cálculo."""
     vigentes = catalogo.vigentes(grupo, datas)
     registros = tuple(_registro(v) for v in vigentes or ())
@@ -173,7 +186,7 @@ def _grupo(grupo, operacao, catalogo, datas, destaque):
     for d in v.dispensas:
         resposta, campos = _todas(d.condicoes, operacao)
         if resposta:
-            return Item(grupo, DISPENSADO, Decimal("0.00"), None, (), (f"{d.motivo} ({d.fundamento}).",), registros)
+            return Item(grupo, DISPENSADO, Decimal("0.00"), None, (), (f"{d.motivo} ({d.fundamento}).",), registros, None, d.aviso)
         faltantes += campos
     for a in v.analises:
         resposta, campos = _todas(a.condicoes, operacao)
@@ -187,10 +200,21 @@ def _grupo(grupo, operacao, catalogo, datas, destaque):
     if faltantes:
         return faltando(faltantes)
     situacao, valor, base, componentes, motivos = _calcular(v, operacao)
+    somado = situacao == DISPENSADO and v.limite.agregacao == "mesma_ocasiao" and dia is not None
+    if somado:
+        proprio = sum(Decimal(c["valor"]) for c in componentes)
+        soma, nomes = proprio + dia.valor, ", ".join(dia.notas)
+        if proprio and not _dentro(soma, v.limite):
+            situacao, valor, somado = RETER, proprio, False
+            motivos = (f"A nota isolada ficaria dispensada, mas, somada a outras do mesmo dia (nota {nomes}), a retenção chega a R$ {soma} e ultrapassa R$ {v.limite.valor} ({v.limite.fundamento}).",)
     situacao, valor, componentes, motivos = _adotar_destaque(v, destaque, situacao, valor, componentes, motivos)
     if situacao == INCONCLUSIVO:
         return aberto("analise", *motivos)
     if situacao == DISPENSADO and v.limite.agregacao == "mesma_ocasiao":
+        if somado and dia.em_aberto:
+            return aberto("analise", f"Há outra nota do mesmo dia com este tributo em aberto (nota {nomes}), e o limite de R$ {v.limite.valor} considera a soma do dia ({v.limite.fundamento}).")
+        if somado and dia.valor:
+            motivos = (f"A retenção somada das notas do mesmo dia (esta e a nota {nomes}) é de R$ {soma}, dentro do limite de dispensa de R$ {v.limite.valor} ({v.limite.fundamento}).",)
         if operacao.pagamento.outros_na_ocasiao is None:
             return faltando(["pagamento.outros_na_ocasiao"])
         if operacao.pagamento.outros_na_ocasiao:
@@ -198,16 +222,44 @@ def _grupo(grupo, operacao, catalogo, datas, destaque):
     aviso = v.aviso
     if situacao == DISPENSADO and destaque and v.limite.alerta:
         aviso = " ".join(filter(None, (aviso, v.limite.alerta)))
+    if datas[v.criterio] < operacao.nota.emissao:
+        aviso = " ".join(filter(None, (aviso, "O pagamento ou o crédito contábil é anterior à emissão da nota. Confira as datas.")))
     vencimento = dia_20_do_mes_seguinte(datas[v.criterio]).isoformat() if v.prazo and situacao == RETER else None
     return Item(grupo, situacao, valor, base, componentes, motivos, registros, None, aviso, vencimento, v.prazo)
 
 
-def apurar(operacao, catalogo, praticado=None):
-    """`praticado`: valor destacado por grupo, usado só na tolerância de centavos."""
+def apurar_dia(notas, catalogo):
+    """Apura em conjunto as notas (operação, praticado) do mesmo prestador, tomador e dia."""
+    if len(notas) == 1:
+        return [apurar(notas[0][0], catalogo, notas[0][1])]
+    grupos = catalogo.grupos_somados
+    isoladas = []
+    for op, praticado in notas:
+        # "Outros pagamentos" não interfere no valor calculado de cada nota.
+        sozinha = replace(op, pagamento=replace(op.pagamento, outros_na_ocasiao=False))
+        isoladas.append({i.grupo: i for i in apurar(sozinha, catalogo).itens if i.grupo in grupos})
+    resultados = []
+    for n, (op, praticado) in enumerate(notas):
+        do_dia = {}
+        for g in grupos:
+            outras = [(notas[k][0].nota.numero, isoladas[k][g]) for k in range(len(notas)) if k != n]
+            contam = [(numero, i) for numero, i in outras if i.situacao == INCONCLUSIVO or i.calculado]
+            if contam:
+                do_dia[g] = Dia(sum((i.calculado for _, i in contam), Decimal("0.00")), tuple(x for x, _ in contam),
+                                any(i.situacao == INCONCLUSIVO for _, i in contam))
+        resultados.append(apurar(op, catalogo, praticado, do_dia))
+    return resultados
+
+
+def apurar(operacao, catalogo, praticado=None, do_dia=None):
+    """`praticado`: valor destacado por grupo, usado só na tolerância de centavos.
+
+    `do_dia`: por grupo, as demais notas do mesmo prestador, tomador e dia.
+    """
     destaques = {g: dinheiro(x, g) for g, x in (praticado or {}).items() if x is not None}
     pago, credito = operacao.pagamento.data, operacao.nota.credito_contabil
     datas = {"pagamento": pago, "emissao": operacao.nota.emissao, "pagamento_ou_credito": credito and min(pago, credito)}
-    itens = tuple(_grupo(g, operacao, catalogo, datas, destaques.get(g)) for g in catalogo.grupos)
+    itens = tuple(_grupo(g, operacao, catalogo, datas, destaques.get(g), (do_dia or {}).get(g)) for g in catalogo.grupos)
     bruto = operacao.nota.valor_bruto
     liquido = None
     if all(i.situacao != INCONCLUSIVO for i in itens):

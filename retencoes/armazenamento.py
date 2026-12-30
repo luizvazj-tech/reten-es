@@ -12,8 +12,8 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .auditoria import auditar
 from .cadastros import operacao as montar
-from .importacao import chave
-from .motor import apurar
+from .importacao import chave, chave_do_dia
+from .motor import apurar_dia
 
 PERFIS = ("operador", "leitura")
 TENTATIVAS, JANELA = 5, timedelta(minutes=15)
@@ -27,24 +27,33 @@ CREATE TABLE IF NOT EXISTS usuario (
 CREATE TABLE IF NOT EXISTS falha_entrada (email TEXT NOT NULL, em TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS apuracao (
     id INTEGER PRIMARY KEY, escritorio_id INTEGER NOT NULL REFERENCES escritorio(id),
-    chave TEXT NOT NULL, mes TEXT NOT NULL, feita_em TEXT NOT NULL, feita_por TEXT NOT NULL,
+    chave TEXT NOT NULL, dia TEXT NOT NULL, mes TEXT NOT NULL, feita_em TEXT NOT NULL, feita_por TEXT NOT NULL,
     operacao TEXT NOT NULL, praticado TEXT NOT NULL, resultado TEXT NOT NULL, auditoria TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS apuracao_nota ON apuracao(escritorio_id, chave, id);
+CREATE INDEX IF NOT EXISTS apuracao_dia ON apuracao(escritorio_id, dia);
 CREATE TABLE IF NOT EXISTS acesso (
     id INTEGER PRIMARY KEY, escritorio_id INTEGER NOT NULL REFERENCES escritorio(id),
     em TEXT NOT NULL, por TEXT NOT NULL, acao TEXT NOT NULL, apuracao_id INTEGER);
 """ + "".join(
     f"CREATE TRIGGER IF NOT EXISTS {t}_{o} BEFORE {o} ON {t} BEGIN SELECT RAISE(ABORT, 'registro inalterável'); END;\n"
-    for t in ("apuracao", "acesso") for o in ("UPDATE", "DELETE"))
+    for t in ("apuracao", "acesso") for o in ("UPDATE", "DELETE")) + "".join(
+    # Impede que INSERT OR REPLACE regrave um registro sem acionar os bloqueios acima.
+    f"CREATE TRIGGER IF NOT EXISTS {t}_REPLACE BEFORE INSERT ON {t} WHEN EXISTS (SELECT 1 FROM {t} WHERE id = NEW.id) "
+    "BEGIN SELECT RAISE(ABORT, 'registro inalterável'); END;\n" for t in ("apuracao", "acesso"))
 COLUNAS = "id, feita_em, feita_por, operacao, praticado, resultado, auditoria, chave"
 # Última apuração de cada nota do escritório.
 ATUAIS = "SELECT MAX(id) FROM apuracao WHERE escritorio_id = ? GROUP BY chave"
+# Situação que a soma do dia pode mudar em nota já gravada.
+SOMA = ("situacao", "valor", "motivos")
 
 
 class Banco:
     def __init__(self, caminho):
         self._c = sqlite3.connect(caminho)
         self._c.execute("PRAGMA foreign_keys = ON")
+        colunas = [c[1] for c in self._c.execute("PRAGMA table_info(apuracao)")]
+        if colunas and "dia" not in colunas:
+            raise RuntimeError("Banco criado por versão anterior do sistema: crie outro e importe as notas novamente.")
         self._c.executescript(ESQUEMA)
 
     def fechar(self):
@@ -64,7 +73,10 @@ class Banco:
                                    (escritorio_id, email.strip().lower(), generate_password_hash(senha), perfil)).lastrowid
 
     def entrar(self, email, senha):
-        """Devolve o usuário ou None. Cinco falhas em 15 minutos suspendem a entrada."""
+        """Devolve o usuário ou None. Cinco falhas em 15 minutos suspendem a entrada.
+
+        Tentativa feita durante a suspensão não renova o prazo.
+        """
         email = email.strip().lower()[:200]
         desde = (datetime.now(timezone.utc) - JANELA).isoformat(timespec="seconds")
         with self._c:
@@ -73,7 +85,8 @@ class Banco:
             linha = self._c.execute("SELECT id, senha FROM usuario WHERE email = ? AND ativo = 1", (email,)).fetchone()
             certa = check_password_hash(linha[1] if linha else _FALSA, senha)
             if falhas >= TENTATIVAS or not linha or not certa:
-                self._c.execute("INSERT INTO falha_entrada VALUES (?, ?)", (email, _agora()))
+                if falhas < TENTATIVAS:
+                    self._c.execute("INSERT INTO falha_entrada VALUES (?, ?)", (email, _agora()))
                 return None
             self._c.execute("DELETE FROM falha_entrada WHERE email = ?", (email,))
         usuario = self.usuario(linha[0])
@@ -104,29 +117,59 @@ class Sessao:
         with self._c:
             self._acesso(acao)
 
-    def _gravar(self, dados, praticado, catalogo):
-        op = montar(dados)
-        resultado = apurar(op, catalogo, praticado)
+    def _gravar(self, dados, praticado, op, resultado):
         textos = (json.dumps(x, ensure_ascii=False, default=str)
                   for x in (dados, praticado, resultado.como_dict(), auditar(resultado, praticado)))
-        numero = self._c.execute(
-            "INSERT INTO apuracao (escritorio_id, chave, mes, feita_em, feita_por, operacao, praticado, resultado, auditoria) "
-            "VALUES (?,?,?,?,?,?,?,?,?)",
-            (self._e, chave(dados), op.pagamento.data.isoformat()[:7], _agora(), self._p, *textos)).lastrowid
-        return numero, resultado
+        return self._c.execute(
+            "INSERT INTO apuracao (escritorio_id, chave, dia, mes, feita_em, feita_por, operacao, praticado, resultado, auditoria) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (self._e, chave(dados), chave_do_dia(op), op.pagamento.data.isoformat()[:7], _agora(), self._p, *textos)).lastrowid
+
+    def _lote(self, notas, catalogo):
+        """Apura o lote com as notas já gravadas do mesmo dia, que são refeitas se a soma mudar a conclusão delas."""
+        novas = {chave(dados): (dados, praticado) for dados, praticado in notas}
+        dias = dict.fromkeys(chave_do_dia(montar(dados)) for dados, _ in notas)
+        for c in novas:
+            # Nota corrigida pode ter saído de outro dia, cuja soma também muda.
+            antiga = self._c.execute("SELECT dia FROM apuracao WHERE escritorio_id = ? AND chave = ? ORDER BY id DESC LIMIT 1", (self._e, c)).fetchone()
+            if antiga:
+                dias.setdefault(antiga[0])
+        grupos = {d: [] for d in dias}
+        for c, (dados, praticado) in novas.items():
+            op = montar(dados)
+            grupos[chave_do_dia(op)].append((c, dados, praticado, op, None))
+        for d, grupo in grupos.items():
+            gravadas = self._c.execute(
+                f"SELECT {COLUNAS} FROM apuracao WHERE escritorio_id = ? AND dia = ? AND id = "
+                "(SELECT MAX(a.id) FROM apuracao a WHERE a.escritorio_id = apuracao.escritorio_id AND a.chave = apuracao.chave) ORDER BY id", (self._e, d)).fetchall()
+            for n in map(_apuracao, gravadas):
+                if n["chave"] not in novas:
+                    grupo.append((n["chave"], n["operacao"], n["praticado"], montar(n["operacao"]), n["resultado"]))
+        numeros, refeitas = {}, 0
+        for grupo in filter(None, grupos.values()):
+            resultados = apurar_dia([(op, praticado) for _, _, praticado, op, _ in grupo], catalogo)
+            for (c, dados, praticado, op, anterior), resultado in zip(grupo, resultados):
+                if anterior and _soma(anterior, catalogo) == _soma(resultado.como_dict(), catalogo):
+                    continue
+                numero = self._gravar(dados, praticado, op, resultado)
+                if anterior:
+                    refeitas += 1
+                else:
+                    numeros[c] = (numero, resultado)
+        return [numeros[c] for c in novas], refeitas
 
     def apurar(self, dados, catalogo, praticado=None):
         with self._c:
-            numero, resultado = self._gravar(dados, praticado or {}, catalogo)
+            ((numero, resultado),), _ = self._lote([(dados, praticado or {})], catalogo)
             self._acesso("apurar", numero)
         return numero, resultado
 
     def importar(self, notas, catalogo):
-        """Grava todas as notas ou nenhuma."""
+        """Grava todas as notas ou nenhuma. Informa quantas notas anteriores a soma do dia obrigou a refazer."""
         with self._c:
-            numeros = [self._gravar(dados, praticado, catalogo)[0] for dados, praticado in notas]
-            self._acesso(f"importar {len(numeros)} nota(s)")
-        return numeros
+            gravadas, self.refeitas = self._lote(notas, catalogo)
+            self._acesso(f"importar {len(gravadas)} nota(s)" + (f", refazer {self.refeitas} pela soma do dia" if self.refeitas else ""))
+        return [numero for numero, _ in gravadas]
 
     def refazer(self, mes, catalogo):
         """Nova apuração das notas do mês com as regras atuais do catálogo."""
@@ -155,6 +198,10 @@ class Sessao:
 
     def acessos(self):
         return self._c.execute("SELECT em, por, acao, apuracao_id FROM acesso WHERE escritorio_id = ? ORDER BY id", (self._e,)).fetchall()
+
+
+def _soma(resultado, catalogo):
+    return [[i[c] for c in SOMA] for i in resultado["itens"] if i["grupo"] in catalogo.grupos_somados]
 
 
 def _apuracao(l):

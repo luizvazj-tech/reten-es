@@ -33,6 +33,8 @@ def dinheiro(valor, campo="valor"):
     numero = decimal(valor, campo)
     if numero < 0:
         raise ValueError(f"{campo}: não pode ser negativo.")
+    if numero >= 10 ** 12:
+        raise ValueError(f"{campo}: valor acima do aceito, de R$ 999.999.999.999,99.")
     if numero != numero.quantize(CENTAVO):
         raise ValueError(f"{campo}: use no máximo duas casas decimais.")
     return numero.quantize(CENTAVO)

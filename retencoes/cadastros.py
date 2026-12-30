@@ -26,6 +26,13 @@ def _logicos(objeto, *nomes):
             raise ValueError(f"{nome}: informe verdadeiro, falso ou deixe em branco.")
 
 
+def _dia(valor, campo):
+    dia = data(valor, campo)
+    if not 2000 <= dia.year <= 2099:
+        raise ValueError(f"{campo}: informe um ano entre 2000 e 2099.")
+    return dia
+
+
 def _opcao(valor, opcoes, campo):
     if valor is not None and valor not in opcoes:
         raise ValueError(f"{campo}: opção desconhecida.")
@@ -88,12 +95,17 @@ class Contrato:
     atividade_especial: bool | None = None
     conservacao_de_imovel: bool | None = None
     cno: str | None = None
+    monitoramento_eletronico: bool | None = None
+    nas_dependencias_da_contratada: bool | None = None
+    construcao_excluida: bool | None = None
+    saude_em_hospital: bool | None = None
 
     def __post_init__(self):
         _fixar(self, objeto=_texto(self.objeto, "Objeto do contrato"),
                natureza_servico=sem_acento(_texto(self.natureza_servico, "Natureza do serviço")))
         _opcao(self.vinculo, VINCULOS, "Forma de contratação")
-        _logicos(self, "materiais_previstos", "equipamento_inerente", "atividade_especial", "conservacao_de_imovel")
+        _logicos(self, "materiais_previstos", "equipamento_inerente", "atividade_especial", "conservacao_de_imovel",
+                 "monitoramento_eletronico", "nas_dependencias_da_contratada", "construcao_excluida", "saude_em_hospital")
 
 
 @dataclass(frozen=True)
@@ -106,10 +118,10 @@ class Nota:
     credito_contabil: date | None = None
 
     def __post_init__(self):
-        _fixar(self, numero=_texto(self.numero, "Número da nota"), emissao=data(self.emissao, "Emissão"),
+        _fixar(self, numero=_texto(self.numero, "Número da nota"), emissao=_dia(self.emissao, "Emissão"),
                valor_bruto=dinheiro(self.valor_bruto, "Valor bruto"))
         if self.credito_contabil is not None:
-            _fixar(self, credito_contabil=data(self.credito_contabil, "Data do crédito contábil"))
+            _fixar(self, credito_contabil=_dia(self.credito_contabil, "Data do crédito contábil"))
         if self.materiais_comprovados is not None:
             _fixar(self, materiais_comprovados=dinheiro(self.materiais_comprovados, "Materiais comprovados"))
         _logicos(self, "medida_judicial")
@@ -126,7 +138,7 @@ class Pagamento:
     outros_na_ocasiao: bool | None = None
 
     def __post_init__(self):
-        _fixar(self, data=data(self.data, "Data do pagamento"), valor=dinheiro(self.valor, "Valor do pagamento"))
+        _fixar(self, data=_dia(self.data, "Data do pagamento"), valor=dinheiro(self.valor, "Valor do pagamento"))
         _logicos(self, "outros_na_ocasiao")
         if self.valor == 0:
             raise ValueError("Valor do pagamento: deve ser maior que zero.")
@@ -158,12 +170,12 @@ PARTES = {"tomador": Tomador, "prestador": Prestador, "contrato": Contrato, "not
 ROTULOS = {
     "tomador.simples_nacional": "se o tomador é optante pelo Simples Nacional",
     "prestador.regime_especial": "se o prestador é cooperativa, transportadora estrangeira de valores ou estaleiro naval do REB",
-    "prestador.imune_ou_isento": "se o prestador é imune ou isento de IRPJ, CSLL, PIS ou Cofins",
+    "prestador.imune_ou_isento": "se o prestador é imune ou isento de IRPJ, CSLL, PIS, Cofins ou contribuições previdenciárias, como a entidade beneficente",
     "tomador.condominio_ou_fundo": "se o tomador é condomínio edilício ou fundo de investimento",
     "contrato.conservacao_de_imovel": "se a manutenção é conservação de imóvel, como pintura ou troca de piso",
     "prestador.sociedade_ligada": "se o prestador é sociedade de profissão regulamentada controlada por diretor, gerente ou controlador do tomador, ou por cônjuge ou parente de primeiro grau deles",
     "nota.credito_contabil": "data do lançamento contábil da despesa (se não houve lançamento anterior, repita a data do pagamento)",
-    "pagamento.outros_na_ocasiao": "se houve outros pagamentos ou créditos ao mesmo prestador no mesmo dia, inclusive por filiais do tomador",
+    "pagamento.outros_na_ocasiao": "se houve outros pagamentos ou créditos ao mesmo prestador no mesmo dia, inclusive por filiais do tomador, além das notas lançadas no sistema",
     "prestador.simples_nacional": "se o prestador é optante pelo Simples Nacional",
     "prestador.anexo_simples": "anexo do Simples Nacional do prestador",
     "prestador.declaracao_simples_valida": "declaração válida de opção pelo Simples Nacional",
@@ -174,6 +186,10 @@ ROTULOS = {
     "contrato.vinculo": "forma de contratação",
     "contrato.materiais_previstos": "se o contrato prevê materiais",
     "contrato.equipamento_inerente": "se o equipamento é inerente ao serviço",
+    "contrato.monitoramento_eletronico": "se a vigilância ou segurança é feita por monitoramento eletrônico",
+    "contrato.nas_dependencias_da_contratada": "se a empreitada é executada nas dependências da própria contratada",
+    "contrato.construcao_excluida": "se o serviço de construção é apenas um dos excluídos pelo art. 130, § 1º, da IN RFB nº 2.110/2022, como perfuração de poço, jateamento ou instalação de ar-condicionado",
+    "contrato.saude_em_hospital": "se o serviço de saúde é prestado em hospital ou estabelecimento semelhante, sob subordinação técnica e administrativa dele",
     "contrato.atividade_especial": "se há atividade especial",
     "nota.materiais_comprovados": "valor dos materiais, equipamentos e outras deduções discriminados na nota (0,00 se não houver)",
     "nota.medida_judicial": "se há medida judicial",

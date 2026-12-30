@@ -37,7 +37,8 @@ class Cadastros(unittest.TestCase):
             {"tomador__orgao_publico": True}, {"prestador__cnpj": A}, {"pagamento__valor": "999.99"},
             {"nota__valor_bruto": "0"}, {"nota__materiais_comprovados": "1000.01"}, {"contrato__vinculo": "outro"},
             {"prestador__simples_nacional": "sim"}, {"prestador__simples_nacional": 1}, {"prestador__anexo_simples": "IV"},
-            {"nota__emissao": "31/12/2026"}, {"contrato__inexistente": 1},
+            {"nota__emissao": "31/12/2026"}, {"nota__emissao": "0001-12-10"}, {"pagamento__data": "9999-12-15"}, {"nota__credito_contabil": "2100-01-01"},
+            {"nota__valor_bruto": "9" * 30 + ".00"}, {"nota__valor_bruto": "1000000000000.00"}, {"contrato__inexistente": 1},
         ):
             with self.subTest(trocas), self.assertRaises(ValueError):
                 operacao(op(**trocas))
@@ -53,7 +54,9 @@ class CatalogoReal(unittest.TestCase):
     BASE = dict(
         tomador__simples_nacional=False, prestador__simples_nacional=False, prestador__regime_especial=False,
         prestador__sociedade_ligada=False, prestador__imune_ou_isento=False, tomador__condominio_ou_fundo=False,
-        contrato__conservacao_de_imovel=False, prestador__cprb=False, prestador__possui_empregados=True,
+        contrato__conservacao_de_imovel=False, prestador__cprb=False, contrato__monitoramento_eletronico=False,
+        contrato__nas_dependencias_da_contratada=False, contrato__construcao_excluida=False, contrato__saude_em_hospital=False,
+        prestador__servico_pessoal_dos_socios=False, prestador__possui_empregados=True,
         contrato__natureza_servico="consultoria", contrato__atividade_especial=False, nota__materiais_comprovados="0.00",
         nota__valor_bruto="10000.00", nota__emissao="2026-12-10", nota__credito_contabil="2026-12-10", pagamento__data="2026-12-15")
 
@@ -191,8 +194,8 @@ class CatalogoReal(unittest.TestCase):
     def test_transporte_de_valores_desde_2026(self):
         for credito, versao in (("2026-12-10", 1), ("2027-01-05", 2)):
             item = self.nota(contrato__natureza_servico="transporte de valores", nota__credito_contabil=credito, pagamento__data="2027-01-05").itens[0]
-            self.assertEqual((item.valor, item.aviso, item.regras[0]["regra"], item.regras[0]["versao"]), (D("100"), "", "R2-T", versao))
-            self.assertEqual(item.componentes[0]["codigo_receita"], "1708")
+            self.assertEqual((item.valor, item.aviso, item.regras[0]["regra"], item.regras[0]["versao"]), (D("100"), item.aviso, "R2-T", versao))
+            self.assertEqual((item.componentes[0]["codigo_receita"], bool(item.aviso)), (("1708", False) if versao == 1 else (None, True)))
 
     def test_manutencao_em_2026_e_conserto_isolado(self):
         m = dict(contrato__natureza_servico="manutenção")
@@ -204,7 +207,8 @@ class CatalogoReal(unittest.TestCase):
         i = dict(contrato__natureza_servico="conserto isolado", contrato__vinculo="sem_cessao")
         self.assertEqual(self.valores(self.nota(**i)), [D("0")] * 3)
         r = self.nota(**i, nota__credito_contabil="2027-03-05", pagamento__data="2027-03-05")
-        self.assertEqual((r.itens[0].causa, r.itens[1].valor), ("analise", D("0")))
+        self.assertEqual(self.valores(r), [D("0")] * 3)
+        self.assertEqual(self.nota(**{**i, "contrato__vinculo": "cessao_de_mao_de_obra"}, nota__credito_contabil="2027-03-05", pagamento__data="2027-03-05").itens[0].causa, "analise")
 
     def test_imunes_isentas_e_tomador_condominio(self):
         imune = dict(prestador__imune_ou_isento=True)
@@ -219,6 +223,65 @@ class CatalogoReal(unittest.TestCase):
         for outros in (None, True, False):
             r = self.nota(nota__valor_bruto="215.05", pagamento__outros_na_ocasiao=outros)
             self.assertEqual(r.itens[1].situacao, "dispensado")
+
+    def itens_iguais(self, posicao, esperado, **t):
+        item = self.nota(**t).itens[posicao]
+        self.assertEqual((item.situacao, item.causa), esperado, t)
+        return item
+
+    ANALISE, DADO = ("inconclusivo", "analise"), ("inconclusivo", "dado")
+
+    def test_laudo_1_inss_de_imune_e_cooperativa(self):
+        for natureza, vinculo in (("limpeza", "empreitada"), ("construção civil", "subempreitada"), ("medicina", "cessao_de_mao_de_obra")):
+            for campo in ("prestador__imune_ou_isento", "prestador__regime_especial"):
+                t = dict(contrato__natureza_servico=natureza, contrato__vinculo=vinculo)
+                self.itens_iguais(2, self.ANALISE, **t, **{campo: True})
+                self.itens_iguais(2, self.DADO, **t, **{campo: None})
+                self.itens_iguais(2, ("reter", None), **t)
+
+    def test_laudo_4_locacao_de_mao_de_obra_nunca_e_zero_no_inss(self):
+        for vinculo in (None, "empreitada", "sem_cessao", "cessao_de_mao_de_obra", "empreitada_total"):
+            self.itens_iguais(2, self.ANALISE, contrato__natureza_servico="locação de mão de obra", contrato__vinculo=vinculo)
+
+    def test_laudo_5_exclusoes_do_inss(self):
+        for natureza in ("vigilância", "segurança"):
+            t = dict(contrato__natureza_servico=natureza, contrato__vinculo="empreitada")
+            self.itens_iguais(2, self.ANALISE, **t, contrato__monitoramento_eletronico=True)
+            self.itens_iguais(2, self.DADO, **t, contrato__monitoramento_eletronico=None)
+        limpeza = dict(contrato__natureza_servico="limpeza", contrato__monitoramento_eletronico=None)
+        self.itens_iguais(2, ("reter", None), **limpeza, contrato__vinculo="empreitada")
+        self.itens_iguais(2, ("dispensado", None), **limpeza, contrato__vinculo="empreitada", contrato__nas_dependencias_da_contratada=True)
+        self.itens_iguais(2, self.DADO, **limpeza, contrato__vinculo="empreitada", contrato__nas_dependencias_da_contratada=None)
+        self.itens_iguais(2, ("reter", None), **limpeza, contrato__vinculo="cessao_de_mao_de_obra", contrato__nas_dependencias_da_contratada=None)
+        obra = dict(contrato__natureza_servico="construção civil", contrato__vinculo="empreitada_parcial")
+        self.itens_iguais(2, self.ANALISE, **obra, contrato__construcao_excluida=True)
+        self.itens_iguais(2, self.DADO, **obra, contrato__construcao_excluida=None)
+        for natureza in ("ensino e treinamento", "medicina"):
+            aula = dict(contrato__natureza_servico=natureza, contrato__vinculo="cessao_de_mao_de_obra")
+            self.itens_iguais(2, self.ANALISE, **aula, prestador__servico_pessoal_dos_socios=True)
+            self.itens_iguais(2, self.DADO, **aula, prestador__servico_pessoal_dos_socios=None)
+
+    def test_laudo_6_saude_em_hospital(self):
+        for dia in ("2026-12-10", "2027-01-10", "2027-03-10"):
+            datas = dict(nota__emissao=dia, nota__credito_contabil=dia, pagamento__data=dia)
+            for natureza in ("medicina", "fisioterapia", "análise clínica laboratorial", "radiologia e radioterapia"):
+                for posicao in (0, 1):
+                    self.itens_iguais(posicao, self.ANALISE, **datas, contrato__natureza_servico=natureza, contrato__saude_em_hospital=True)
+                    self.itens_iguais(posicao, self.DADO, **datas, contrato__natureza_servico=natureza, contrato__saude_em_hospital=None)
+                    self.itens_iguais(posicao, ("reter", None), **datas, contrato__natureza_servico=natureza)
+            self.itens_iguais(0, ("reter", None), **datas, contrato__saude_em_hospital=None)
+
+    def test_ressalvas_do_laudo(self):
+        marco = dict(nota__emissao="2027-03-02", nota__credito_contabil="2027-03-02", pagamento__data="2027-03-10")
+        self.assertIn("referendo", self.nota(**marco).itens[1].aviso)
+        item = self.nota(**marco, contrato__natureza_servico="vigilância", contrato__vinculo="sem_cessao").itens[0]
+        self.assertEqual((item.valor, item.regras[0]["regra"], item.componentes[0]["codigo_pendente"]), (D("100"), "R2-V", True))
+        item = self.nota(**marco, contrato__natureza_servico="limpeza", contrato__vinculo="empreitada").itens[0]
+        self.assertEqual((item.componentes[0]["codigo_receita"], item.aviso), ("1708", ""))
+        for declaracao, avisa in ((None, True), (False, True), (True, False)):
+            item = self.nota(prestador__simples_nacional=True, prestador__declaracao_simples_valida=declaracao).itens[1]
+            self.assertEqual((item.situacao, "459/2004" in item.aviso), ("dispensado", avisa))
+        self.assertIn("anterior à emissão", self.nota(nota__credito_contabil="2026-11-01").itens[0].aviso)
 
     def test_dado_ausente_nunca_vira_zero(self):
         for campo, posicao in (("nota__credito_contabil", 0), ("prestador__simples_nacional", 1), ("contrato__vinculo", 2),
@@ -354,9 +417,83 @@ class Armazenamento(unittest.TestCase):
 
     def test_historico_inalteravel(self):
         self.b.escritorio(self.um, "ana").apurar(op(), catalogo(regra()))
-        for comando in ("UPDATE apuracao SET resultado='{}'", "DELETE FROM apuracao", "UPDATE acesso SET por='x'", "DELETE FROM acesso"):
+        for comando in ("UPDATE apuracao SET resultado='{}'", "DELETE FROM apuracao", "UPDATE acesso SET por='x'", "DELETE FROM acesso",
+                        "INSERT OR REPLACE INTO apuracao SELECT id, escritorio_id, chave, dia, mes, feita_em, 'x', operacao, praticado, resultado, auditoria FROM apuracao",
+                        "INSERT OR REPLACE INTO acesso SELECT id, escritorio_id, em, 'x', acao, apuracao_id FROM acesso"):
             with self.subTest(comando), self.assertRaises(sqlite3.IntegrityError):
                 self.b._c.execute(comando)
+
+
+class SomaDoDia(unittest.TestCase):
+    """Laudo, falhas 2 e 3: IRRF somado no dia e identidade da nota."""
+
+    def setUp(self):
+        self.cat = Catalogo.carregar()
+        b = Banco(":memory:")
+        self.addCleanup(b.fechar)
+        self.s = b.escritorio(b.criar_escritorio("Um"), "ana")
+        self.outro = b.escritorio(b.criar_escritorio("Dois"), "bia")
+
+    def nota(self, numero, bruto="600.00", **t):
+        return op(**{**CatalogoReal.BASE, "nota__numero": numero, "nota__valor_bruto": bruto, "pagamento__outros_na_ocasiao": False, **t}), {}
+
+    def irrf(self, mes="2026-12"):
+        return {n["operacao"]["nota"]["numero"]: (n["resultado"]["itens"][0]["situacao"], n["resultado"]["itens"][0]["valor"]) for n in self.s.notas(mes)}
+
+    def test_mesmo_lote(self):
+        self.s.importar([self.nota("1"), self.nota("2")], self.cat)
+        self.assertEqual(self.irrf(), {"1": ("reter", "9.00"), "2": ("reter", "9.00")})
+        self.assertIn("R$ 18.00", self.s.notas("2026-12")[0]["resultado"]["itens"][0]["motivos"][0])
+
+    def test_lotes_diferentes_refazem_a_nota_anterior(self):
+        self.s.importar([self.nota("1")], self.cat)
+        self.assertEqual(self.irrf(), {"1": ("dispensado", "0.00")})
+        numeros = self.s.importar([self.nota("2")], self.cat)
+        self.assertEqual((len(numeros), self.s.refeitas), (1, 1))
+        self.assertEqual(self.irrf(), {"1": ("reter", "9.00"), "2": ("reter", "9.00")})
+        self.assertEqual(len(self.s.historico()), 3)
+        # Repetir a importação não refaz o que não mudou.
+        self.s.importar([self.nota("2")], self.cat)
+        self.assertEqual(self.s.refeitas, 0)
+        # Correção da data da nota 2 devolve a dispensa à nota 1.
+        self.s.importar([self.nota("2", nota__credito_contabil="2026-12-11")], self.cat)
+        self.assertEqual(self.irrf(), {"1": ("dispensado", "0.00"), "2": ("dispensado", "0.00")})
+
+    def test_filiais_e_limite(self):
+        filial = "12ABC345000299"
+        from retencoes.valores import cnpj as valida
+        for dv in range(100):
+            try:
+                filial = valida(f"12ABC3450002{dv:02d}")
+                break
+            except ValueError:
+                pass
+        self.s.importar([self.nota("1"), self.nota("1", tomador__cnpj=filial)], self.cat)
+        self.assertEqual([n["resultado"]["itens"][0]["valor"] for n in self.s.notas("2026-12")], ["9.00", "9.00"])
+
+    def test_nao_soma_o_que_nao_deve(self):
+        self.s.importar([self.nota("1"), self.nota("2", nota__credito_contabil="2026-12-11"), self.nota("3", prestador__cnpj="19131243000197")], self.cat)
+        self.outro.importar([self.nota("4")], self.cat)
+        self.assertEqual(set(self.irrf().values()), {("dispensado", "0.00")})
+        self.assertEqual(len(self.s.historico()), 3)
+
+    def test_soma_no_limite_e_nota_em_aberto(self):
+        self.s.importar([self.nota("1", "333.34"), self.nota("2", "333.34")], self.cat)
+        self.assertEqual(self.irrf(), {"1": ("dispensado", "0.00"), "2": ("dispensado", "0.00")})
+        self.s.importar([self.nota("3", "100.00", prestador__sociedade_ligada=None)], self.cat)
+        self.assertEqual(self.irrf()["1"][0], "inconclusivo")
+        # Nota acima do limite basta para que as demais sofram retenção, mesmo com outra em aberto.
+        self.s.importar([self.nota("4", "10000.00")], self.cat)
+        self.assertEqual((self.irrf()["1"], self.irrf()["3"][0]), (("reter", "5.00"), "inconclusivo"))
+
+    def test_mesmo_numero_em_outro_ano(self):
+        ano27 = dict(nota__emissao="2027-01-10", nota__credito_contabil="2027-01-10", pagamento__data="2027-01-15")
+        self.s.importar([self.nota("1")], self.cat)
+        self.s.importar([self.nota("1", **ano27)], self.cat)
+        self.assertEqual((len(self.s.notas("2026-12")), len(self.s.notas("2027-01"))), (1, 1))
+        # Zeros à esquerda não criam outra nota.
+        self.s.importar([self.nota("001", "700.00")], self.cat)
+        self.assertEqual(self.irrf(), {"001": ("reter", "10.50")})
 
 
 if __name__ == "__main__":
