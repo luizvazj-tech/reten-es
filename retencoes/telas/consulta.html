@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block titulo %}Consulta{% endblock %}
+{% macro taxa(r) %}{{ r.texto }}{% if r.aliquota is not none %} {{ r.aliquota|percentual }}{% endif %}{% endmacro %}
+{% macro resposta(r) %}
+<div class="resposta">
+{% if r.formas %}<p class="fraco">{{ r.formas|join(', ') }}</p>{% endif %}
+<p><span class="etiqueta {{ {'reter': 'retem', 'inconclusivo': 'aberto'}.get(r.situacao, 'livre') }}">{{ taxa(r) }}</span>{% if r.aviso %} <span class="etiqueta maior">Com aviso</span>{% endif %}{% if r.valor is not none and montante %} R$&nbsp;{{ r.valor|reais }}{% endif %}</p>
+{% if r.fundamento %}<p class="fraco">{{ r.fundamento }}</p>{% endif %}
+{% for m in r.motivos %}<p class="fraco">{{ m }}</p>{% endfor %}
+{% if r.aviso or r.mudancas or r.componentes %}
+<details><summary>{{ 'Condições e detalhes' if r.mudancas else 'Aviso e detalhes' if r.aviso else 'Detalhes' }}</summary>
+{% for m in r.mudancas %}<p><strong>{{ taxa(m) }}</strong> se {{ m.se|join('; ou se ') }}.</p>{% endfor %}
+{% for c in r.componentes %}<p>{{ c.tributo }}: {{ c.aliquota|percentual }}, {% if c.codigo_receita %}código {{ c.codigo_receita }}{% else %}código de receita pendente{% endif %}.</p>{% endfor %}
+{% if r.aviso %}<p class="alerta"><strong>Aviso.</strong> {{ r.aviso }}</p>{% endif %}
+{% if r.regra %}<p class="fraco">Regra {{ r.regra }}</p>{% endif %}
+</details>{% endif %}
+</div>
+{% endmacro %}
+{% block corpo %}
+<h1>Consulta de retenções</h1>
+<p>Informe o serviço para saber, em cada regime do prestador e em cada tributo, se há retenção. Nada é gravado.</p>
+<form method="get" class="cartao consulta">
+<div class="inteiro"><label for="servico">{% if tem_codigos %}Código da LC nº 116/2003 ou nome do serviço{% else %}Nome do serviço{% endif %}</label>
+<input id="servico" name="servico" list="servicos" value="{{ texto }}" required maxlength="300" autocomplete="off">
+<datalist id="servicos">{% for s in servicos %}<option value="{{ s.nome|truncate(110) }}">{% endfor %}</datalist></div>
+<div><label for="regime">Regime do prestador</label><select id="regime" name="regime"><option value="">Todos os regimes</option>{% for c, n, _, _ in regimes %}<option value="{{ c }}"{% if escolhas.regime == c %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+<div><label for="tomador">Regime do tomador</label><select id="tomador" name="tomador">{% for c, n, _ in tomadores %}<option value="{{ c }}"{% if escolhas.tomador == c %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+<div><label for="forma">Forma de contratação</label><select id="forma" name="forma"><option value="">Mostrar todas</option>{% for c, n in formas.items() %}<option value="{{ c }}"{% if escolhas.forma == c %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+<div><label for="data">Data da nota e do pagamento</label><input id="data" type="date" name="data" value="{{ em }}" min="2026-01-01" max="2099-12-31" required></div>
+<div><label for="valor">Valor (opcional)</label><input id="valor" name="valor" value="{{ request.args.get('valor', '') }}" inputmode="decimal" placeholder="8.400,00" maxlength="30"></div>
+<details class="inteiro"{% if respostas.values()|reject('none')|list %} open{% endif %}><summary>Responder às condições especiais</summary>
+<p class="fraco">O que ficar em “Não sei” é presumido na hipótese comum, e o resultado mostra o que mudaria.</p>
+<div class="perguntas">{% for c, t in perguntas %}<label for="{{ c }}">Informe {{ t }}</label><select id="{{ c }}" name="{{ c }}"><option value="">Não sei</option><option value="sim"{% if respostas[c] is true %} selected{% endif %}>Sim</option><option value="nao"{% if respostas[c] is false %} selected{% endif %}>Não</option></select>{% endfor %}</div></details>
+<button>Consultar</button>
+</form>
+{% if erro %}<div class="erro" role="alert">{{ erro }}</div>
+{% elif texto and not servico %}
+<section class="resultado">
+{% if sugestoes %}<h2>Qual destes serviços?</h2>
+<ul class="sugestoes">{% for s in sugestoes[:40] %}<li><a href="{{ url_for('consulta', **dict(request.args.items(), servico=s.codigo or s.descricao)) }}">{{ s.nome }}</a></li>{% endfor %}</ul>
+{% if sugestoes|length > 40 %}<p class="fraco">Há mais {{ sugestoes|length - 40 }}. Use outras palavras para reduzir a lista.</p>{% endif %}
+{% else %}<div class="erro" role="alert">Nenhum serviço encontrado. Tente o código ou outra palavra da descrição.</div>{% endif %}
+</section>
+{% elif servico %}
+<section class="resultado">
+<h2>{{ servico.nome[0]|upper }}{{ servico.nome[1:] }}</h2>
+<p class="fraco">Nota emitida, creditada e paga em {{ em|dia }}. Tomador: {{ (tomadores|selectattr(0, 'equalto', escolhas.tomador)|first)[1]|lower }}.</p>
+{% if servico.ressalva %}<p class="alerta">{{ servico.ressalva }}</p>{% endif %}
+{% if not servico.conferido %}<p class="alerta"><strong>Código ainda não conferido.</strong> A ligação deste código com as retenções depende de conferência em fonte oficial, e o sistema não afirma se há ou não retenção. Se o serviço corresponder a uma destas naturezas, consulte por ela: {% for n in servicos if not n.codigo %}<a href="{{ url_for('consulta', **dict(request.args.items(), servico=n.descricao)) }}">{{ n.descricao }}</a>{{ ', ' if not loop.last else '.' }}{% endfor %}</p>{% endif %}
+{% if hipoteses|length > 1 %}<p>Este código abrange mais de um serviço para fins de retenção. Use a tabela que corresponder ao caso.</p>{% endif %}
+{% for h in hipoteses %}
+{% if servico.codigo %}<h3>Se o serviço for {{ h.natureza }}</h3>{% endif %}
+{% if h.linhas|length == 1 %}
+<h3>{{ h.linhas[0].nome }}</h3>
+<div class="quadros">{% for celula in h.linhas[0].celulas %}<section class="cartao"><h3>{{ rotulo(grupos[loop.index0]) }}</h3>{% for r in celula %}{{ resposta(r) }}{% endfor %}</section>{% endfor %}</div>
+{% else %}
+<table class="matriz"><thead><tr><th scope="col">Regime do prestador</th>{% for x in grupos %}<th scope="col">{{ rotulo(x) }}</th>{% endfor %}</tr></thead><tbody>
+{% for l in h.linhas %}<tr><th scope="row">{{ l.nome }}</th>{% for celula in l.celulas %}<td data-tributo="{{ rotulo(grupos[loop.index0]) }}">{% for r in celula %}{{ resposta(r) }}{% endfor %}</td>{% endfor %}</tr>
+{% endfor %}</tbody></table>
+{% endif %}{% endfor %}
+{% if hipoteses %}<p class="fraco">{% if not montante %}IRRF e contribuições são dispensados até R$ 10,00, e o INSS, abaixo de R$ 10,00. Informe o valor para aplicar esses limites. {% endif %}O ISS não consta desta consulta. O resultado não substitui a conferência profissional.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}
