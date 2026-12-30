@@ -190,6 +190,21 @@ class Telas(unittest.TestCase):
         self.assertEqual(self.importar(c, exemplo).status_code, 302)
         self.assertEqual(self.app.test_client().get("/saude").text, "ok")
 
+    def test_revisao(self):
+        from retencoes.revisao import aplicacao
+        self.app = aplicacao("senha-ficticia-9", https=False)
+        self.assertEqual(self.app.test_client().get("/consulta").headers["Location"], "/entrar")
+        self.assertEqual(self.app.test_client().get("/saude").text, "ok")
+        c = self.entrar("revisao", "senha-ficticia-9")
+        self.assertEqual(c.get("/").headers["Location"], "/consulta")
+        p = c.get("/consulta?servico=7.02&capital=3550308&emissao=2027-01-10").text
+        self.assertIn("Retém 5%", p)
+        self.assertIn("Versão para revisão", p)
+        self.assertNotIn("Histórico", p)
+        self.assertEqual(c.get("/regras").status_code, 200)
+        for caminho in ("/importar", "/historico", "/modelo.csv", "/memoria/1"):
+            self.assertEqual(c.get(caminho).status_code, 404, caminho)
+
     def test_chave_fraca(self):
         with self.assertRaises(RuntimeError):
             criar(self.caminho, CAMINHO, "curta")

@@ -61,7 +61,7 @@ def resumo(n):
             "devido": None if None in devidos else sum(map(Decimal, devidos))}
 
 
-def criar(banco=None, regras=None, chave=None, https=None):
+def criar(banco=None, regras=None, chave=None, https=None, so_consulta=False):
     app = Flask(__name__, template_folder="telas", static_folder="estilo")
     banco = banco or os.environ.get("RETENCOES_BANCO", "retencoes.db")
     chave = chave or os.environ.get("RETENCOES_CHAVE", "")
@@ -77,7 +77,7 @@ def criar(banco=None, regras=None, chave=None, https=None):
     for f in (reais, dia, instante, nome_mes, percentual):
         app.add_template_filter(f)
     app.jinja_env.globals.update(classe=lambda e: CLASSES.get(e, "aberto"), rotulo=lambda x: GRUPOS.get(x, f"Tributo {x}"),
-                                 ficticio=catalogo.ficticio, situacoes=SITUACOES)
+                                 ficticio=catalogo.ficticio, so_consulta=so_consulta, situacoes=SITUACOES)
 
     @app.context_processor
     def comum():
@@ -96,6 +96,8 @@ def criar(banco=None, regras=None, chave=None, https=None):
             g.sessao = g.banco.escritorio(g.usuario["escritorio_id"], g.usuario["email"])
         elif request.endpoint not in ("entrar", "saude"):
             return redirect(url_for("entrar"))
+        if so_consulta and request.endpoint not in ("entrar", "sair", "saude", "consulta", "regras"):
+            return redirect(url_for("consulta")) if request.endpoint == "notas" else abort(404)
         if request.method == "POST" and request.endpoint in ("importar", "refazer") and g.usuario["perfil"] != "operador":
             abort(403)
         return None

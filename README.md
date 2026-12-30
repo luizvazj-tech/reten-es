@@ -17,6 +17,7 @@ A nota é identificada por tomador, prestador, número e ano de emissão. O limi
 - `retencoes/armazenamento.py`: gravação por escritório, histórico inalterável de apurações e registro de acessos.
 - `retencoes/importacao.py`: leitura da planilha de notas em CSV.
 - `retencoes/consulta.py`: consulta sem nota, por serviço, regime e tributo; `dados/lc116.json` traz a lista da LC nº 116/2003, e `dados/codigos-lc116.json`, a ligação de cada código com as retenções, que é interpretação.
+- `retencoes/revisao.py`: publica só a consulta e as regras, com senha (`RETENCOES_REVISAO_SENHA`) e sem notas.
 - `retencoes/iss.py`: consulta do ISS nas capitais; `dados/iss.json` traz as normas nacionais e as de cada Município. O que não foi lido em fonte oficial aparece como “Não conferido”.
 - `retencoes/web.py`, `telas/` e `estilo/`: telas de notas, importação, regras, histórico e memória de cálculo.
 
