@@ -115,8 +115,15 @@ class CatalogoReal(unittest.TestCase):
         self.assertEqual(sit(self.nota(**prest, prestador__declaracao_simples_valida=True, prestador__anexo_simples="IV")), ["dispensado", "dispensado", "reter"])
         self.assertEqual(sit(self.nota(**prest, prestador__declaracao_simples_valida=True, prestador__anexo_simples="III")), ["dispensado"] * 3)
         self.assertEqual(sit(self.nota(**prest, prestador__declaracao_simples_valida=False)), ["inconclusivo"] * 3)
-        # IRRF de 2026 com Simples: norma não conferida, fica em aberto.
-        self.assertEqual(sit(self.nota(prestador__simples_nacional=True))[:2], ["inconclusivo", "dispensado"])
+        # 2026: prestador optante dispensado; tomador optante retém IRRF, mas não as contribuições.
+        for natureza, valor in (("consultoria", "150"), ("limpeza", "100")):
+            t = dict(contrato__natureza_servico=natureza, contrato__vinculo="sem_cessao")
+            self.assertEqual(sit(self.nota(**t, prestador__simples_nacional=True))[:2], ["dispensado", "dispensado"])
+            r = self.nota(**t, tomador__simples_nacional=True)
+            self.assertEqual((sit(r)[:2], r.itens[0].valor), (["reter", "dispensado"], D(valor)))
+        # A data que decide é a do fato gerador: crédito em dezembro, pagamento em janeiro.
+        self.assertEqual(sit(self.nota(tomador__simples_nacional=True, pagamento__data="2027-01-05"))[0], "reter")
+        self.assertEqual(sit(self.nota(tomador__simples_nacional=True, nota__credito_contabil="2027-01-05", pagamento__data="2027-01-05"))[0], "dispensado")
 
     def test_hipoteses_que_exigem_analise(self):
         for posicao, t in (

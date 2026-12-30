@@ -175,7 +175,7 @@
    "enunciado": "IRRF de 1,5% sobre serviços profissionais",
    "fundamento": "Decreto nº 9.580/2018, art. 714, § 1º",
    "situacao": "conferida",
-   "observacao": "Início de vigência fixado pelo alcance do sistema, que não apura fatos anteriores a 2026.",
+   "observacao": "Início de vigência fixado pelo alcance do sistema, que não apura fatos anteriores a 2026. Até 31/12/2026, o tomador optante pelo Simples também retém (Solução de Consulta Cosit nº 627/2017).",
    "aviso": "",
    "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm",
    "conferida_por": "Parecer de conferência elaborado por Claude",
@@ -240,11 +240,10 @@
      ]
     }
    ],
-   "dispensas": [],
-   "analises": [
+   "dispensas": [
     {
-     "motivo": "Prestador optante pelo Simples: a norma aplicável ao IRRF em 2026 ainda não foi conferida",
-     "fundamento": "Verificar fonte oficial",
+     "motivo": "Prestador optante pelo Simples Nacional",
+     "fundamento": "IN RFB nº 765/2007, art. 1º",
      "condicoes": [
       {
        "campo": "prestador.simples_nacional",
@@ -252,18 +251,9 @@
        "valor": true
       }
      ]
-    },
-    {
-     "motivo": "Tomador optante pelo Simples: a norma aplicável ao IRRF em 2026 ainda não foi conferida",
-     "fundamento": "Verificar fonte oficial",
-     "condicoes": [
-      {
-       "campo": "tomador.simples_nacional",
-       "operador": "igual",
-       "valor": true
-      }
-     ]
-    },
+    }
+   ],
+   "analises": [
     {
      "motivo": "Sociedade ligada: aplica-se a tabela progressiva, e não 1,5%",
      "fundamento": "Decreto nº 9.580/2018, art. 715",
@@ -453,7 +443,7 @@
    "enunciado": "IRRF de 1% sobre limpeza, conservação, segurança, vigilância e locação de mão de obra",
    "fundamento": "Decreto nº 9.580/2018, art. 716",
    "situacao": "conferida",
-   "observacao": "Início de vigência fixado pelo alcance do sistema, que não apura fatos anteriores a 2026.",
+   "observacao": "Início de vigência fixado pelo alcance do sistema, que não apura fatos anteriores a 2026. Até 31/12/2026, o tomador optante pelo Simples também retém (Solução de Consulta Cosit nº 263/2017).",
    "aviso": "",
    "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm",
    "conferida_por": "Parecer de conferência elaborado por Claude",
@@ -483,11 +473,10 @@
      ]
     }
    ],
-   "dispensas": [],
-   "analises": [
+   "dispensas": [
     {
-     "motivo": "Prestador optante pelo Simples: a norma aplicável ao IRRF em 2026 ainda não foi conferida",
-     "fundamento": "Verificar fonte oficial",
+     "motivo": "Prestador optante pelo Simples Nacional",
+     "fundamento": "IN RFB nº 765/2007, art. 1º",
      "condicoes": [
       {
        "campo": "prestador.simples_nacional",
@@ -495,18 +484,9 @@
        "valor": true
       }
      ]
-    },
-    {
-     "motivo": "Tomador optante pelo Simples: a norma aplicável ao IRRF em 2026 ainda não foi conferida",
-     "fundamento": "Verificar fonte oficial",
-     "condicoes": [
-      {
-       "campo": "tomador.simples_nacional",
-       "operador": "igual",
-       "valor": true
-      }
-     ]
-    },
+    }
+   ],
+   "analises": [
     {
      "motivo": "Prestador com regime especial: a retenção pode ser afastada ou parcial",
      "fundamento": "Verificar fonte oficial",
@@ -1160,7 +1140,7 @@
    "enunciado": "INSS de 11% em limpeza, conservação, segurança e vigilância, por cessão ou empreitada",
    "fundamento": "Lei nº 8.212/1991, art. 31; Decreto nº 3.048/1999, art. 219; IN RFB nº 2.110/2022, arts. 110 a 113",
    "situacao": "conferida",
-   "observacao": "Início de vigência fixado pelo alcance do sistema, que não apura fatos anteriores a 2026.",
+   "observacao": "Início de vigência fixado pelo alcance do sistema, que não apura fatos anteriores a 2026. O código de receita consta de instrução da Receita dirigida a órgãos públicos.",
    "aviso": "",
    "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm",
    "conferida_por": "Parecer de conferência elaborado por Claude",
@@ -1174,8 +1154,7 @@
     {
      "tributo": "INSS",
      "aliquota": "0.11",
-     "codigo_receita": null,
-     "codigo_pendente": true
+     "codigo_receita": "1162-01"
     }
    ],
    "condicoes": [
@@ -1286,7 +1265,7 @@
    "enunciado": "INSS de 11% em construção civil, por cessão, empreitada parcial ou subempreitada",
    "fundamento": "Lei nº 8.212/1991, art. 31; Decreto nº 3.048/1999, art. 219; IN RFB nº 2.110/2022, arts. 110 a 113",
    "situacao": "conferida",
-   "observacao": "Início de vigência fixado pelo alcance do sistema, que não apura fatos anteriores a 2026.",
+   "observacao": "Início de vigência fixado pelo alcance do sistema, que não apura fatos anteriores a 2026. O código de receita consta de instrução da Receita dirigida a órgãos públicos.",
    "aviso": "",
    "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm",
    "conferida_por": "Parecer de conferência elaborado por Claude",
@@ -1300,8 +1279,7 @@
     {
      "tributo": "INSS",
      "aliquota": "0.11",
-     "codigo_receita": null,
-     "codigo_pendente": true
+     "codigo_receita": "1162-01"
     }
    ],
    "condicoes": [
@@ -1419,7 +1397,7 @@
    "enunciado": "INSS de 11% em manutenção, treinamento e saúde, somente por cessão de mão de obra",
    "fundamento": "Lei nº 8.212/1991, art. 31; Decreto nº 3.048/1999, art. 219; IN RFB nº 2.110/2022, arts. 110 a 113",
    "situacao": "conferida",
-   "observacao": "Início de vigência fixado pelo alcance do sistema, que não apura fatos anteriores a 2026.",
+   "observacao": "Início de vigência fixado pelo alcance do sistema, que não apura fatos anteriores a 2026. O código de receita consta de instrução da Receita dirigida a órgãos públicos.",
    "aviso": "",
    "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm",
    "conferida_por": "Parecer de conferência elaborado por Claude",
@@ -1433,8 +1411,7 @@
     {
      "tributo": "INSS",
      "aliquota": "0.11",
-     "codigo_receita": null,
-     "codigo_pendente": true
+     "codigo_receita": "1162-01"
     }
    ],
    "condicoes": [
