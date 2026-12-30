@@ -1,10 +1,14 @@
 {% for l in n.linhas %}
 <section class="tributo">
 <h3><span>{{ rotulo(l.grupo) }}</span><span>{% if l.valor is none %}Em aberto{% else %}R$&nbsp;{{ l.valor|reais }}{% endif %}</span></h3>
-{% for c in l.componentes %}<p>{% if l.componentes|length > 1 %}{{ c.tributo }}, R$&nbsp;{{ c.valor|reais }}: {% endif %}{{ c.aliquota|percentual }} sobre R$&nbsp;{{ l.base|reais }}{% if l.base != n.resultado.bruto %}, já excluídos os materiais comprovados{% endif %}{% if c.codigo_receita %}, código {{ c.codigo_receita }}{% endif %}</p>{% endfor %}
+{% for c in l.componentes %}<p>{% if l.componentes|length > 1 %}{{ c.tributo }}, R$&nbsp;{{ c.valor|reais }}: {% endif %}{{ c.aliquota|percentual }} sobre R$&nbsp;{{ l.base|reais }}{% if l.base != n.resultado.bruto %}, já excluídos os materiais comprovados{% endif %}{% if c.codigo_receita %}, código {{ c.codigo_receita }}{% elif c.codigo_pendente %}, código de receita pendente de confirmação{% endif %}</p>{% endfor %}
+{% if l.aviso %}<p class="alerta"><strong>Aviso.</strong> {{ l.aviso }}</p>{% endif %}
+{% if l.vencimento %}<p>Recolher até {{ l.vencimento|dia }} ({{ l.prazo }})</p>{% endif %}
 {% for m in l.motivos %}<p>{{ m }}</p>{% endfor %}
 {% for r in l.regras %}<p class="fraco">{{ r.fundamento }} (regra {{ r.regra }}, versão {{ r.versao }})</p>{% endfor %}
 <p class="nota-{{ classe(l.etiqueta) }}"><strong>{{ l.etiqueta }}</strong>{% if l.praticado is not none %}: retido R$&nbsp;{{ l.praticado|reais }}{% endif %}</p>
 </section>
 {% endfor %}
 <p class="liquido"><span>Líquido correto</span><span>{% if n.resultado.liquido is none %}Em aberto{% else %}R$&nbsp;{{ n.resultado.liquido|reais }}{% endif %}</span></p>
+{% if n.sem_medida %}<p class="fraco">Medida judicial não informada: o cálculo supõe que não existe.</p>{% endif %}
+{% if n.linhas|selectattr("vencimento")|list %}<p class="fraco">Os vencimentos consideram feriados nacionais. Confira feriado bancário local.</p>{% endif %}

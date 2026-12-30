@@ -139,17 +139,25 @@ class Telas(unittest.TestCase):
         self.entrar("bia")
         self.assertEqual(self.ultima.status_code, 302)
 
-    def test_regras_reais_ficam_em_aberto(self):
-        app = criar(self.caminho, CAMINHO, "x" * 32, https=False)
-        self.app = app
+    def test_regras_reais_na_tela(self):
+        self.app = criar(self.caminho, CAMINHO, "x" * 32, https=False)
         c = self.entrar("ana")
-        lote = CSV.decode().replace("retido_a;retido_b;retido_c", "retido_irrf;retido_csrf;retido_inss").encode()
-        self.importar(c, lote)
-        p = c.get("/?mes=2026-12").text
-        self.assertIn("5 notas, 5 exigem", p)
-        self.assertIn("Regra pendente", p)
+        campos = {
+            "tomador_cnpj": "12ABC34501DE35", "tomador_nome": "Tomadora Fictícia", "tomador_simples_nacional": "não",
+            "prestador_cnpj": "11222333000181", "prestador_nome": "Limpadora Fictícia", "simples_nacional": "não", "regime_especial": "não",
+            "cprb": "não", "possui_empregados": "sim", "atividade_especial": "não", "objeto": "Limpeza", "natureza_servico": "Limpeza",
+            "forma_contratacao": "Cessão de mão de obra", "numero_nota": "7", "emissao": "10/12/2026", "credito_contabil": "10/12/2026",
+            "valor_bruto": "10.000,00", "materiais_comprovados": "0,00", "data_pagamento": "15/01/2027", "pago_integralmente": "sim",
+            "retido_irrf": "100,00", "retido_csrf": "100,00", "retido_inss": "1.100,00"}
+        lote = (";".join(campos) + "\n" + ";".join(campos.values())).encode()
+        self.assertEqual(self.importar(c, lote).status_code, 302)
+        p = c.get("/").text
+        for trecho in ("Retido a menor", "Com aviso", "código de receita pendente de confirmação", "8.335,00", "20/01/2027", "19/02/2027",
+                       "ADIs 8.053 e 8.071", "Medida judicial não informada"):
+            self.assertIn(trecho, p)
         self.assertNotIn("Demonstração", p)
-        self.assertIn("Bloqueada", c.get("/regras?em=2027-01-15").text)
+        self.assertIn("Conferida, com aviso", c.get("/regras?em=2027-01-15").text)
+        self.assertIn("locação de mão de obra", c.get("/importar").text)
 
     def test_demonstracao(self):
         from retencoes.demonstracao import aplicacao

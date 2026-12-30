@@ -1,69 +1,1460 @@
 {
-  "grupos": [
-    "IRRF",
-    "CSRF",
-    "INSS"
-  ],
-  "naturezas": [],
-  "regras": [
+ "grupos": [
+  "IRRF",
+  "CSRF",
+  "INSS"
+ ],
+ "naturezas": [
+  "administração de bens ou negócios",
+  "advocacia",
+  "análise clínica laboratorial",
+  "análises técnicas",
+  "arquitetura",
+  "assessoria e consultoria técnica",
+  "assistência social",
+  "auditoria",
+  "avaliação e perícia",
+  "biologia e biomedicina",
+  "cálculo em geral",
+  "consultoria",
+  "contabilidade",
+  "desenho técnico",
+  "economia",
+  "elaboração de projetos",
+  "engenharia",
+  "ensino e treinamento",
+  "estatística",
+  "fisioterapia",
+  "fonoaudiologia",
+  "geologia",
+  "leilão",
+  "medicina",
+  "nutricionismo e dietética",
+  "odontologia",
+  "organização de feiras e congressos",
+  "pesquisa em geral",
+  "planejamento",
+  "programação",
+  "prótese",
+  "psicologia e psicanálise",
+  "química",
+  "radiologia e radioterapia",
+  "relações públicas",
+  "serviço de despachante",
+  "terapêutica ocupacional",
+  "tradução ou interpretação comercial",
+  "urbanismo",
+  "veterinária",
+  "limpeza",
+  "conservação",
+  "segurança",
+  "vigilância",
+  "locação de mão de obra",
+  "manutenção",
+  "transporte de valores",
+  "construção civil"
+ ],
+ "orientacao_naturezas": "Use \"medicina\" apenas quando não prestada por hospital, pronto-socorro, ambulatório, banco de sangue ou casa de saúde ou de repouso. Use \"construção civil\", e não \"engenharia\", para obras. Serviços fora desta lista, como assessoria creditícia, comissões e publicidade, ainda não são calculados.",
+ "enquadramentos": [
+  {
+   "grupo": "INSS",
+   "motivo": "Há cessão de mão de obra em serviço que não corresponde, pelo nome, ao rol legal: confirme o enquadramento",
+   "fundamento": "IN RFB nº 2.110/2022, arts. 111 a 113",
+   "condicoes": [
     {
-      "regra": "R1",
-      "versao": 1,
-      "grupo": "IRRF",
-      "enunciado": "IRRF sobre serviços profissionais",
-      "fundamento": "Decreto nº 9.580/2018, art. 714, § 1º; Lei nº 9.430/1996, art. 67",
-      "situacao": "pendente",
-      "observacao": "Conferir o texto e a IN RFB nº 2.356/2026."
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "administração de bens ou negócios",
+      "advocacia",
+      "análises técnicas",
+      "arquitetura",
+      "assessoria e consultoria técnica",
+      "assistência social",
+      "auditoria",
+      "avaliação e perícia",
+      "biologia e biomedicina",
+      "cálculo em geral",
+      "consultoria",
+      "contabilidade",
+      "desenho técnico",
+      "economia",
+      "elaboração de projetos",
+      "engenharia",
+      "estatística",
+      "geologia",
+      "leilão",
+      "organização de feiras e congressos",
+      "pesquisa em geral",
+      "planejamento",
+      "programação",
+      "química",
+      "relações públicas",
+      "serviço de despachante",
+      "tradução ou interpretação comercial",
+      "urbanismo",
+      "veterinária",
+      "locação de mão de obra",
+      "transporte de valores"
+     ]
     },
     {
-      "regra": "R2",
-      "versao": 1,
-      "grupo": "IRRF",
-      "enunciado": "IRRF sobre limpeza, conservação, segurança, vigilância e locação de mão de obra",
-      "fundamento": "Decreto nº 9.580/2018, art. 716",
-      "situacao": "pendente",
-      "observacao": "Conferir o texto e a IN RFB nº 2.356/2026."
-    },
-    {
-      "regra": "R3",
-      "versao": 1,
-      "grupo": "CSRF",
-      "enunciado": "CSLL, PIS e Cofins na fonte até 31/12/2026",
-      "fundamento": "Lei nº 10.833/2003, arts. 30 e 31",
-      "situacao": "pendente",
-      "observacao": "Texto oficial ainda não conferido.",
-      "fim": "2026-12-31"
-    },
-    {
-      "regra": "R4",
-      "versao": 1,
-      "grupo": "CSRF",
-      "enunciado": "CSLL, PIS e Cofins na fonte em janeiro e fevereiro de 2027",
-      "fundamento": "Em definição: Lei nº 10.833/2003, arts. 30 e 31; ADIs 8.053 e 8.071",
-      "situacao": "bloqueada",
-      "observacao": "Sem posição definida. Não pode ser calculada.",
-      "inicio": "2027-01-01",
-      "fim": "2027-02-28"
-    },
-    {
-      "regra": "R5",
-      "versao": 1,
-      "grupo": "CSRF",
-      "enunciado": "CSLL na fonte a partir de 1º/03/2027",
-      "fundamento": "Lei nº 10.833/2003; LC nº 214/2025, art. 509",
-      "situacao": "pendente",
-      "observacao": "Texto oficial ainda não conferido.",
-      "inicio": "2027-03-01"
-    },
-    {
-      "regra": "R6",
-      "versao": 1,
-      "grupo": "INSS",
-      "enunciado": "Retenção previdenciária em cessão de mão de obra ou empreitada",
-      "fundamento": "Lei nº 8.212/1991, art. 31; IN RFB nº 2.110/2022, arts. 110 a 119",
-      "situacao": "pendente",
-      "observacao": "Texto oficial ainda não conferido.",
-      "criterio": "emissao"
+     "campo": "contrato.vinculo",
+     "operador": "igual",
+     "valor": "cessao_de_mao_de_obra"
     }
-  ]
+   ]
+  },
+  {
+   "grupo": "IRRF",
+   "fim": "2026-12-31",
+   "motivo": "Há cessão de mão de obra: verifique se o serviço é locação de mão de obra, sujeita a 1%",
+   "fundamento": "Decreto nº 9.580/2018, art. 716",
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "construção civil",
+      "manutenção",
+      "transporte de valores"
+     ]
+    },
+    {
+     "campo": "contrato.vinculo",
+     "operador": "igual",
+     "valor": "cessao_de_mao_de_obra"
+    }
+   ]
+  },
+  {
+   "grupo": "IRRF",
+   "inicio": "2027-01-01",
+   "motivo": "Há cessão de mão de obra: verifique se o serviço é locação de mão de obra, sujeita a 1%",
+   "fundamento": "Decreto nº 9.580/2018, art. 716",
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "construção civil"
+     ]
+    },
+    {
+     "campo": "contrato.vinculo",
+     "operador": "igual",
+     "valor": "cessao_de_mao_de_obra"
+    }
+   ]
+  },
+  {
+   "grupo": "IRRF",
+   "inicio": "2027-01-01",
+   "motivo": "A instrução normativa sujeita este serviço a 1%, mas o regulamento não o menciona e o código de receita não foi confirmado",
+   "fundamento": "IN RFB nº 2.356/2026, art. 2º, III e VI; Decreto nº 9.580/2018, art. 716; CTN, art. 97",
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "manutenção",
+      "transporte de valores"
+     ]
+    }
+   ]
+  },
+  {
+   "grupo": "CSRF",
+   "motivo": "Há cessão de mão de obra: verifique se o serviço é locação de mão de obra, sujeita à retenção",
+   "fundamento": "Lei nº 10.833/2003, art. 30",
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "construção civil"
+     ]
+    },
+    {
+     "campo": "contrato.vinculo",
+     "operador": "igual",
+     "valor": "cessao_de_mao_de_obra"
+    }
+   ]
+  }
+ ],
+ "regras": [
+  {
+   "regra": "R1",
+   "versao": 1,
+   "grupo": "IRRF",
+   "enunciado": "IRRF de 1,5% sobre serviços profissionais",
+   "fundamento": "Decreto nº 9.580/2018, art. 714, § 1º",
+   "situacao": "conferida",
+   "observacao": "Início de vigência fixado pelo alcance do sistema, que não apura fatos anteriores a 2026.",
+   "aviso": "",
+   "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm",
+   "conferida_por": "Parecer de conferência elaborado por Claude",
+   "conferida_em": "2026-12-30",
+   "inicio": "2026-01-01",
+   "fim": "2026-12-31",
+   "criterio": "pagamento_ou_credito",
+   "base": "valor_bruto",
+   "arredondamento": "meio_para_cima",
+   "componentes": [
+    {
+     "tributo": "IRRF",
+     "aliquota": "0.015",
+     "codigo_receita": "1708"
+    }
+   ],
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "administração de bens ou negócios",
+      "advocacia",
+      "análise clínica laboratorial",
+      "análises técnicas",
+      "arquitetura",
+      "assessoria e consultoria técnica",
+      "assistência social",
+      "auditoria",
+      "avaliação e perícia",
+      "biologia e biomedicina",
+      "cálculo em geral",
+      "consultoria",
+      "contabilidade",
+      "desenho técnico",
+      "economia",
+      "elaboração de projetos",
+      "engenharia",
+      "ensino e treinamento",
+      "estatística",
+      "fisioterapia",
+      "fonoaudiologia",
+      "geologia",
+      "leilão",
+      "medicina",
+      "nutricionismo e dietética",
+      "odontologia",
+      "organização de feiras e congressos",
+      "pesquisa em geral",
+      "planejamento",
+      "programação",
+      "prótese",
+      "psicologia e psicanálise",
+      "química",
+      "radiologia e radioterapia",
+      "relações públicas",
+      "serviço de despachante",
+      "terapêutica ocupacional",
+      "tradução ou interpretação comercial",
+      "urbanismo",
+      "veterinária"
+     ]
+    }
+   ],
+   "dispensas": [],
+   "analises": [
+    {
+     "motivo": "Prestador optante pelo Simples: a norma aplicável ao IRRF em 2026 ainda não foi conferida",
+     "fundamento": "Verificar fonte oficial",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Tomador optante pelo Simples: a norma aplicável ao IRRF em 2026 ainda não foi conferida",
+     "fundamento": "Verificar fonte oficial",
+     "condicoes": [
+      {
+       "campo": "tomador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Sociedade ligada: aplica-se a tabela progressiva, e não 1,5%",
+     "fundamento": "Decreto nº 9.580/2018, art. 715",
+     "condicoes": [
+      {
+       "campo": "prestador.sociedade_ligada",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador com regime especial: a retenção pode ser afastada ou parcial",
+     "fundamento": "Verificar fonte oficial",
+     "condicoes": [
+      {
+       "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "limite": {
+    "valor": "10.00",
+    "inclusive": true,
+    "comparar": "ambos",
+    "agregacao": "mesma_ocasiao",
+    "fundamento": "Lei nº 9.430/1996, art. 67"
+   },
+   "prazo": "Lei nº 11.196/2005, art. 70, I; fato gerador no pagamento ou no crédito contábil"
+  },
+  {
+   "regra": "R1",
+   "versao": 2,
+   "grupo": "IRRF",
+   "enunciado": "IRRF de 1,5% sobre serviços profissionais",
+   "fundamento": "Decreto nº 9.580/2018, art. 714, § 1º; IN RFB nº 2.356/2026, art. 3º, II",
+   "situacao": "conferida",
+   "observacao": "",
+   "aviso": "",
+   "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm",
+   "conferida_por": "Parecer de conferência elaborado por Claude",
+   "conferida_em": "2026-12-30",
+   "inicio": "2027-01-01",
+   "fim": null,
+   "criterio": "pagamento_ou_credito",
+   "base": "valor_bruto",
+   "arredondamento": "meio_para_cima",
+   "componentes": [
+    {
+     "tributo": "IRRF",
+     "aliquota": "0.015",
+     "codigo_receita": "1708"
+    }
+   ],
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "administração de bens ou negócios",
+      "advocacia",
+      "análise clínica laboratorial",
+      "análises técnicas",
+      "arquitetura",
+      "assessoria e consultoria técnica",
+      "assistência social",
+      "auditoria",
+      "avaliação e perícia",
+      "biologia e biomedicina",
+      "cálculo em geral",
+      "consultoria",
+      "contabilidade",
+      "desenho técnico",
+      "economia",
+      "elaboração de projetos",
+      "engenharia",
+      "ensino e treinamento",
+      "estatística",
+      "fisioterapia",
+      "fonoaudiologia",
+      "geologia",
+      "leilão",
+      "medicina",
+      "nutricionismo e dietética",
+      "odontologia",
+      "organização de feiras e congressos",
+      "pesquisa em geral",
+      "planejamento",
+      "programação",
+      "prótese",
+      "psicologia e psicanálise",
+      "química",
+      "radiologia e radioterapia",
+      "relações públicas",
+      "serviço de despachante",
+      "terapêutica ocupacional",
+      "tradução ou interpretação comercial",
+      "urbanismo",
+      "veterinária"
+     ]
+    }
+   ],
+   "dispensas": [
+    {
+     "motivo": "Tomador optante pelo Simples Nacional",
+     "fundamento": "IN RFB nº 2.356/2026, art. 27",
+     "condicoes": [
+      {
+       "campo": "tomador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador optante pelo Simples Nacional, com declaração ou consulta válida",
+     "fundamento": "IN RFB nº 2.356/2026, arts. 22, XI, e 23",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      },
+      {
+       "campo": "prestador.declaracao_simples_valida",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "analises": [
+    {
+     "motivo": "Prestador optante pelo Simples sem declaração ou consulta válida",
+     "fundamento": "IN RFB nº 2.356/2026, art. 23",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      },
+      {
+       "campo": "prestador.declaracao_simples_valida",
+       "operador": "igual",
+       "valor": false
+      }
+     ]
+    },
+    {
+     "motivo": "Sociedade ligada: aplica-se a tabela progressiva, e não 1,5%",
+     "fundamento": "Decreto nº 9.580/2018, art. 715",
+     "condicoes": [
+      {
+       "campo": "prestador.sociedade_ligada",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador com regime especial: a retenção pode ser afastada ou parcial",
+     "fundamento": "IN RFB nº 2.356/2026, art. 22",
+     "condicoes": [
+      {
+       "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "limite": {
+    "valor": "10.00",
+    "inclusive": true,
+    "comparar": "ambos",
+    "agregacao": "mesma_ocasiao",
+    "fundamento": "Lei nº 9.430/1996, art. 67; IN RFB nº 2.356/2026, art. 135, § 1º, I"
+   },
+   "prazo": "Lei nº 11.196/2005, art. 70, I; IN RFB nº 2.356/2026, art. 4º"
+  },
+  {
+   "regra": "R2",
+   "versao": 1,
+   "grupo": "IRRF",
+   "enunciado": "IRRF de 1% sobre limpeza, conservação, segurança, vigilância e locação de mão de obra",
+   "fundamento": "Decreto nº 9.580/2018, art. 716",
+   "situacao": "conferida",
+   "observacao": "Início de vigência fixado pelo alcance do sistema, que não apura fatos anteriores a 2026.",
+   "aviso": "",
+   "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm",
+   "conferida_por": "Parecer de conferência elaborado por Claude",
+   "conferida_em": "2026-12-30",
+   "inicio": "2026-01-01",
+   "fim": "2026-12-31",
+   "criterio": "pagamento_ou_credito",
+   "base": "valor_bruto",
+   "arredondamento": "meio_para_cima",
+   "componentes": [
+    {
+     "tributo": "IRRF",
+     "aliquota": "0.01",
+     "codigo_receita": "1708"
+    }
+   ],
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "limpeza",
+      "conservação",
+      "segurança",
+      "vigilância",
+      "locação de mão de obra"
+     ]
+    }
+   ],
+   "dispensas": [],
+   "analises": [
+    {
+     "motivo": "Prestador optante pelo Simples: a norma aplicável ao IRRF em 2026 ainda não foi conferida",
+     "fundamento": "Verificar fonte oficial",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Tomador optante pelo Simples: a norma aplicável ao IRRF em 2026 ainda não foi conferida",
+     "fundamento": "Verificar fonte oficial",
+     "condicoes": [
+      {
+       "campo": "tomador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador com regime especial: a retenção pode ser afastada ou parcial",
+     "fundamento": "Verificar fonte oficial",
+     "condicoes": [
+      {
+       "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "limite": {
+    "valor": "10.00",
+    "inclusive": true,
+    "comparar": "ambos",
+    "agregacao": "mesma_ocasiao",
+    "fundamento": "Lei nº 9.430/1996, art. 67"
+   },
+   "prazo": "Lei nº 11.196/2005, art. 70, I; fato gerador no pagamento ou no crédito contábil"
+  },
+  {
+   "regra": "R2",
+   "versao": 2,
+   "grupo": "IRRF",
+   "enunciado": "IRRF de 1% sobre limpeza, conservação, segurança, vigilância e locação de mão de obra",
+   "fundamento": "Decreto nº 9.580/2018, art. 716; IN RFB nº 2.356/2026, art. 3º, I",
+   "situacao": "conferida",
+   "observacao": "",
+   "aviso": "",
+   "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm",
+   "conferida_por": "Parecer de conferência elaborado por Claude",
+   "conferida_em": "2026-12-30",
+   "inicio": "2027-01-01",
+   "fim": null,
+   "criterio": "pagamento_ou_credito",
+   "base": "valor_bruto",
+   "arredondamento": "meio_para_cima",
+   "componentes": [
+    {
+     "tributo": "IRRF",
+     "aliquota": "0.01",
+     "codigo_receita": "1708"
+    }
+   ],
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "limpeza",
+      "conservação",
+      "segurança",
+      "vigilância",
+      "locação de mão de obra"
+     ]
+    }
+   ],
+   "dispensas": [
+    {
+     "motivo": "Tomador optante pelo Simples Nacional",
+     "fundamento": "IN RFB nº 2.356/2026, art. 27",
+     "condicoes": [
+      {
+       "campo": "tomador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador optante pelo Simples Nacional, com declaração ou consulta válida",
+     "fundamento": "IN RFB nº 2.356/2026, arts. 22, XI, e 23",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      },
+      {
+       "campo": "prestador.declaracao_simples_valida",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "analises": [
+    {
+     "motivo": "Prestador optante pelo Simples sem declaração ou consulta válida",
+     "fundamento": "IN RFB nº 2.356/2026, art. 23",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      },
+      {
+       "campo": "prestador.declaracao_simples_valida",
+       "operador": "igual",
+       "valor": false
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador com regime especial: a retenção pode ser afastada ou parcial",
+     "fundamento": "IN RFB nº 2.356/2026, art. 22",
+     "condicoes": [
+      {
+       "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "limite": {
+    "valor": "10.00",
+    "inclusive": true,
+    "comparar": "ambos",
+    "agregacao": "mesma_ocasiao",
+    "fundamento": "Lei nº 9.430/1996, art. 67; IN RFB nº 2.356/2026, art. 135, § 1º, I"
+   },
+   "prazo": "Lei nº 11.196/2005, art. 70, I; IN RFB nº 2.356/2026, art. 4º"
+  },
+  {
+   "regra": "R3",
+   "versao": 1,
+   "grupo": "CSRF",
+   "enunciado": "CSLL, PIS e Cofins na fonte: 4,65% até 31/12/2026",
+   "fundamento": "Lei nº 10.833/2003, arts. 30 e 31",
+   "situacao": "conferida",
+   "observacao": "Início de vigência fixado pelo alcance do sistema, que não apura fatos anteriores a 2026.",
+   "aviso": "",
+   "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833compilado.htm",
+   "conferida_por": "Parecer de conferência elaborado por Claude",
+   "conferida_em": "2026-12-30",
+   "inicio": "2026-01-01",
+   "fim": "2026-12-31",
+   "criterio": "pagamento",
+   "base": "valor_bruto",
+   "arredondamento": "meio_para_cima",
+   "componentes": [
+    {
+     "tributo": "CSLL",
+     "aliquota": "0.01",
+     "codigo_receita": "5952"
+    },
+    {
+     "tributo": "Cofins",
+     "aliquota": "0.03",
+     "codigo_receita": "5952"
+    },
+    {
+     "tributo": "PIS",
+     "aliquota": "0.0065",
+     "codigo_receita": "5952"
+    }
+   ],
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "administração de bens ou negócios",
+      "advocacia",
+      "análise clínica laboratorial",
+      "análises técnicas",
+      "arquitetura",
+      "assessoria e consultoria técnica",
+      "assistência social",
+      "auditoria",
+      "avaliação e perícia",
+      "biologia e biomedicina",
+      "cálculo em geral",
+      "consultoria",
+      "contabilidade",
+      "desenho técnico",
+      "economia",
+      "elaboração de projetos",
+      "engenharia",
+      "ensino e treinamento",
+      "estatística",
+      "fisioterapia",
+      "fonoaudiologia",
+      "geologia",
+      "leilão",
+      "medicina",
+      "nutricionismo e dietética",
+      "odontologia",
+      "organização de feiras e congressos",
+      "pesquisa em geral",
+      "planejamento",
+      "programação",
+      "prótese",
+      "psicologia e psicanálise",
+      "química",
+      "radiologia e radioterapia",
+      "relações públicas",
+      "serviço de despachante",
+      "terapêutica ocupacional",
+      "tradução ou interpretação comercial",
+      "urbanismo",
+      "veterinária",
+      "limpeza",
+      "conservação",
+      "segurança",
+      "vigilância",
+      "locação de mão de obra",
+      "manutenção",
+      "transporte de valores"
+     ]
+    }
+   ],
+   "dispensas": [
+    {
+     "motivo": "Tomador optante pelo Simples Nacional",
+     "fundamento": "Lei nº 10.833/2003, art. 30, § 2º",
+     "condicoes": [
+      {
+       "campo": "tomador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador optante pelo Simples Nacional",
+     "fundamento": "Lei nº 10.833/2003, art. 32, III",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "analises": [
+    {
+     "motivo": "Prestador com regime especial: a retenção pode ser afastada ou parcial",
+     "fundamento": "Lei nº 10.833/2003, arts. 31, § 2º, e 32",
+     "condicoes": [
+      {
+       "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "limite": {
+    "valor": "10.00",
+    "inclusive": true,
+    "comparar": "ambos",
+    "agregacao": "mesma_ocasiao",
+    "fundamento": "Lei nº 10.833/2003, art. 31, § 3º"
+   },
+   "prazo": "Lei nº 10.833/2003, art. 35"
+  },
+  {
+   "regra": "R4",
+   "versao": 1,
+   "grupo": "CSRF",
+   "enunciado": "CSLL, PIS e Cofins na fonte: 4,65% em janeiro e fevereiro de 2027",
+   "fundamento": "Lei nº 10.833/2003, arts. 30 e 31; decisão de 21/12/2026 nas ADIs 8.053 e 8.071",
+   "situacao": "conferida",
+   "observacao": "",
+   "aviso": "A retenção de 4,65% em janeiro e fevereiro de 2027 decorre de interpretação da decisão do STF nas ADIs 8.053 e 8.071, sujeita a referendo do Plenário, e do comunicado conjunto da Receita Federal e do CGIBS de 23/12/2026. Nenhum dos dois menciona a retenção na fonte. O código de receita está pendente. Confira o Diário Oficial antes de recolher.",
+   "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833compilado.htm",
+   "conferida_por": "Parecer de conferência elaborado por Claude",
+   "conferida_em": "2026-12-30",
+   "inicio": "2027-01-01",
+   "fim": "2027-02-28",
+   "criterio": "pagamento",
+   "base": "valor_bruto",
+   "arredondamento": "meio_para_cima",
+   "componentes": [
+    {
+     "tributo": "CSLL",
+     "aliquota": "0.01",
+     "codigo_receita": null,
+     "codigo_pendente": true
+    },
+    {
+     "tributo": "Cofins",
+     "aliquota": "0.03",
+     "codigo_receita": null,
+     "codigo_pendente": true
+    },
+    {
+     "tributo": "PIS",
+     "aliquota": "0.0065",
+     "codigo_receita": null,
+     "codigo_pendente": true
+    }
+   ],
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "administração de bens ou negócios",
+      "advocacia",
+      "análise clínica laboratorial",
+      "análises técnicas",
+      "arquitetura",
+      "assessoria e consultoria técnica",
+      "assistência social",
+      "auditoria",
+      "avaliação e perícia",
+      "biologia e biomedicina",
+      "cálculo em geral",
+      "consultoria",
+      "contabilidade",
+      "desenho técnico",
+      "economia",
+      "elaboração de projetos",
+      "engenharia",
+      "ensino e treinamento",
+      "estatística",
+      "fisioterapia",
+      "fonoaudiologia",
+      "geologia",
+      "leilão",
+      "medicina",
+      "nutricionismo e dietética",
+      "odontologia",
+      "organização de feiras e congressos",
+      "pesquisa em geral",
+      "planejamento",
+      "programação",
+      "prótese",
+      "psicologia e psicanálise",
+      "química",
+      "radiologia e radioterapia",
+      "relações públicas",
+      "serviço de despachante",
+      "terapêutica ocupacional",
+      "tradução ou interpretação comercial",
+      "urbanismo",
+      "veterinária",
+      "limpeza",
+      "conservação",
+      "segurança",
+      "vigilância",
+      "locação de mão de obra",
+      "manutenção",
+      "transporte de valores"
+     ]
+    }
+   ],
+   "dispensas": [
+    {
+     "motivo": "Tomador optante pelo Simples Nacional",
+     "fundamento": "Lei nº 10.833/2003, art. 30, § 2º",
+     "condicoes": [
+      {
+       "campo": "tomador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador optante pelo Simples Nacional",
+     "fundamento": "Lei nº 10.833/2003, art. 32, III",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "analises": [
+    {
+     "motivo": "Prestador com regime especial: a retenção pode ser afastada ou parcial",
+     "fundamento": "Lei nº 10.833/2003, arts. 31, § 2º, e 32",
+     "condicoes": [
+      {
+       "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "limite": {
+    "valor": "10.00",
+    "inclusive": true,
+    "comparar": "ambos",
+    "agregacao": "mesma_ocasiao",
+    "fundamento": "Lei nº 10.833/2003, art. 31, § 3º"
+   },
+   "prazo": "Lei nº 10.833/2003, art. 35"
+  },
+  {
+   "regra": "R5",
+   "versao": 1,
+   "grupo": "CSRF",
+   "enunciado": "CSLL na fonte: 1% a partir de 1º/03/2027",
+   "fundamento": "Lei nº 10.833/2003, arts. 30 e 31, na redação da LC nº 214/2025, art. 509; IN RFB nº 2.356/2026, arts. 5º a 7º",
+   "situacao": "conferida",
+   "observacao": "A lei fixava 1º/01/2027 (LC nº 214/2025, art. 544, III). A data de 1º/03/2027 decorre da decisão do STF, sujeita a referendo.",
+   "aviso": "",
+   "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm",
+   "conferida_por": "Parecer de conferência elaborado por Claude",
+   "conferida_em": "2026-12-30",
+   "inicio": "2027-03-01",
+   "fim": null,
+   "criterio": "pagamento",
+   "base": "valor_bruto",
+   "arredondamento": "meio_para_cima",
+   "componentes": [
+    {
+     "tributo": "CSLL",
+     "aliquota": "0.01",
+     "codigo_receita": "5987"
+    }
+   ],
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "administração de bens ou negócios",
+      "advocacia",
+      "análise clínica laboratorial",
+      "análises técnicas",
+      "arquitetura",
+      "assessoria e consultoria técnica",
+      "assistência social",
+      "auditoria",
+      "avaliação e perícia",
+      "biologia e biomedicina",
+      "cálculo em geral",
+      "consultoria",
+      "contabilidade",
+      "desenho técnico",
+      "economia",
+      "elaboração de projetos",
+      "engenharia",
+      "ensino e treinamento",
+      "estatística",
+      "fisioterapia",
+      "fonoaudiologia",
+      "geologia",
+      "leilão",
+      "medicina",
+      "nutricionismo e dietética",
+      "odontologia",
+      "organização de feiras e congressos",
+      "pesquisa em geral",
+      "planejamento",
+      "programação",
+      "prótese",
+      "psicologia e psicanálise",
+      "química",
+      "radiologia e radioterapia",
+      "relações públicas",
+      "serviço de despachante",
+      "terapêutica ocupacional",
+      "tradução ou interpretação comercial",
+      "urbanismo",
+      "veterinária",
+      "limpeza",
+      "conservação",
+      "segurança",
+      "vigilância",
+      "locação de mão de obra",
+      "manutenção",
+      "transporte de valores"
+     ]
+    }
+   ],
+   "dispensas": [
+    {
+     "motivo": "Tomador optante pelo Simples Nacional",
+     "fundamento": "IN RFB nº 2.356/2026, art. 27",
+     "condicoes": [
+      {
+       "campo": "tomador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador optante pelo Simples Nacional, com declaração ou consulta válida",
+     "fundamento": "IN RFB nº 2.356/2026, arts. 22, XI, e 23",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      },
+      {
+       "campo": "prestador.declaracao_simples_valida",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "analises": [
+    {
+     "motivo": "Prestador optante pelo Simples sem declaração ou consulta válida",
+     "fundamento": "IN RFB nº 2.356/2026, art. 23",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      },
+      {
+       "campo": "prestador.declaracao_simples_valida",
+       "operador": "igual",
+       "valor": false
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador com regime especial: a retenção pode ser afastada ou parcial",
+     "fundamento": "Lei nº 10.833/2003, arts. 31, § 2º, e 32",
+     "condicoes": [
+      {
+       "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "limite": {
+    "valor": "10.00",
+    "inclusive": true,
+    "comparar": "ambos",
+    "agregacao": "individual",
+    "fundamento": "Lei nº 10.833/2003, art. 31, § 3º; IN RFB nº 2.356/2026, art. 135, § 1º, II"
+   },
+   "prazo": "Lei nº 10.833/2003, art. 35; IN RFB nº 2.356/2026, art. 7º"
+  },
+  {
+   "regra": "R6",
+   "versao": 1,
+   "grupo": "INSS",
+   "enunciado": "INSS de 11% em limpeza, conservação, segurança e vigilância, por cessão ou empreitada",
+   "fundamento": "Lei nº 8.212/1991, art. 31; Decreto nº 3.048/1999, art. 219; IN RFB nº 2.110/2022, arts. 110 a 113",
+   "situacao": "conferida",
+   "observacao": "Início de vigência fixado pelo alcance do sistema, que não apura fatos anteriores a 2026.",
+   "aviso": "",
+   "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm",
+   "conferida_por": "Parecer de conferência elaborado por Claude",
+   "conferida_em": "2026-12-30",
+   "inicio": "2026-01-01",
+   "fim": null,
+   "criterio": "emissao",
+   "base": "valor_bruto",
+   "arredondamento": "meio_para_cima",
+   "componentes": [
+    {
+     "tributo": "INSS",
+     "aliquota": "0.11",
+     "codigo_receita": null,
+     "codigo_pendente": true
+    }
+   ],
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "limpeza",
+      "conservação",
+      "segurança",
+      "vigilância"
+     ]
+    },
+    {
+     "campo": "contrato.vinculo",
+     "operador": "em",
+     "valor": [
+      "cessao_de_mao_de_obra",
+      "empreitada",
+      "empreitada_total",
+      "empreitada_parcial",
+      "subempreitada"
+     ]
+    }
+   ],
+   "dispensas": [
+    {
+     "motivo": "Prestador optante pelo Simples Nacional fora do Anexo IV",
+     "fundamento": "IN RFB nº 2.110/2022, art. 167; Súmula 425 do STJ",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      },
+      {
+       "campo": "prestador.anexo_simples",
+       "operador": "em",
+       "valor": [
+        "I",
+        "II",
+        "III",
+        "V"
+       ]
+      }
+     ]
+    }
+   ],
+   "analises": [
+    {
+     "motivo": "Atividade especial: a alíquota pode ser de 13%, 14% ou 15%",
+     "fundamento": "Decreto nº 3.048/1999, art. 219, § 12; IN RFB nº 2.110/2022, art. 131",
+     "condicoes": [
+      {
+       "campo": "contrato.atividade_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador sujeito à CPRB: a alíquota pode ser de 3,5%",
+     "fundamento": "Lei nº 12.546/2011, art. 7º, § 6º",
+     "condicoes": [
+      {
+       "campo": "prestador.cprb",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador sem empregados: verificar a dispensa por faturamento ou por atuação pessoal dos sócios",
+     "fundamento": "IN RFB nº 2.110/2022, art. 115, II e III",
+     "condicoes": [
+      {
+       "campo": "prestador.possui_empregados",
+       "operador": "igual",
+       "valor": false
+      }
+     ]
+    },
+    {
+     "motivo": "Há materiais, equipamentos ou deduções discriminados na nota: a base depende do contrato",
+     "fundamento": "IN RFB nº 2.110/2022, arts. 116 a 120",
+     "condicoes": [
+      {
+       "campo": "nota.materiais_comprovados",
+       "operador": "acima_de",
+       "valor": "0"
+      }
+     ]
+    }
+   ],
+   "limite": {
+    "valor": "10.00",
+    "inclusive": false,
+    "comparar": "ambos",
+    "agregacao": "individual",
+    "fundamento": "IN RFB nº 2.110/2022, arts. 115, I, e 238"
+   },
+   "prazo": "Lei nº 8.212/1991, art. 31"
+  },
+  {
+   "regra": "R6-C",
+   "versao": 1,
+   "grupo": "INSS",
+   "enunciado": "INSS de 11% em construção civil, por cessão, empreitada parcial ou subempreitada",
+   "fundamento": "Lei nº 8.212/1991, art. 31; Decreto nº 3.048/1999, art. 219; IN RFB nº 2.110/2022, arts. 110 a 113",
+   "situacao": "conferida",
+   "observacao": "Início de vigência fixado pelo alcance do sistema, que não apura fatos anteriores a 2026.",
+   "aviso": "",
+   "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm",
+   "conferida_por": "Parecer de conferência elaborado por Claude",
+   "conferida_em": "2026-12-30",
+   "inicio": "2026-01-01",
+   "fim": null,
+   "criterio": "emissao",
+   "base": "valor_bruto",
+   "arredondamento": "meio_para_cima",
+   "componentes": [
+    {
+     "tributo": "INSS",
+     "aliquota": "0.11",
+     "codigo_receita": null,
+     "codigo_pendente": true
+    }
+   ],
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "construção civil"
+     ]
+    },
+    {
+     "campo": "contrato.vinculo",
+     "operador": "em",
+     "valor": [
+      "cessao_de_mao_de_obra",
+      "empreitada",
+      "empreitada_parcial",
+      "subempreitada"
+     ]
+    }
+   ],
+   "dispensas": [
+    {
+     "motivo": "Prestador optante pelo Simples Nacional fora do Anexo IV",
+     "fundamento": "IN RFB nº 2.110/2022, art. 167; Súmula 425 do STJ",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      },
+      {
+       "campo": "prestador.anexo_simples",
+       "operador": "em",
+       "valor": [
+        "I",
+        "II",
+        "III",
+        "V"
+       ]
+      }
+     ]
+    }
+   ],
+   "analises": [
+    {
+     "motivo": "Informe se a empreitada é total ou parcial: na total não há retenção obrigatória, mas há responsabilidade solidária",
+     "fundamento": "Lei nº 8.212/1991, art. 30, VI; IN RFB nº 2.110/2022, arts. 114 e 130",
+     "condicoes": [
+      {
+       "campo": "contrato.vinculo",
+       "operador": "igual",
+       "valor": "empreitada"
+      }
+     ]
+    },
+    {
+     "motivo": "Atividade especial: a alíquota pode ser de 13%, 14% ou 15%",
+     "fundamento": "Decreto nº 3.048/1999, art. 219, § 12; IN RFB nº 2.110/2022, art. 131",
+     "condicoes": [
+      {
+       "campo": "contrato.atividade_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador sujeito à CPRB: a alíquota pode ser de 3,5%",
+     "fundamento": "Lei nº 12.546/2011, art. 7º, § 6º",
+     "condicoes": [
+      {
+       "campo": "prestador.cprb",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador sem empregados: verificar a dispensa por faturamento ou por atuação pessoal dos sócios",
+     "fundamento": "IN RFB nº 2.110/2022, art. 115, II e III",
+     "condicoes": [
+      {
+       "campo": "prestador.possui_empregados",
+       "operador": "igual",
+       "valor": false
+      }
+     ]
+    },
+    {
+     "motivo": "Há materiais, equipamentos ou deduções discriminados na nota: a base depende do contrato",
+     "fundamento": "IN RFB nº 2.110/2022, arts. 116 a 120",
+     "condicoes": [
+      {
+       "campo": "nota.materiais_comprovados",
+       "operador": "acima_de",
+       "valor": "0"
+      }
+     ]
+    }
+   ],
+   "limite": {
+    "valor": "10.00",
+    "inclusive": false,
+    "comparar": "ambos",
+    "agregacao": "individual",
+    "fundamento": "IN RFB nº 2.110/2022, arts. 115, I, e 238"
+   },
+   "prazo": "Lei nº 8.212/1991, art. 31"
+  },
+  {
+   "regra": "R6-M",
+   "versao": 1,
+   "grupo": "INSS",
+   "enunciado": "INSS de 11% em manutenção, treinamento e saúde, somente por cessão de mão de obra",
+   "fundamento": "Lei nº 8.212/1991, art. 31; Decreto nº 3.048/1999, art. 219; IN RFB nº 2.110/2022, arts. 110 a 113",
+   "situacao": "conferida",
+   "observacao": "Início de vigência fixado pelo alcance do sistema, que não apura fatos anteriores a 2026.",
+   "aviso": "",
+   "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm",
+   "conferida_por": "Parecer de conferência elaborado por Claude",
+   "conferida_em": "2026-12-30",
+   "inicio": "2026-01-01",
+   "fim": null,
+   "criterio": "emissao",
+   "base": "valor_bruto",
+   "arredondamento": "meio_para_cima",
+   "componentes": [
+    {
+     "tributo": "INSS",
+     "aliquota": "0.11",
+     "codigo_receita": null,
+     "codigo_pendente": true
+    }
+   ],
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "manutenção",
+      "ensino e treinamento",
+      "análise clínica laboratorial",
+      "fisioterapia",
+      "fonoaudiologia",
+      "medicina",
+      "nutricionismo e dietética",
+      "odontologia",
+      "prótese",
+      "psicologia e psicanálise",
+      "radiologia e radioterapia",
+      "terapêutica ocupacional"
+     ]
+    },
+    {
+     "campo": "contrato.vinculo",
+     "operador": "em",
+     "valor": [
+      "cessao_de_mao_de_obra"
+     ]
+    }
+   ],
+   "dispensas": [
+    {
+     "motivo": "Prestador optante pelo Simples Nacional fora do Anexo IV",
+     "fundamento": "IN RFB nº 2.110/2022, art. 167; Súmula 425 do STJ",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      },
+      {
+       "campo": "prestador.anexo_simples",
+       "operador": "em",
+       "valor": [
+        "I",
+        "II",
+        "III",
+        "V"
+       ]
+      }
+     ]
+    }
+   ],
+   "analises": [
+    {
+     "motivo": "Atividade especial: a alíquota pode ser de 13%, 14% ou 15%",
+     "fundamento": "Decreto nº 3.048/1999, art. 219, § 12; IN RFB nº 2.110/2022, art. 131",
+     "condicoes": [
+      {
+       "campo": "contrato.atividade_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador sujeito à CPRB: a alíquota pode ser de 3,5%",
+     "fundamento": "Lei nº 12.546/2011, art. 7º, § 6º",
+     "condicoes": [
+      {
+       "campo": "prestador.cprb",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador sem empregados: verificar a dispensa por faturamento ou por atuação pessoal dos sócios",
+     "fundamento": "IN RFB nº 2.110/2022, art. 115, II e III",
+     "condicoes": [
+      {
+       "campo": "prestador.possui_empregados",
+       "operador": "igual",
+       "valor": false
+      }
+     ]
+    },
+    {
+     "motivo": "Há materiais, equipamentos ou deduções discriminados na nota: a base depende do contrato",
+     "fundamento": "IN RFB nº 2.110/2022, arts. 116 a 120",
+     "condicoes": [
+      {
+       "campo": "nota.materiais_comprovados",
+       "operador": "acima_de",
+       "valor": "0"
+      }
+     ]
+    }
+   ],
+   "limite": {
+    "valor": "10.00",
+    "inclusive": false,
+    "comparar": "ambos",
+    "agregacao": "individual",
+    "fundamento": "IN RFB nº 2.110/2022, arts. 115, I, e 238"
+   },
+   "prazo": "Lei nº 8.212/1991, art. 31"
+  }
+ ]
 }

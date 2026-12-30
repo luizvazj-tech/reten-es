@@ -51,3 +51,4 @@ aside .botao{margin-bottom:12px}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 20px;margin:16px 0}dt{color:var(--fraco)}dd{margin:0;overflow-wrap:anywhere}
 @media(max-width:700px){main{padding:20px 16px}.topo,.faixa{padding-left:16px;padding-right:16px}.largo{display:none}.cartao{padding:20px 16px}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:10px}}
 @media print{.topo,.nao-imprimir{display:none}body{background:#fff}main{padding:0}.cartao{border:0;padding:0;max-width:none}.tributo{break-inside:avoid}}
+.alerta{padding:12px 14px;background:#fdebd3;color:#5c2a00;border-radius:6px}

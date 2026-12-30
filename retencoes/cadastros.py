@@ -7,9 +7,9 @@ from dataclasses import MISSING, dataclass, fields
 from datetime import date
 from decimal import Decimal
 
-from .valores import cnpj, data, dinheiro
+from .valores import cnpj, data, dinheiro, sem_acento
 
-VINCULOS = ("cessao_mao_de_obra", "empreitada_total", "empreitada_parcial", "subempreitada", "sem_cessao")
+VINCULOS = ("cessao_de_mao_de_obra", "empreitada", "empreitada_total", "empreitada_parcial", "subempreitada", "sem_cessao")
 ANEXOS = ("I", "II", "III", "IV", "V")
 
 
@@ -41,10 +41,11 @@ class Tomador:
     cnpj: str
     nome: str
     orgao_publico: bool = False
+    simples_nacional: bool | None = None
 
     def __post_init__(self):
         _fixar(self, cnpj=cnpj(self.cnpj, "CNPJ do tomador"), nome=_texto(self.nome, "Nome do tomador"))
-        _logicos(self, "orgao_publico")
+        _logicos(self, "orgao_publico", "simples_nacional")
         if self.orgao_publico is not False:
             raise ValueError("Tomador: este módulo alcança apenas pessoas jurídicas privadas.")
 
@@ -60,10 +61,13 @@ class Prestador:
     possui_empregados: bool | None = None
     faturamento_mes_anterior: Decimal | None = None
     servico_pessoal_dos_socios: bool | None = None
+    regime_especial: bool | None = None
+    sociedade_ligada: bool | None = None
 
     def __post_init__(self):
         _fixar(self, cnpj=cnpj(self.cnpj, "CNPJ do prestador"), nome=_texto(self.nome, "Nome do prestador"))
-        _logicos(self, "simples_nacional", "declaracao_simples_valida", "cprb", "possui_empregados", "servico_pessoal_dos_socios")
+        _logicos(self, "simples_nacional", "declaracao_simples_valida", "cprb", "possui_empregados",
+                 "servico_pessoal_dos_socios", "regime_especial", "sociedade_ligada")
         _opcao(self.anexo_simples, ANEXOS, "Anexo do Simples")
         if self.anexo_simples and self.simples_nacional is not True:
             raise ValueError("Anexo do Simples: só cabe a prestador optante.")
@@ -84,7 +88,7 @@ class Contrato:
 
     def __post_init__(self):
         _fixar(self, objeto=_texto(self.objeto, "Objeto do contrato"),
-               natureza_servico=_texto(self.natureza_servico, "Natureza do serviço"))
+               natureza_servico=sem_acento(_texto(self.natureza_servico, "Natureza do serviço")))
         _opcao(self.vinculo, VINCULOS, "Forma de contratação")
         _logicos(self, "materiais_previstos", "equipamento_inerente", "atividade_especial")
 
@@ -96,10 +100,13 @@ class Nota:
     valor_bruto: Decimal
     materiais_comprovados: Decimal | None = None
     medida_judicial: bool | None = None
+    credito_contabil: date | None = None
 
     def __post_init__(self):
         _fixar(self, numero=_texto(self.numero, "Número da nota"), emissao=data(self.emissao, "Emissão"),
                valor_bruto=dinheiro(self.valor_bruto, "Valor bruto"))
+        if self.credito_contabil is not None:
+            _fixar(self, credito_contabil=data(self.credito_contabil, "Data do crédito contábil"))
         if self.materiais_comprovados is not None:
             _fixar(self, materiais_comprovados=dinheiro(self.materiais_comprovados, "Materiais comprovados"))
         _logicos(self, "medida_judicial")
@@ -113,9 +120,11 @@ class Nota:
 class Pagamento:
     data: date
     valor: Decimal
+    outros_na_ocasiao: bool | None = None
 
     def __post_init__(self):
         _fixar(self, data=data(self.data, "Data do pagamento"), valor=dinheiro(self.valor, "Valor do pagamento"))
+        _logicos(self, "outros_na_ocasiao")
         if self.valor == 0:
             raise ValueError("Valor do pagamento: deve ser maior que zero.")
 
@@ -144,6 +153,11 @@ class Operacao:
 
 PARTES = {"tomador": Tomador, "prestador": Prestador, "contrato": Contrato, "nota": Nota, "pagamento": Pagamento}
 ROTULOS = {
+    "tomador.simples_nacional": "se o tomador é optante pelo Simples Nacional",
+    "prestador.regime_especial": "se o prestador é cooperativa, entidade isenta ou imune, transportadora estrangeira de valores ou estaleiro naval do REB",
+    "prestador.sociedade_ligada": "se o prestador é sociedade de profissão regulamentada controlada por diretor, gerente ou controlador do tomador, ou por cônjuge ou parente de primeiro grau deles",
+    "nota.credito_contabil": "data do lançamento contábil da despesa (se não houve lançamento anterior, repita a data do pagamento)",
+    "pagamento.outros_na_ocasiao": "se houve outros pagamentos ou créditos ao mesmo prestador na mesma ocasião",
     "prestador.simples_nacional": "se o prestador é optante pelo Simples Nacional",
     "prestador.anexo_simples": "anexo do Simples Nacional do prestador",
     "prestador.declaracao_simples_valida": "declaração válida de opção pelo Simples Nacional",
@@ -155,7 +169,7 @@ ROTULOS = {
     "contrato.materiais_previstos": "se o contrato prevê materiais",
     "contrato.equipamento_inerente": "se o equipamento é inerente ao serviço",
     "contrato.atividade_especial": "se há atividade especial",
-    "nota.materiais_comprovados": "valor dos materiais comprovados",
+    "nota.materiais_comprovados": "valor dos materiais, equipamentos e outras deduções discriminados na nota (0,00 se não houver)",
     "nota.medida_judicial": "se há medida judicial",
 }
 CAMPOS = {f"{parte}.{f.name}" for parte, classe in PARTES.items() for f in fields(classe)}

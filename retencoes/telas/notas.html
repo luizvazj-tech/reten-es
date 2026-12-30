@@ -33,7 +33,7 @@
 <td class="num largo">{{ n.resultado.bruto|reais }}</td>
 <td class="num largo">{% if n.retido is none %}Não informado{% else %}{{ n.retido|reais }}{% endif %}</td>
 <td class="num largo">{% if n.devido is none %}Em aberto{% else %}{{ n.devido|reais }}{% endif %}</td>
-<td>{% for e in n.etiquetas %}<span class="etiqueta {{ classe(e) }}">{{ e }}</span> {% endfor %}</td>
+<td>{% for e in n.etiquetas %}<span class="etiqueta {{ classe(e) }}">{{ e }}</span> {% endfor %}{% if n.interpretacao %}<span class="etiqueta maior">Com aviso</span>{% endif %}</td>
 </tr>
 {% endfor %}
 </tbody>

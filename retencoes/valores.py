@@ -1,4 +1,5 @@
 """Conversões estritas: dinheiro nunca passa por ponto flutuante."""
+import unicodedata
 from datetime import date
 from decimal import ROUND_DOWN, ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal, InvalidOperation
 
@@ -8,6 +9,12 @@ ARREDONDAMENTOS = {
     "meio_para_par": ROUND_HALF_EVEN,
     "truncar": ROUND_DOWN,
 }
+
+
+def sem_acento(texto):
+    """Minúsculas, sem acento e com espaços simples: "Segurança " vira "seguranca"."""
+    base = unicodedata.normalize("NFKD", texto).lower()
+    return " ".join("".join(c for c in base if not unicodedata.combining(c)).split())
 
 
 def decimal(valor, campo="valor"):

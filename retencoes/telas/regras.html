@@ -6,10 +6,14 @@
 {% for v, vigente in regras %}
 <section class="cartao regra{% if not vigente %} fora{% endif %}">
 <h2>{{ v.regra }}. {{ v.enunciado }}</h2>
-<p><span class="etiqueta {{ 'confere' if v.situacao == 'conferida' else 'aberto' }}">{{ situacoes[v.situacao] }}</span> <strong>{{ 'Vigente na data' if vigente else 'Fora da vigência na data' }}</strong></p>
+<p><span class="etiqueta {{ 'confere' if v.situacao == 'conferida' else 'aberto' }}">{{ 'Conferida, com aviso' if v.aviso else situacoes[v.situacao] }}</span> <strong>{{ 'Vigente na data' if vigente else 'Fora da vigência na data' }}</strong></p>
 <p>{{ v.fundamento }}</p>
 <p class="fraco">Versão {{ v.numero }}. {% if v.inicio %}Desde {{ v.inicio|dia }}.{% else %}Início a conferir.{% endif %} {% if v.fim %}Até {{ v.fim|dia }}.{% endif %} {{ v.observacao }}</p>
-{% for c in v.componentes %}<p>{{ c.tributo }}: {{ c.aliquota|percentual }}</p>{% endfor %}
+{% for c in v.componentes %}<p>{{ c.tributo }}: {{ c.aliquota|percentual }}{% if c.codigo_receita %}, código {{ c.codigo_receita }}{% elif c.codigo_pendente %}, código de receita pendente de confirmação{% endif %}</p>{% endfor %}
+{% if v.aviso %}<p class="alerta"><strong>Aviso.</strong> {{ v.aviso }}</p>{% endif %}
+{% for d in v.dispensas %}<p>Dispensa: {{ d.motivo }} ({{ d.fundamento }})</p>{% endfor %}
+{% if v.limite %}<p>Dispensa por valor {{ 'igual ou inferior' if v.limite.inclusive else 'inferior' }} a R$&nbsp;{{ v.limite.valor|reais }} ({{ v.limite.fundamento }})</p>{% endif %}
+{% for d in v.analises %}<p>Exige análise: {{ d.motivo }} ({{ d.fundamento }})</p>{% endfor %}
 </section>
 {% endfor %}
 {% endblock %}

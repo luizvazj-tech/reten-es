@@ -7,8 +7,8 @@ import io
 import re
 from datetime import datetime
 
-from .cadastros import operacao
-from .valores import dinheiro
+from .cadastros import ROTULOS, operacao
+from .valores import dinheiro, sem_acento
 
 LIMITE_LINHAS = 5000
 TEXTOS = {
@@ -20,6 +20,8 @@ TEXTOS = {
     "numero_nota": ("nota", "numero"),
 }
 LOGICOS = {
+    "tomador_simples_nacional": ("tomador", "simples_nacional"), "regime_especial": ("prestador", "regime_especial"),
+    "sociedade_ligada": ("prestador", "sociedade_ligada"), "outros_pagamentos_na_ocasiao": ("pagamento", "outros_na_ocasiao"),
     "simples_nacional": ("prestador", "simples_nacional"), "declaracao_simples_valida": ("prestador", "declaracao_simples_valida"),
     "cprb": ("prestador", "cprb"), "possui_empregados": ("prestador", "possui_empregados"),
     "servico_pessoal_dos_socios": ("prestador", "servico_pessoal_dos_socios"),
@@ -30,7 +32,7 @@ VALORES = {
     "faturamento_mes_anterior": ("prestador", "faturamento_mes_anterior"), "valor_bruto": ("nota", "valor_bruto"),
     "materiais_comprovados": ("nota", "materiais_comprovados"),
 }
-DATAS = {"emissao": ("nota", "emissao"), "data_pagamento": ("pagamento", "data")}
+DATAS = {"emissao": ("nota", "emissao"), "credito_contabil": ("nota", "credito_contabil"), "data_pagamento": ("pagamento", "data")}
 OBRIGATORIAS = ("tomador_cnpj", "tomador_nome", "prestador_cnpj", "prestador_nome", "objeto", "natureza_servico",
                 "numero_nota", "emissao", "valor_bruto", "data_pagamento", "pago_integralmente")
 
@@ -44,6 +46,11 @@ class LoteRecusado(ValueError):
 def colunas(grupos):
     return [*OBRIGATORIAS, *(c for m in (TEXTOS, LOGICOS, VALORES, DATAS) for c in m if c not in OBRIGATORIAS),
             *(f"retido_{g.lower()}" for g in grupos)]
+
+
+def orientacoes():
+    """Coluna opcional e a informação que ela pede."""
+    return [(c, ROTULOS[".".join(destino)]) for m in (TEXTOS, LOGICOS, VALORES, DATAS) for c, destino in m.items() if ".".join(destino) in ROTULOS]
 
 
 def modelo(grupos):
@@ -82,7 +89,7 @@ def _linha(linha, grupos):
     faltam = [c for c in OBRIGATORIAS if not linha.get(c)]
     if faltam:
         return None, None, [f"preencha {', '.join(faltam)}."]
-    for mapa, ler in ((TEXTOS, lambda t, c: t), (LOGICOS, _logico), (VALORES, valor), (DATAS, _data)):
+    for mapa, ler in ((TEXTOS, lambda t, c: sem_acento(t).replace(" ", "_") if c == "forma_contratacao" else t.upper() if c == "anexo_simples" else t), (LOGICOS, _logico), (VALORES, valor), (DATAS, _data)):
         for coluna, (parte, campo) in mapa.items():
             if linha.get(coluna):
                 try:

@@ -8,7 +8,8 @@ from decimal import Decimal
 from flask import Flask, Response, abort, flash, g, redirect, render_template, request, session, url_for
 
 from .armazenamento import Banco
-from .importacao import LoteRecusado, ler, modelo
+from .cadastros import VINCULOS
+from .importacao import LoteRecusado, ler, modelo, orientacoes
 from .regras import CAMINHO, Catalogo
 
 GRUPOS = {"IRRF": "Imposto de renda (IRRF)", "CSRF": "CSLL, PIS e Cofins", "INSS": "INSS"}
@@ -52,7 +53,8 @@ def resumo(n):
     etiquetas = [e for e in ordem if e in achadas] or ["Confere"]
     retidos = [l["praticado"] for l in linhas]
     devidos = [l["valor"] for l in linhas]
-    return {**n, "linhas": linhas, "etiquetas": etiquetas, "providencia": etiquetas != ["Confere"],
+    return {**n, "linhas": linhas, "etiquetas": etiquetas, "providencia": etiquetas != ["Confere"], "interpretacao": any(l.get("aviso") for l in linhas),
+            "sem_medida": "medida_judicial" not in n["operacao"]["nota"],
             "retido": None if None in retidos else sum(map(Decimal, retidos)),
             "devido": None if None in devidos else sum(map(Decimal, devidos))}
 
@@ -155,7 +157,8 @@ def criar(banco=None, regras=None, chave=None, https=None):
                 return redirect(url_for("notas", mes=max(d["pagamento"]["data"] for d, _ in lidas)[:7]))
             except LoteRecusado as e:
                 erros = e.erros
-        return render_template("importar.html", erros=erros, naturezas=sorted(catalogo.naturezas)), 422 if erros else 200
+        return render_template("importar.html", erros=erros, naturezas=catalogo.nomes_naturezas, orientacoes=orientacoes(), orientacao=catalogo.orientacao_naturezas,
+                               vinculos=[v.replace("_", " ") for v in VINCULOS]), 422 if erros else 200
 
     @app.get("/modelo.csv")
     def modelo_csv():

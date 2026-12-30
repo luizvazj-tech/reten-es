@@ -8,7 +8,8 @@ from retencoes.auditoria import auditar
 from retencoes.cadastros import operacao
 from retencoes.motor import apurar
 from retencoes.regras import Catalogo
-from retencoes.valores import cnpj, dinheiro
+from retencoes.prazos import dia_20_do_mes_seguinte
+from retencoes.valores import cnpj, data, dinheiro
 from testes.apoio import A, B, catalogo, op, pendente, regra
 
 
@@ -43,23 +44,124 @@ class Cadastros(unittest.TestCase):
 
 
 class CatalogoReal(unittest.TestCase):
-    """Trava: enquanto não houver conferência, nada pode ser calculado."""
+    """Exemplos do documento-base e casos de fronteira do parecer de 30/12/2026."""
 
-    def test_nenhuma_regra_real_calcula(self):
-        cat = Catalogo.carregar()
-        self.assertEqual([v.regra for v in cat.versoes], ["R1", "R2", "R3", "R4", "R5", "R6"])
-        for dia in ("2026-12-31", "2027-01-01", "2027-02-28", "2027-03-01"):
-            r = roda(cat, pagamento__data=dia)
-            self.assertIsNone(r.liquido)
-            self.assertEqual({i.situacao for i in r.itens}, {"inconclusivo"})
-            self.assertTrue(all(i.valor is None for i in r.itens))
+    @classmethod
+    def setUpClass(cls):
+        cls.cat = Catalogo.carregar()
 
-    def test_csrf_troca_de_regra_na_virada(self):
-        cat = Catalogo.carregar()
-        for dia, nome in (("2026-12-31", "R3"), ("2027-01-01", "R4"), ("2027-02-28", "R4"), ("2027-03-01", "R5")):
-            item = roda(cat, pagamento__data=dia).itens[1]
-            self.assertEqual([x["regra"] for x in item.regras], [nome])
-        self.assertIn("bloqueada", roda(cat, pagamento__data="2027-01-15").itens[1].motivos[0])
+    def nota(self, **trocas):
+        base = dict(
+            tomador__simples_nacional=False, prestador__simples_nacional=False, prestador__regime_especial=False,
+            prestador__sociedade_ligada=False, prestador__cprb=False, prestador__possui_empregados=True,
+            contrato__natureza_servico="consultoria", contrato__atividade_especial=False, nota__materiais_comprovados="0.00",
+            nota__valor_bruto="10000.00", nota__emissao="2026-12-10", nota__credito_contabil="2026-12-10", pagamento__data="2026-12-15")
+        return roda(self.cat, **{**base, **trocas})
+
+    def valores(self, r):
+        return [i.valor for i in r.itens]
+
+    def test_exemplos_do_documento(self):
+        r = self.nota()
+        self.assertEqual((self.valores(r), r.liquido), ([D("150"), D("465"), D("0")], D("9385.00")))
+        marco = dict(nota__emissao="2027-03-02", nota__credito_contabil="2027-03-02", pagamento__data="2027-03-10")
+        r = self.nota(**marco)
+        self.assertEqual((self.valores(r), r.liquido), ([D("150"), D("100"), D("0")], D("9750.00")))
+        self.assertEqual([i.vencimento for i in r.itens], ["2027-04-20", "2027-04-20", None])
+        r = self.nota(contrato__natureza_servico="Limpeza", contrato__vinculo="cessao_de_mao_de_obra")
+        self.assertEqual((self.valores(r), r.liquido), ([D("100"), D("465"), D("1100")], D("8335.00")))
+        self.assertEqual({i.vencimento for i in r.itens}, {"2027-01-20"})
+
+    def test_tres_criterios_de_data_e_r4(self):
+        r = self.nota(contrato__natureza_servico="vigilância", contrato__vinculo="cessao_de_mao_de_obra", pagamento__data="2027-01-15")
+        irrf, csrf, inss = r.itens
+        self.assertEqual([i.vencimento for i in r.itens], ["2027-01-20", "2027-02-19", "2027-01-20"])
+        self.assertEqual((irrf.regras[0]["regra"], irrf.regras[0]["versao"]), ("R2", 1))
+        self.assertEqual((csrf.regras[0]["regra"], csrf.valor), ("R4", D("465.00")))
+        self.assertIn("interpretação", csrf.aviso)
+        self.assertTrue(all(c["codigo_receita"] is None and c["codigo_pendente"] for c in csrf.componentes))
+        self.assertEqual(inss.valor, D("1100.00"))
+
+    def test_viradas_de_vigencia(self):
+        for dia, nome, valor in (("2026-12-31", "R3", "465"), ("2027-01-01", "R4", "465"), ("2027-02-28", "R4", "465"), ("2027-03-01", "R5", "100")):
+            item = self.nota(pagamento__data=dia, prestador__declaracao_simples_valida=True).itens[1]
+            self.assertEqual((item.regras[0]["regra"], item.valor), (nome, D(valor)))
+
+    def test_limite_de_dez_reais(self):
+        def irrf(bruto, **t):
+            return self.nota(nota__valor_bruto=bruto, **t).itens[0].situacao
+        self.assertEqual(irrf("666.66", pagamento__outros_na_ocasiao=False), "dispensado")
+        self.assertEqual(irrf("666.66"), "inconclusivo")
+        self.assertEqual(irrf("666.66", pagamento__outros_na_ocasiao=True), "inconclusivo")
+        for bruto, esperado in (("666.67", "inconclusivo"), ("666.99", "inconclusivo"), ("667.00", "reter")):
+            self.assertEqual(irrf(bruto, pagamento__outros_na_ocasiao=False), esperado)
+        def outro(posicao, bruto):
+            return self.nota(nota__valor_bruto=bruto, pagamento__outros_na_ocasiao=False, contrato__natureza_servico="limpeza",
+                             contrato__vinculo="cessao_de_mao_de_obra").itens[posicao].situacao
+        for bruto, esperado in (("1000.00", "dispensado"), ("1000.01", "inconclusivo"), ("1000.49", "inconclusivo"), ("1000.50", "reter")):
+            self.assertEqual(outro(0, bruto), esperado)
+        for bruto, esperado in (("215.05", "dispensado"), ("215.06", "inconclusivo"), ("215.16", "inconclusivo"), ("215.17", "reter")):
+            self.assertEqual(outro(1, bruto), esperado)
+        for bruto, esperado in (("90.86", "dispensado"), ("90.87", "inconclusivo"), ("90.90", "inconclusivo"), ("90.91", "reter")):
+            self.assertEqual(outro(2, bruto), esperado)
+
+    def test_simples_nacional(self):
+        sit = lambda r: [i.situacao for i in r.itens]
+        ano27 = dict(nota__emissao="2027-03-02", nota__credito_contabil="2027-03-02", pagamento__data="2027-03-10",
+                     contrato__natureza_servico="limpeza", contrato__vinculo="cessao_de_mao_de_obra")
+        # Tomador do Simples não retém IR e CSLL, mas retém INSS.
+        self.assertEqual(sit(self.nota(**ano27, tomador__simples_nacional=True)), ["dispensado", "dispensado", "reter"])
+        prest = dict(**ano27, prestador__simples_nacional=True)
+        self.assertEqual(sit(self.nota(**prest, prestador__declaracao_simples_valida=True, prestador__anexo_simples="IV")), ["dispensado", "dispensado", "reter"])
+        self.assertEqual(sit(self.nota(**prest, prestador__declaracao_simples_valida=True, prestador__anexo_simples="III")), ["dispensado"] * 3)
+        self.assertEqual(sit(self.nota(**prest, prestador__declaracao_simples_valida=False)), ["inconclusivo"] * 3)
+        # IRRF de 2026 com Simples: norma não conferida, fica em aberto.
+        self.assertEqual(sit(self.nota(prestador__simples_nacional=True))[:2], ["inconclusivo", "dispensado"])
+
+    def test_hipoteses_que_exigem_analise(self):
+        for posicao, t in (
+            (0, dict(prestador__sociedade_ligada=True)), (0, dict(prestador__regime_especial=True)), (1, dict(prestador__regime_especial=True)),
+            (2, dict(contrato__vinculo="cessao_de_mao_de_obra")),
+            (2, dict(contrato__natureza_servico="construção civil", contrato__vinculo="empreitada")),
+            (2, dict(contrato__natureza_servico="limpeza", contrato__vinculo="empreitada", contrato__atividade_especial=True)),
+            (2, dict(contrato__natureza_servico="limpeza", contrato__vinculo="empreitada", prestador__cprb=True)),
+            (2, dict(contrato__natureza_servico="limpeza", contrato__vinculo="empreitada", prestador__possui_empregados=False)),
+            (2, dict(contrato__natureza_servico="limpeza", contrato__vinculo="empreitada", nota__materiais_comprovados="1.00")),
+            (0, dict(contrato__natureza_servico="manutenção", nota__credito_contabil="2027-01-05", pagamento__data="2027-01-05")),
+        ):
+            with self.subTest(t):
+                item = self.nota(**t).itens[posicao]
+                self.assertEqual((item.situacao, item.causa), ("inconclusivo", "analise"))
+
+    def test_construcao_e_manutencao(self):
+        obra = lambda v: self.nota(contrato__natureza_servico="construção civil", contrato__vinculo=v)
+        self.assertEqual(self.valores(obra("empreitada_parcial")), [D("0"), D("0"), D("1100")])
+        self.assertEqual(self.valores(obra("empreitada_total")), [D("0")] * 3)
+        self.assertEqual(self.valores(self.nota(contrato__natureza_servico="manutenção")), [D("0"), D("465"), D("0")])
+
+    def test_dado_ausente_nunca_vira_zero(self):
+        for campo, posicao in (("nota__credito_contabil", 0), ("prestador__simples_nacional", 1), ("contrato__vinculo", 2),
+                               ("prestador__regime_especial", 1), ("prestador__sociedade_ligada", 0)):
+            t = {campo: None}
+            if campo == "contrato__vinculo":
+                t["contrato__natureza_servico"] = "limpeza"
+            with self.subTest(campo):
+                self.assertEqual(self.nota(**t).itens[posicao].causa, "dado")
+        self.assertIsNone(self.nota(contrato__natureza_servico="publicidade").liquido)
+        self.assertIsNone(self.nota(nota__emissao="2025-12-10").liquido)
+
+    def test_soma_dos_componentes_fecha(self):
+        for centavos in range(21600, 23600, 7):
+            item = self.nota(nota__valor_bruto=f"{centavos / 100:.2f}").itens[1]
+            self.assertEqual(sum(D(c["valor"]) for c in item.componentes), item.valor)
+            self.assertLessEqual(abs(item.valor - D(centavos) / 100 * D("0.0465")), D("0.005"))
+
+
+class Prazos(unittest.TestCase):
+    def test_antecipacao(self):
+        for fato, esperado in (("2026-12-31", "2027-01-20"), ("2027-01-15", "2027-02-19"), ("2027-05-31", "2027-06-18"),
+                               ("2026-10-01", "2026-11-19"), ("2028-03-05", "2028-04-20"), ("2030-03-01", "2030-04-18")):
+            self.assertEqual(dia_20_do_mes_seguinte(data(fato)).isoformat(), esperado)
 
 
 class ValidacaoDeRegras(unittest.TestCase):
@@ -147,8 +249,8 @@ class Auditoria(unittest.TestCase):
             auditar(r, {"G9": "1.00"})
 
     def test_pendente_nao_e_auditavel(self):
-        r = roda(Catalogo.carregar())
-        self.assertEqual({a["conclusao"] for a in auditar(r, {"IRRF": "0.00"})}, {"nao_auditavel"})
+        r = roda(catalogo(pendente()))
+        self.assertEqual(auditar(r, {"G1": "0.00"})[0]["conclusao"], "nao_auditavel")
 
 
 class Armazenamento(unittest.TestCase):

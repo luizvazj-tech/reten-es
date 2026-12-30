@@ -7,12 +7,14 @@ from decimal import Decimal
 from pathlib import Path
 
 from .cadastros import CAMPOS
-from .valores import ARREDONDAMENTOS, data, decimal
+from .valores import ARREDONDAMENTOS, data, decimal, sem_acento
 
 PENDENTE, BLOQUEADA, CONFERIDA = "pendente", "bloqueada", "conferida"
 OPERADORES = ("igual", "em", "ate", "acima_de")
 BASES = {"valor_bruto", "valor_bruto_menos_materiais"}
-CRITERIOS = {"pagamento", "emissao"}
+CRITERIOS = {"pagamento", "emissao", "pagamento_ou_credito"}
+COMPARACOES = ("antes_de_arredondar", "depois_de_arredondar", "ambos")
+AGREGACOES = ("individual", "mesma_ocasiao")
 CAMINHO = Path(__file__).parent / "dados" / "regras.json"
 
 
@@ -39,6 +41,7 @@ class Componente:
     tributo: str
     aliquota: Decimal
     codigo_receita: str | None
+    codigo_pendente: bool = False
 
 
 @dataclass(frozen=True)
@@ -49,12 +52,29 @@ class Dispensa:
 
 
 @dataclass(frozen=True)
+class Enquadramento:
+    """Hipótese sem regra aplicável em que afirmar "não incide" seria imprudente."""
+    grupo: str
+    motivo: str
+    fundamento: str
+    condicoes: tuple
+    inicio: date | None
+    fim: date | None
+
+
+@dataclass(frozen=True)
 class Limite:
-    """Dispensa por valor. `inclusive` diz se o próprio limite está dispensado."""
+    """Dispensa por valor. `inclusive` diz se o próprio limite está dispensado.
+
+    comparar="ambos": se arredondar antes ou depois mudar a resposta, o caso
+    fica em aberto. agregacao="mesma_ocasiao": só dispensa se não houve outros
+    pagamentos ao prestador na mesma ocasião.
+    """
     valor: Decimal
     inclusive: bool
     comparar: str
     fundamento: str
+    agregacao: str = "individual"
 
 
 @dataclass(frozen=True)
@@ -76,6 +96,9 @@ class Versao:
     dispensas: tuple
     limite: Limite | None
     original: str
+    analises: tuple = ()
+    aviso: str = ""
+    prazo: str = ""
 
     @property
     def impressao(self):
@@ -91,6 +114,8 @@ def _condicoes(lista, onde):
         if set(c) != {"campo", "operador", "valor"} or c["campo"] not in CAMPOS or c["operador"] not in OPERADORES:
             raise ValueError(f"{onde}: condição inválida.")
         valor = c["valor"]
+        if c["campo"] == "contrato.natureza_servico":
+            valor = [sem_acento(x) for x in valor] if isinstance(valor, list) else sem_acento(valor)
         if c["operador"] in ("ate", "acima_de"):
             valor = decimal(valor, onde)
         elif c["operador"] == "em":
@@ -102,7 +127,7 @@ def _condicoes(lista, onde):
 
 
 OBRIGATORIOS = {"regra", "versao", "grupo", "enunciado", "fundamento", "situacao"}
-DE_CALCULO = {"componentes", "base", "arredondamento", "condicoes", "dispensas", "limite"}
+DE_CALCULO = {"componentes", "base", "arredondamento", "condicoes", "dispensas", "limite", "analises", "aviso", "prazo"}
 DE_CONFERENCIA = {"fonte_oficial", "conferida_por", "conferida_em"}
 CONHECIDOS = OBRIGATORIOS | DE_CALCULO | DE_CONFERENCIA | {"observacao", "inicio", "fim", "criterio"}
 
@@ -118,7 +143,7 @@ def _versao(d):
     if inicio and fim and fim < inicio:
         raise ValueError(f"{onde}: vigência termina antes de começar.")
 
-    componentes, limite, condicoes, dispensas = (), None, (), ()
+    componentes, limite, condicoes, dispensas, analises = (), None, (), (), ()
     if d["situacao"] == CONFERIDA:
         faltam = sorted(c for c in DE_CONFERENCIA | {"inicio", "criterio", "base", "arredondamento", "componentes", "condicoes"} if not d.get(c))
         faltam += sorted(c for c in ("dispensas", "limite") if c not in d)
@@ -129,7 +154,7 @@ def _versao(d):
         data(d["conferida_em"], onde)
         if d["criterio"] not in CRITERIOS or d["base"] not in BASES or d["arredondamento"] not in ARREDONDAMENTOS:
             raise ValueError(f"{onde}: critério temporal, base ou arredondamento desconhecido.")
-        componentes = tuple(Componente(c["tributo"], decimal(c["aliquota"], onde), c.get("codigo_receita")) for c in d["componentes"])
+        componentes = tuple(Componente(c["tributo"], decimal(c["aliquota"], onde), c.get("codigo_receita"), bool(c.get("codigo_pendente"))) for c in d["componentes"])
         if any(not 0 < c.aliquota < 1 for c in componentes):
             raise ValueError(f"{onde}: alíquota deve ser fração entre 0 e 1, por exemplo \"0.05\".")
         condicoes = _condicoes(d["condicoes"], onde)
@@ -137,11 +162,15 @@ def _versao(d):
             if not x.get("motivo") or not x.get("fundamento") or not x.get("condicoes"):
                 raise ValueError(f"{onde}: dispensa sem motivo, fundamento ou condição.")
             dispensas += (Dispensa(x["motivo"], x["fundamento"], _condicoes(x["condicoes"], onde)),)
+        for x in d.get("analises", []):
+            if not x.get("motivo") or not x.get("fundamento") or not x.get("condicoes"):
+                raise ValueError(f"{onde}: hipótese de análise sem motivo, fundamento ou condição.")
+            analises += (Dispensa(x["motivo"], x["fundamento"], _condicoes(x["condicoes"], onde)),)
         if d["limite"] is not None:
             l = d["limite"]
-            if l["comparar"] not in ("antes_de_arredondar", "depois_de_arredondar") or type(l["inclusive"]) is not bool or not l.get("fundamento"):
+            if l["comparar"] not in COMPARACOES or l.get("agregacao", "individual") not in AGREGACOES or type(l["inclusive"]) is not bool or not l.get("fundamento"):
                 raise ValueError(f"{onde}: limite de dispensa incompleto.")
-            limite = Limite(decimal(l["valor"], onde), l["inclusive"], l["comparar"], l["fundamento"])
+            limite = Limite(decimal(l["valor"], onde), l["inclusive"], l["comparar"], l["fundamento"], l.get("agregacao", "individual"))
     elif DE_CALCULO & set(d):
         raise ValueError(f"{onde}: parâmetros de cálculo só são aceitos depois da conferência oficial.")
 
@@ -149,6 +178,7 @@ def _versao(d):
         d["regra"], d["versao"], d["grupo"], d["enunciado"], d["fundamento"], d["situacao"], d.get("observacao", ""),
         inicio, fim, d.get("criterio") or "pagamento", componentes, d.get("base"), d.get("arredondamento"),
         condicoes, dispensas, limite, json.dumps(d, ensure_ascii=False, sort_keys=True),
+        analises, d.get("aviso", ""), d.get("prazo", ""),
     )
 
 
@@ -156,8 +186,18 @@ class Catalogo:
     def __init__(self, dados):
         self.grupos = tuple(dados["grupos"])
         self.ficticio = bool(dados.get("ficticio"))
-        self.naturezas = frozenset(dados["naturezas"])
+        self.naturezas = frozenset(sem_acento(n) for n in dados["naturezas"])
+        self.nomes_naturezas = tuple(sorted(dados["naturezas"], key=sem_acento))
         self.versoes = tuple(_versao(d) for d in dados["regras"])
+        self.orientacao_naturezas = dados.get("orientacao_naturezas", "")
+        self.enquadramentos = tuple(
+            Enquadramento(e["grupo"], e["motivo"], e["fundamento"], _condicoes(e["condicoes"], "Enquadramento"),
+                          data(e["inicio"]) if e.get("inicio") else None, data(e["fim"]) if e.get("fim") else None)
+            for e in dados.get("enquadramentos", []))
+        usadas = {n for x in (*self.versoes, *self.enquadramentos) for c in x.condicoes if c.campo == "contrato.natureza_servico"
+                  for n in ([c.valor] if isinstance(c.valor, str) else c.valor)}
+        if usadas - self.naturezas:
+            raise ValueError(f"Natureza usada em regra e não cadastrada: {', '.join(sorted(usadas - self.naturezas))}.")
         for v in self.versoes:
             if v.grupo not in self.grupos:
                 raise ValueError(f"Regra {v.regra}: grupo desconhecido.")
@@ -175,4 +215,8 @@ class Catalogo:
         return cls(json.loads(Path(caminho).read_text(encoding="utf-8")))
 
     def vigentes(self, grupo, datas):
-        return [v for v in self.versoes if v.grupo == grupo and v.vigente(datas[v.criterio])]
+        """Versões vigentes do grupo, ou None quando falta a data que o critério exige."""
+        versoes = [v for v in self.versoes if v.grupo == grupo]
+        if any(datas[v.criterio] is None for v in versoes):
+            return None
+        return [v for v in versoes if v.vigente(datas[v.criterio])]

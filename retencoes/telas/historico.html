@@ -9,7 +9,7 @@
 {% for n in apuracoes %}
 <tr><th scope="row"><a href="{{ url_for('memoria', numero=n.numero) }}">Nº {{ n.numero }}</a><br><span class="fraco">{{ n.feita_em|instante }}</span></th>
 <td>{{ n.operacao.nota.numero }}</td><td class="largo">{{ n.operacao.prestador.nome }}</td><td class="largo">{{ n.feita_por }}</td>
-<td>{% for e in n.etiquetas %}<span class="etiqueta {{ classe(e) }}">{{ e }}</span> {% endfor %}</td></tr>
+<td>{% for e in n.etiquetas %}<span class="etiqueta {{ classe(e) }}">{{ e }}</span> {% endfor %}{% if n.interpretacao %}<span class="etiqueta maior">Com aviso</span>{% endif %}</td></tr>
 {% else %}<tr><td colspan="5">Nenhuma apuração registrada.</td></tr>
 {% endfor %}
 </tbody>
