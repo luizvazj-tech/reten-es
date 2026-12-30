@@ -20,6 +20,7 @@ A nota é identificada por tomador, prestador, número e ano de emissão. O limi
 - `retencoes/revisao.py`: publica só a consulta e as regras, com senha (`RETENCOES_REVISAO_SENHA`) e sem notas.
 - `retencoes/quadro.py`: quadro de um código em todos os regimes de prestador e tomador, e fechamento do simulador (retenções, líquido e comparação com o que a nota reteve).
 - `retencoes/nfse.py`: leitura do XML da NFS-e (leiaute nacional e ABRASF) para auditoria. O arquivo não é gravado, e nome, CNPJ e número não são usados.
+- `retencoes/danfse.py` e `retencoes/extrator_pdf.py`: leitura da nota em PDF no modelo nacional (DANFSe), em processo separado e com limites. O que não é lido com segurança fica em branco. PDF digitalizado e modelos municipais são recusados.
 - `retencoes/iss.py`: consulta do ISS nas capitais; `dados/iss.json` traz as normas nacionais e as de cada Município. O que não foi lido em fonte oficial aparece como “Não conferido”.
 - `retencoes/web.py`, `telas/` e `estilo/`: telas de notas, importação, regras, histórico e memória de cálculo.
 

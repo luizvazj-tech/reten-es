@@ -3,17 +3,17 @@
 {% block corpo %}
 <div class="estreito">
 <h1>Auditar nota fiscal</h1>
-<p>Envie o XML da NFS-e para comparar o que ela reteve com o que deveria reter.</p>
+<p>Envie o XML ou o PDF da NFS-e para comparar o que ela reteve com o que deveria reter.</p>
 {% if erro %}<div class="erro" role="alert">{{ erro }}</div>{% endif %}
 <form method="post" enctype="multipart/form-data" class="cartao">
 <input type="hidden" name="csrf" value="{{ csrf }}">
-<label for="arquivo">Arquivo XML da nota</label>
-<input id="arquivo" type="file" name="arquivo" accept=".xml,text/xml,application/xml" required>
+<label for="arquivo">Arquivo da nota, em XML ou PDF</label>
+<input id="arquivo" type="file" name="arquivo" accept=".xml,.pdf,text/xml,application/xml,application/pdf" required>
 <button>Ler a nota</button>
-<p class="fraco">São aceitos o leiaute nacional e o da ABRASF. O arquivo é lido e descartado: nome, CNPJ e número da nota não são usados.</p>
+<p class="fraco">Em XML, são aceitos o leiaute nacional e o da ABRASF. Em PDF, só o modelo nacional (DANFSe) com texto. Prefira o XML, que é mais seguro de ler. O arquivo é lido e descartado: nome, CNPJ e número da nota não são usados.</p>
 </form>
-<p><strong>A nota está em PDF ou papel?</strong> <a href="{{ url_for('simulador') }}">Preencha o simulador</a> com os dados dela e abra “Auditar: informar o que a nota reteve”.</p>
-<p>Para experimentar, baixe a <a href="{{ url_for('nota_ficticia') }}">nota fictícia</a> e envie-a.</p>
+<p><strong>A nota está em papel, foto ou outro modelo de PDF?</strong> <a href="{{ url_for('simulador') }}">Preencha o simulador</a> com os dados dela e abra “Auditar: informar o que a nota reteve”.</p>
+<p>Para experimentar, baixe a nota fictícia em <a href="{{ url_for('nota_ficticia', tipo='xml') }}">XML</a> ou em <a href="{{ url_for('nota_ficticia', tipo='pdf') }}">PDF</a> e envie-a.</p>
 {% if so_consulta %}<p class="alerta">Durante a revisão, envie somente notas fictícias.</p>{% endif %}
 </div>
 {% endblock %}

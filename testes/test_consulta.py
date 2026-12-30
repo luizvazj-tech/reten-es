@@ -279,6 +279,12 @@ class TelaDeConsulta(test_web.Telas):
         self.assertIn("diferença de R$&nbsp;200,00", p)
         self.assertIn(">Confere<", p)
         self.assertEqual(self.enviar(c, b"%PDF-1.7").status_code, 422)
+        # A mesma nota em PDF leva aos mesmos campos, e nada é calculado antes da conferência.
+        pdf = self.enviar(c, c.get("/nota-ficticia.pdf").data).headers["Location"]
+        self.assertEqual(pdf, destino)
+        p = c.get(pdf).text
+        self.assertIn("Confira cada campo com a nota antes de calcular", p)
+        self.assertNotIn("Retenções apuradas", p)
         self.assertEqual(c.post("/auditar", data={}).status_code, 400)
 
     def test_na_demonstracao(self):

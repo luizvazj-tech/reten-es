@@ -48,7 +48,7 @@ def _abrir(conteudo):
     except (expat.ExpatError, ElementTree.ParseError, LookupError, ValueError) as e:
         if isinstance(e, NotaIlegivel):
             raise
-        raise NotaIlegivel("O arquivo não é um XML válido. Se a nota estiver em PDF ou imagem, digite no simulador o que consta dela.") from None
+        raise NotaIlegivel("O arquivo não é um XML válido. Envie o XML ou o PDF da nota, ou digite no simulador o que consta dela.") from None
     for e in raiz.iter():
         e.tag = e.tag.rsplit("}", 1)[-1]
     return raiz
@@ -89,7 +89,13 @@ def _percentual(valor):
     return f"{valor.normalize():f}".replace(".", ",")
 
 
-def _montar(recados, capitais, codigo, valor, emissao, federais, iss, aliquota, simples, cooperativa, do_tomador, do_prestador, da_prestacao):
+def conferir_total(total, retidos, recados):
+    lido = sum((v or Decimal(0) for v in retidos), Decimal(0))
+    if total != lido:
+        recados.append(f"O total de retenções da nota é R$ {_reais(total)}, mas os campos lidos somam R$ {_reais(lido)}. Confira os valores retidos.")
+
+
+def montar(recados, capitais, codigo, valor, emissao, federais, iss, aliquota, simples, cooperativa, do_tomador, do_prestador, da_prestacao):
     if not valor:
         raise NotaIlegivel("A nota não traz o valor do serviço.")
     campos = {"servico": codigo, "valor": _reais(valor), "emissao": _dia(emissao, recados)}
@@ -153,13 +159,12 @@ def _nacional(inf, capitais):
         if iss is None:
             recados.append("A nota indica ISS retido, mas não traz o valor. Informe-o.")
     total = _numero(inf, "valores/vTotalRet") if inf is not dps else None
-    lido = sum((v or Decimal(0) for v in (*federais.values(), iss)), Decimal(0))
-    if total is not None and total != lido:
-        recados.append(f"O total de retenções da nota é R$ {_reais(total)}, mas os campos lidos somam R$ {_reais(lido)}. Confira os valores retidos.")
+    if total is not None:
+        conferir_total(total, (*federais.values(), iss), recados)
     aliquota = (_numero(inf, "valores/pAliqAplic") if inf is not dps else None) or _numero(trib, "tribMun/pAliq")
     codigo = _texto(dps, "serv/cServ/cTribNac")
     regime = {"1": "nao", "2": "mei", "3": "sim"}.get(_texto(dps, "prest/regTrib/opSimpNac"))
-    return _montar(recados, capitais, f"{int(codigo[:2])}.{codigo[2:4]}" if codigo.isascii() and codigo.isdigit() and len(codigo) == 6 else "",
+    return montar(recados, capitais, f"{int(codigo[:2])}.{codigo[2:4]}" if codigo.isascii() and codigo.isdigit() and len(codigo) == 6 else "",
                    _numero(dps, "valores/vServPrest/vServ"), _texto(dps, "dhEmi"), federais, iss, aliquota, regime,
                    _texto(dps, "prest/regTrib/regEspTrib") == "1", _texto(dps, "toma/end/endNac/cMun"),
                    (_texto(inf, "emit/enderNac/cMun") if inf is not dps else "") or _texto(dps, "prest/end/endNac/cMun"), _texto(dps, "serv/locPrest/cLocPrestacao"))
@@ -199,6 +204,6 @@ def _abrasf(inf, capitais):
     if especial:
         recados.append("A nota indica regime especial de tributação do prestador. Verifique qual é e escolha o regime correspondente.")
     municipio = lambda *partes: next((t for p in partes for base in (declaracao, inf) if (t := _texto(base, f"{p}/Endereco/CodigoMunicipio"))), "")
-    return _montar(recados, capitais, f"{int(item[:-2])}.{item[-2:]}" if len(item) in (3, 4) else "", _numero(valores, "ValorServicos"),
+    return montar(recados, capitais, f"{int(item[:-2])}.{item[-2:]}" if len(item) in (3, 4) else "", _numero(valores, "ValorServicos"),
                    _texto(inf, "DataEmissao") or _texto(declaracao, "Competencia"), federais, iss, aliquota, simples, False,
                    municipio("Tomador", "TomadorServico"), municipio("PrestadorServico", "Prestador"), _texto(servico, "CodigoMunicipio"))

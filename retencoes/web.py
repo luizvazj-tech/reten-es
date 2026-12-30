@@ -9,7 +9,7 @@ from functools import lru_cache
 
 from flask import Flask, Response, abort, flash, g, redirect, render_template, request, session, url_for
 
-from . import nfse
+from . import danfse, nfse
 from .armazenamento import Banco
 from .cadastros import VINCULOS
 from .consulta import ANEXO_IV, INTERPRETACAO, REGIMES, TOMADORES, VINCULOS as FORMAS, Servicos, consultar, perguntas
@@ -309,7 +309,10 @@ def criar(banco=None, regras=None, chave=None, https=None, so_consulta=False):
         if request.method == "POST":
             arquivo = request.files.get("arquivo")
             try:
-                campos, recados = nfse.ler(arquivo.read(nfse.LIMITE + 1) if arquivo else b"", tuple(iss.municipios) if iss else ())
+                conteudo = arquivo.read(danfse.LIMITE + 1) if arquivo else b""
+                leitor = danfse if conteudo.startswith(b"%PDF-") else nfse
+                capitais = {c: f"{m['municipio']} / {m['uf']}" for c, m in iss.municipios.items()} if iss else {}
+                campos, recados = leitor.ler(conteudo, capitais)
                 for r in recados:
                     flash(r)
                 return redirect(url_for("simulador", **campos))
@@ -317,10 +320,10 @@ def criar(banco=None, regras=None, chave=None, https=None, so_consulta=False):
                 erro = str(e)
         return render_template("auditar.html", erro=erro), 422 if erro else 200
 
-    @app.get("/nota-ficticia.xml")
-    def nota_ficticia():
-        return Response((CAMINHO.parent / "nota-ficticia.xml").read_text(encoding="utf-8"), mimetype="application/xml",
-                        headers={"Content-Disposition": "attachment; filename=nota-ficticia.xml"})
+    @app.get("/nota-ficticia.<any(xml, pdf):tipo>")
+    def nota_ficticia(tipo):
+        return Response((CAMINHO.parent / f"nota-ficticia.{tipo}").read_bytes(), mimetype=f"application/{tipo}",
+                        headers={"Content-Disposition": f"attachment; filename=nota-ficticia.{tipo}"})
 
     @app.get("/regras")
     def regras():
