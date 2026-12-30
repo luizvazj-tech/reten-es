@@ -360,11 +360,22 @@
      ]
     },
     {
-     "motivo": "Tomador condomínio ou fundo de investimento: confirme se há dever de reter o IRRF",
+     "motivo": "Tomador condomínio edilício: confirme se há dever de reter o IRRF",
      "fundamento": "Verificar fonte oficial",
      "condicoes": [
       {
-       "campo": "tomador.condominio_ou_fundo",
+       "campo": "tomador.condominio",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Tomador fundo de investimento: há orientação pela dispensa do IRRF, a confirmar para o caso",
+     "fundamento": "Solução de Consulta Cosit nº 9/2014",
+     "condicoes": [
+      {
+       "campo": "tomador.fundo_de_investimento",
        "operador": "igual",
        "valor": true
       }
@@ -467,6 +478,17 @@
      ]
     },
     {
+     "motivo": "Tomador fundo de investimento",
+     "fundamento": "IN RFB nº 2.356/2026, art. 26",
+     "condicoes": [
+      {
+       "campo": "tomador.fundo_de_investimento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
      "motivo": "Prestador optante pelo Simples Nacional, com declaração ou consulta válida",
      "fundamento": "IN RFB nº 2.356/2026, arts. 22, XI, e 23",
      "condicoes": [
@@ -561,11 +583,11 @@
      ]
     },
     {
-     "motivo": "Tomador condomínio ou fundo de investimento: confirme se há dever de reter o IRRF",
+     "motivo": "Tomador condomínio edilício: confirme se há dever de reter o IRRF",
      "fundamento": "Verificar fonte oficial",
      "condicoes": [
       {
-       "campo": "tomador.condominio_ou_fundo",
+       "campo": "tomador.condominio",
        "operador": "igual",
        "valor": true
       }
@@ -657,11 +679,22 @@
      ]
     },
     {
-     "motivo": "Tomador condomínio ou fundo de investimento: confirme se há dever de reter o IRRF",
+     "motivo": "Tomador condomínio edilício: confirme se há dever de reter o IRRF",
      "fundamento": "Verificar fonte oficial",
      "condicoes": [
       {
-       "campo": "tomador.condominio_ou_fundo",
+       "campo": "tomador.condominio",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Tomador fundo de investimento: há orientação pela dispensa do IRRF, a confirmar para o caso",
+     "fundamento": "Solução de Consulta Cosit nº 9/2014",
+     "condicoes": [
+      {
+       "campo": "tomador.fundo_de_investimento",
        "operador": "igual",
        "valor": true
       }
@@ -728,6 +761,17 @@
      ]
     },
     {
+     "motivo": "Tomador fundo de investimento",
+     "fundamento": "IN RFB nº 2.356/2026, art. 26",
+     "condicoes": [
+      {
+       "campo": "tomador.fundo_de_investimento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
      "motivo": "Prestador optante pelo Simples Nacional, com declaração ou consulta válida",
      "fundamento": "IN RFB nº 2.356/2026, arts. 22, XI, e 23",
      "condicoes": [
@@ -784,11 +828,11 @@
      ]
     },
     {
-     "motivo": "Tomador condomínio ou fundo de investimento: confirme se há dever de reter o IRRF",
+     "motivo": "Tomador condomínio edilício: confirme se há dever de reter o IRRF",
      "fundamento": "Verificar fonte oficial",
      "condicoes": [
       {
-       "campo": "tomador.condominio_ou_fundo",
+       "campo": "tomador.condominio",
        "operador": "igual",
        "valor": true
       }
@@ -876,11 +920,22 @@
      ]
     },
     {
-     "motivo": "Tomador condomínio ou fundo de investimento: confirme se há dever de reter o IRRF",
+     "motivo": "Tomador condomínio edilício: confirme se há dever de reter o IRRF",
      "fundamento": "Verificar fonte oficial",
      "condicoes": [
       {
-       "campo": "tomador.condominio_ou_fundo",
+       "campo": "tomador.condominio",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Tomador fundo de investimento: há orientação pela dispensa do IRRF, a confirmar para o caso",
+     "fundamento": "Solução de Consulta Cosit nº 9/2014",
+     "condicoes": [
+      {
+       "campo": "tomador.fundo_de_investimento",
        "operador": "igual",
        "valor": true
       }
@@ -945,6 +1000,17 @@
      ]
     },
     {
+     "motivo": "Tomador fundo de investimento",
+     "fundamento": "IN RFB nº 2.356/2026, art. 26",
+     "condicoes": [
+      {
+       "campo": "tomador.fundo_de_investimento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
      "motivo": "Prestador optante pelo Simples Nacional, com declaração ou consulta válida",
      "fundamento": "IN RFB nº 2.356/2026, arts. 22, XI, e 23",
      "condicoes": [
@@ -1001,11 +1067,11 @@
      ]
     },
     {
-     "motivo": "Tomador condomínio ou fundo de investimento: confirme se há dever de reter o IRRF",
+     "motivo": "Tomador condomínio edilício: confirme se há dever de reter o IRRF",
      "fundamento": "Verificar fonte oficial",
      "condicoes": [
       {
-       "campo": "tomador.condominio_ou_fundo",
+       "campo": "tomador.condominio",
        "operador": "igual",
        "valor": true
       }
@@ -1070,6 +1136,17 @@
      ]
     },
     {
+     "motivo": "Tomador fundo de investimento",
+     "fundamento": "IN RFB nº 2.356/2026, art. 26",
+     "condicoes": [
+      {
+       "campo": "tomador.fundo_de_investimento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
      "motivo": "Prestador optante pelo Simples Nacional, com declaração ou consulta válida",
      "fundamento": "IN RFB nº 2.356/2026, arts. 22, XI, e 23",
      "condicoes": [
@@ -1126,11 +1203,11 @@
      ]
     },
     {
-     "motivo": "Tomador condomínio ou fundo de investimento: confirme se há dever de reter o IRRF",
+     "motivo": "Tomador condomínio edilício: confirme se há dever de reter o IRRF",
      "fundamento": "Verificar fonte oficial",
      "condicoes": [
       {
-       "campo": "tomador.condominio_ou_fundo",
+       "campo": "tomador.condominio",
        "operador": "igual",
        "valor": true
       }
@@ -1195,6 +1272,17 @@
      ]
     },
     {
+     "motivo": "Tomador fundo de investimento",
+     "fundamento": "IN RFB nº 2.356/2026, art. 26",
+     "condicoes": [
+      {
+       "campo": "tomador.fundo_de_investimento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
      "motivo": "Prestador optante pelo Simples Nacional, com declaração ou consulta válida",
      "fundamento": "IN RFB nº 2.356/2026, arts. 22, XI, e 23",
      "condicoes": [
@@ -1251,11 +1339,11 @@
      ]
     },
     {
-     "motivo": "Tomador condomínio ou fundo de investimento: confirme se há dever de reter o IRRF",
+     "motivo": "Tomador condomínio edilício: confirme se há dever de reter o IRRF",
      "fundamento": "Verificar fonte oficial",
      "condicoes": [
       {
-       "campo": "tomador.condominio_ou_fundo",
+       "campo": "tomador.condominio",
        "operador": "igual",
        "valor": true
       }
@@ -1426,6 +1514,17 @@
       },
       {
        "campo": "contrato.saude_em_hospital",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Tomador fundo de investimento: o dever de reter as contribuições antes da vigência da dispensa expressa não foi confirmado",
+     "fundamento": "Verificar fonte oficial; dispensa de IRRF e CSLL desde 2027 na IN RFB nº 2.356/2026, art. 26",
+     "condicoes": [
+      {
+       "campo": "tomador.fundo_de_investimento",
        "operador": "igual",
        "valor": true
       }
@@ -1627,6 +1726,17 @@
      ]
     },
     {
+     "motivo": "Tomador fundo de investimento: o dever de reter as contribuições antes da vigência da dispensa expressa não foi confirmado",
+     "fundamento": "Verificar fonte oficial; dispensa de IRRF e CSLL desde 2027 na IN RFB nº 2.356/2026, art. 26",
+     "condicoes": [
+      {
+       "campo": "tomador.fundo_de_investimento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
      "motivo": "Prestador imune ou isento: a retenção pode ser afastada ou parcial",
      "fundamento": "Lei nº 10.833/2003, art. 31, § 2º",
      "condicoes": [
@@ -1746,6 +1856,17 @@
      "condicoes": [
       {
        "campo": "tomador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Tomador fundo de investimento",
+     "fundamento": "IN RFB nº 2.356/2026, art. 26",
+     "condicoes": [
+      {
+       "campo": "tomador.fundo_de_investimento",
        "operador": "igual",
        "valor": true
       }

@@ -53,7 +53,7 @@ class CatalogoReal(unittest.TestCase):
 
     BASE = dict(
         tomador__simples_nacional=False, prestador__simples_nacional=False, prestador__regime_especial=False,
-        prestador__sociedade_ligada=False, prestador__imune_ou_isento=False, tomador__condominio_ou_fundo=False,
+        prestador__sociedade_ligada=False, prestador__imune_ou_isento=False, tomador__condominio=False, tomador__fundo_de_investimento=False,
         contrato__conservacao_de_imovel=False, prestador__cprb=False, contrato__monitoramento_eletronico=False,
         contrato__nas_dependencias_da_contratada=False, contrato__construcao_excluida=False, contrato__saude_em_hospital=False,
         prestador__servico_pessoal_dos_socios=False, prestador__possui_empregados=True,
@@ -216,8 +216,18 @@ class CatalogoReal(unittest.TestCase):
         self.assertEqual((r.itens[0].situacao, r.itens[1].causa), ("dispensado", "analise"))
         self.assertEqual(self.nota(**imune, contrato__natureza_servico="limpeza").itens[0].causa, "analise")
         self.assertEqual(self.nota(**imune, nota__credito_contabil="2027-01-05", pagamento__data="2027-01-05").itens[0].causa, "analise")
-        r = self.nota(tomador__condominio_ou_fundo=True)
+        r = self.nota(tomador__condominio=True)
         self.assertEqual((r.itens[0].causa, r.itens[1].valor), ("analise", D("465")))
+
+    def test_tomador_fundo_de_investimento(self):
+        fundo = dict(tomador__condominio=False, tomador__fundo_de_investimento=True)
+        for dia, irrf, csrf in (("2026-12-10", self.ANALISE, self.ANALISE), ("2027-02-10", ("dispensado", None), self.ANALISE), ("2027-03-10", ("dispensado", None), ("dispensado", None))):
+            datas = dict(nota__emissao=dia, nota__credito_contabil=dia, pagamento__data=dia)
+            for natureza in ("consultoria", "limpeza", "vigilância", "transporte de valores"):
+                self.itens_iguais(0, irrf, **fundo, **datas, contrato__natureza_servico=natureza)
+                self.itens_iguais(1, csrf, **fundo, **datas, contrato__natureza_servico=natureza)
+        with self.assertRaises(ValueError):
+            self.nota(tomador__condominio=True, tomador__fundo_de_investimento=True)
 
     def test_limite_das_contribuicoes_nao_agrega_o_dia(self):
         for outros in (None, True, False):
@@ -285,7 +295,7 @@ class CatalogoReal(unittest.TestCase):
 
     def test_dado_ausente_nunca_vira_zero(self):
         for campo, posicao in (("nota__credito_contabil", 0), ("prestador__simples_nacional", 1), ("contrato__vinculo", 2),
-                               ("prestador__regime_especial", 1), ("prestador__imune_ou_isento", 0), ("tomador__condominio_ou_fundo", 0), ("prestador__sociedade_ligada", 0)):
+                               ("prestador__regime_especial", 1), ("prestador__imune_ou_isento", 0), ("tomador__condominio", 0), ("tomador__fundo_de_investimento", 1), ("prestador__sociedade_ligada", 0)):
             t = {campo: None}
             if campo == "contrato__vinculo":
                 t["contrato__natureza_servico"] = "limpeza"

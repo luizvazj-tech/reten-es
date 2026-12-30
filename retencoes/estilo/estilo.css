@@ -65,3 +65,4 @@ summary{cursor:pointer;color:var(--azul);font-weight:500;padding:6px 0}
 @media(max-width:800px){.matriz,.matriz tbody,.matriz tr,.matriz th,.matriz td{display:block;width:auto!important}.matriz thead{display:none}.matriz tbody th{background:#e6f0f6}.matriz td::before{content:attr(data-tributo);display:block;font-weight:600;margin-bottom:8px}.perguntas{grid-template-columns:1fr}}
 .etiqueta.depende{background:#fde0c8;color:#7a2f00;outline:1px solid var(--ambar)}
 .resultado>.alerta{max-width:900px}
+.pequeno{font-size:13px;margin-top:6px}

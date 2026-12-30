@@ -89,8 +89,8 @@ class Consulta(unittest.TestCase):
     def test_mei_e_simples_por_codigo(self):
         for s in self.servicos.codigos.values():
             for regime in ("mei", "simples"):
-                for _, celulas in self.celulas(s.codigo, regime=regime, vinculo="sem_cessao"):
-                    self.assertEqual({c[0]["texto"] for c in celulas[:2]}, {"Não retém"}, (s.codigo, regime))
+                for _, celulas in self.celulas(s.codigo, regime=regime):
+                    self.assertEqual({r["texto"] for c in celulas[:2] for r in c}, {"Não retém"}, (s.codigo, regime))
         inss = self.celulas("14.01", regime="mei")[0][1][2][0]
         self.assertEqual(inss["texto"], "Não retém")
         self.assertIn("encargo", inss["aviso"])
@@ -140,11 +140,20 @@ class Consulta(unittest.TestCase):
         self.assertIn("mesmo dia", " ".join(l[0][0]["mudancas"][0]["se"]))
         self.assertEqual(l[2][0]["valor"], D("66.00"))
 
+    def test_valores_minimos_nao_quebram(self):
+        for valor in ("0.01", "0.05", "0.99", "1.00", "999999999999.99"):
+            for nome in ("limpeza", "7.05", "10.05"):
+                self.assertTrue(consultar(self.servicos.procurar(nome)[0], "2027-03-10", self.cat, valor=valor))
+
+    def test_tomador_fundo(self):
+        l = self.linhas("consultoria", tomador="fundo", vinculo="sem_cessao")["presumido"]
+        self.assertEqual([c[0]["texto"] for c in l], ["Não retém"] * 3)
+
     def test_mesma_resposta_da_apuracao(self):
         """A consulta coincide com a apuração de uma nota equivalente."""
         for natureza, vinculo, dia in itertools.product(self.cat.nomes_naturezas, VINCULOS, ("2026-12-10", "2027-01-10", "2027-03-10")):
             nota = apurar(operacao({
-                "tomador": {"cnpj": "12ABC34501DE35", "nome": "F", "simples_nacional": False, "condominio_ou_fundo": False},
+                "tomador": {"cnpj": "12ABC34501DE35", "nome": "F", "simples_nacional": False, "condominio": False, "fundo_de_investimento": False},
                 "prestador": {"cnpj": "11222333000181", "nome": "P", "simples_nacional": False, "cprb": False, "possui_empregados": True, "regime_especial": False,
                               "imune_ou_isento": False, "sociedade_ligada": False, "servico_pessoal_dos_socios": False},
                 "contrato": {"objeto": "x", "natureza_servico": natureza, "vinculo": vinculo, "atividade_especial": False, "conservacao_de_imovel": False,

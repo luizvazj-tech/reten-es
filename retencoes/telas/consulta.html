@@ -54,10 +54,11 @@
 {% if servico.codigo and h.natureza %}<h3>Se o serviço for {{ h.natureza }}</h3>{% endif %}
 {% if h.linhas|length == 1 %}
 <h3>{{ h.linhas[0].nome }}</h3>
+{% if h.linhas[0].nota %}<p class="fraco">{{ h.linhas[0].nota }}</p>{% endif %}
 <div class="quadros">{% for celula in h.linhas[0].celulas %}<section class="cartao"><h3>{{ rotulo(grupos[loop.index0]) }}</h3>{% for r in celula %}{{ resposta(r) }}{% endfor %}</section>{% endfor %}</div>
 {% else %}
 <table class="matriz"><thead><tr><th scope="col">Regime do prestador</th>{% for x in grupos %}<th scope="col">{{ rotulo(x) }}</th>{% endfor %}</tr></thead><tbody>
-{% for l in h.linhas %}<tr><th scope="row">{{ l.nome }}</th>{% for celula in l.celulas %}<td data-tributo="{{ rotulo(grupos[loop.index0]) }}">{% for r in celula %}{{ resposta(r) }}{% endfor %}</td>{% endfor %}</tr>
+{% for l in h.linhas %}<tr><th scope="row">{{ l.nome }}{% if l.nota %}<p class="fraco pequeno">{{ l.nota }}</p>{% endif %}</th>{% for celula in l.celulas %}<td data-tributo="{{ rotulo(grupos[loop.index0]) }}">{% for r in celula %}{{ resposta(r) }}{% endfor %}</td>{% endfor %}</tr>
 {% endfor %}</tbody></table>
 {% endif %}{% endfor %}
 {% if hipoteses %}<p class="fraco">{% if not montante %}IRRF e contribuições são dispensados até R$ 10,00, e o INSS, abaixo de R$ 10,00. Informe o valor para aplicar esses limites. {% endif %}O ISS não consta desta consulta. O resultado não substitui a conferência profissional.</p>{% endif %}

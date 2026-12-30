@@ -6,7 +6,7 @@ mudaria com a resposta contrária. Nada é presumido em silêncio.
 """
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from pathlib import Path
 
@@ -33,7 +33,8 @@ REGIMES = (
 TOMADORES = (
     ("comum", "Lucro presumido ou real", {}),
     ("simples", "Simples Nacional", {"simples_nacional": True}),
-    ("condominio", "Condomínio ou fundo de investimento", {"condominio_ou_fundo": True}),
+    ("condominio", "Condomínio edilício", {"condominio": True}),
+    ("fundo", "Fundo de investimento", {"fundo_de_investimento": True}),
 )
 # Hipótese comum e a contrária, com o texto que a pessoa lê.
 PRESUNCOES = (
@@ -48,7 +49,7 @@ PRESUNCOES = (
     ("prestador.cprb", False, True, "o prestador estiver sujeito à CPRB"),
     ("prestador.possui_empregados", True, False, "o prestador não tiver empregados"),
     ("prestador.servico_pessoal_dos_socios", False, True, "o serviço for prestado pessoalmente pelos sócios"),
-    ("nota.materiais_comprovados", "0.00", "1.00", "houver materiais ou equipamentos discriminados na nota"),
+    ("nota.materiais_comprovados", "0.00", "0.01", "houver materiais ou equipamentos discriminados na nota"),
     ("pagamento.outros_na_ocasiao", False, True, "houver outro pagamento ao mesmo prestador no mesmo dia"),
 )
 _A, _B, _VALOR = "12ABC34501DE35", "11222333000181", "100000.00"
@@ -73,6 +74,7 @@ class Servico:
     inss: str = ""
     ressalva_inss: str = ""
     fundamento_inss: str = ""
+    inss_por_natureza: dict = field(default_factory=dict)
 
     @property
     def nome(self):
@@ -97,8 +99,12 @@ class Servicos:
                 raise ValueError(f"Código {codigo}: resultado desconhecido ou sem fundamento.")
             if x["resultado"] in ("sujeito", "depende") and not (x["naturezas"] or x["naturezas_a_criar"]):
                 raise ValueError(f"Código {codigo}: sujeito a retenção sem natureza indicada.")
+            por_natureza = x.get("inss_por_natureza") or {}
+            for n, i in por_natureza.items():
+                if n not in x["naturezas"] + x["naturezas_a_criar"] or i["inss"] not in INSS or not i["fundamento_inss"]:
+                    raise ValueError(f"Código {codigo}: INSS por natureza inválido.")
             self.codigos[codigo] = Servico(codigo, subitens[codigo], tuple(x["naturezas"]), tuple(x["naturezas_a_criar"]), x["resultado"], x["ressalva"],
-                                           x["fundamento"], x["inss"], x["ressalva_inss"], x["fundamento_inss"])
+                                           x["fundamento"], x["inss"], x["ressalva_inss"], x["fundamento_inss"], por_natureza)
         if set(subitens) - set(self.codigos):
             raise ValueError(f"Códigos sem ligação: {', '.join(sorted(set(subitens) - set(self.codigos)))}.")
 
@@ -120,7 +126,7 @@ class Servicos:
 
 def _operacao(natureza, datas, vinculo, tomador, prestador, valor, respostas):
     dados = {
-        "tomador": {"cnpj": _A, "nome": "Consulta", "simples_nacional": False, "condominio_ou_fundo": False, **tomador},
+        "tomador": {"cnpj": _A, "nome": "Consulta", "simples_nacional": False, "condominio": False, "fundo_de_investimento": False, **tomador},
         "prestador": {"cnpj": _B, "nome": "Consulta", "simples_nacional": False, "regime_especial": False, "imune_ou_isento": False, **prestador},
         "contrato": {"objeto": "Consulta", "natureza_servico": natureza, "vinculo": vinculo},
         "nota": {"numero": "1", "emissao": datas["emissao"], "valor_bruto": valor, "credito_contabil": datas["credito"]},
@@ -183,6 +189,8 @@ def _fixa(texto, *motivos, situacao=INCONCLUSIVO, aviso="", fundamento=""):
 # Naturezas que emprestam a regra do INSS a serviços do rol que o catálogo não nomeia.
 _POR_CESSAO, _POR_EMPREITADA, _OBRA, _LOCACAO = "manutenção", "limpeza", "construção civil", "locação de mão de obra"
 _INSS_PROPRIO = {"cessao_ou_empreitada": {"limpeza", "conservação", "segurança", "vigilância", _OBRA, _LOCACAO}}
+_ANEXO_IV = ("Só cabe nas atividades do Anexo IV: construção e obras de engenharia, projetos e serviços de paisagismo e decoração de interiores, "
+             "vigilância, limpeza ou conservação e advocacia (LC nº 123/2006, art. 18, § 5º-C). Não vale para qualquer código.")
 _FORA_DO_ROL, _DO_ROL = "conserto isolado", "consultoria"
 _MEI_INSS = ("Por interpretação, não há retenção de 11% sobre serviços de MEI: a lei prevê somente o encargo da contratante "
              "(LC nº 123/2006, art. 18-B, § 1º; IN RFB nº 2.110/2022, art. 173).")
@@ -202,7 +210,10 @@ def _emprestada(servico, natureza, catalogo):
     return (_OBRA if "111, III" in servico.fundamento_inss or "111, I e III" in servico.fundamento_inss else _POR_EMPREITADA), True
 
 
-def _inss(servico, natureza, forma, calcula, catalogo):
+def _inss(servico, natureza, pendente, forma, calcula, catalogo):
+    x = servico.inss_por_natureza.get(natureza or pendente)
+    if x:
+        servico = replace(servico, inss=x["inss"], ressalva_inss=x["ressalva_inss"], fundamento_inss=x["fundamento_inss"], inss_por_natureza={})
     if servico.inss == "nao_conferido":
         return _fixa("Não conferido", servico.ressalva_inss, fundamento=servico.fundamento_inss)
     if servico.inss == "nao_consta":
@@ -221,7 +232,7 @@ def _inss(servico, natureza, forma, calcula, catalogo):
     return celula
 
 
-def _do_codigo(servico, natureza, pendente, forma, prestador, calcula, catalogo):
+def _do_codigo(servico, natureza, pendente, forma, calcula, catalogo):
     """Células de um código da LC nº 116/2003 em uma hipótese de serviço."""
     if natureza:
         celulas = calcula(natureza)
@@ -233,13 +244,10 @@ def _do_codigo(servico, natureza, pendente, forma, prestador, calcula, catalogo)
         else:
             fixa = _fixa("Não conferido", servico.ressalva, fundamento=servico.fundamento)
         celulas = [fixa] * len(catalogo.grupos)
-        if prestador.get("simples_nacional"):
-            # A dispensa do prestador optante não depende do serviço.
-            celulas = [c if c["situacao"] == DISPENSADO else fixa for c in calcula(_DO_ROL)]
     saida = []
     for grupo, celula in zip(catalogo.grupos, celulas):
         if grupo == "INSS":
-            celula = _inss(servico, natureza, forma, calcula, catalogo)
+            celula = _inss(servico, natureza, pendente, forma, calcula, catalogo)
         elif servico.resultado == "depende" and celula["situacao"] == RETER:
             celula = {**celula, "texto": "Depende:"}
         saida.append(celula)
@@ -258,7 +266,7 @@ def consultar(servico, datas, catalogo, tomador="comum", regime=None, vinculo=No
     respostas = {c: r for c, r in (respostas or {}).items() if r is not None}
     formas = [vinculo] if vinculo else list(VINCULOS)
     hipoteses = [(n, "") for n in servico.naturezas] + [("", n) for n in servico.a_criar] or [("", "")]
-    saida = []
+    saida, feitas = [], {}
     for natureza, pendente in hipoteses:
         linhas = []
         for codigo, nome, prestador in REGIMES:
@@ -266,12 +274,20 @@ def consultar(servico, datas, catalogo, tomador="comum", regime=None, vinculo=No
                 continue
             por_forma = []
             for f in formas:
-                calcula = lambda n: _hipotese(n, datas, f, dados_tomador, prestador, valor or _VALOR, respostas, catalogo)
-                celulas = _do_codigo(servico, natureza, pendente, f, prestador, calcula, catalogo) if servico.codigo else calcula(natureza)
+                def calcula(n, f=f):
+                    k = (n, f, tuple(prestador.items()))
+                    if k not in feitas:
+                        feitas[k] = _hipotese(n, datas, f, dados_tomador, prestador, valor or _VALOR, respostas, catalogo)
+                    return feitas[k]
+                celulas = _do_codigo(servico, natureza, pendente, f, calcula, catalogo) if servico.codigo else calcula(natureza)
+                if prestador.get("simples_nacional") and not catalogo.ficticio:
+                    # A dispensa de IRRF e contribuições do prestador optante não depende do serviço nem do contrato.
+                    celulas = [d if g != "INSS" and c["situacao"] == INCONCLUSIVO and d["situacao"] == DISPENSADO else c
+                               for g, c, d in zip(catalogo.grupos, celulas, calcula(_DO_ROL))]
                 if codigo == "mei":
                     celulas = [_fixa("Não retém", _MEI_INSS, situacao=DISPENSADO, aviso=_MEI_ENCARGO) if g == "INSS" else c for g, c in zip(catalogo.grupos, celulas)]
                 por_forma.append(celulas)
-            linhas.append({"regime": codigo, "nome": nome, "celulas": [_agrupar(formas, coluna) for coluna in zip(*por_forma)]})
+            linhas.append({"regime": codigo, "nome": nome, "nota": _ANEXO_IV if codigo == "simples_iv" and not catalogo.ficticio else "", "celulas": [_agrupar(formas, coluna) for coluna in zip(*por_forma)]})
         saida.append({"natureza": natureza or pendente, "linhas": _juntar(linhas)})
     return saida
 

@@ -49,11 +49,14 @@ class Tomador:
     nome: str
     orgao_publico: bool = False
     simples_nacional: bool | None = None
-    condominio_ou_fundo: bool | None = None
+    condominio: bool | None = None
+    fundo_de_investimento: bool | None = None
 
     def __post_init__(self):
         _fixar(self, cnpj=cnpj(self.cnpj, "CNPJ do tomador"), nome=_texto(self.nome, "Nome do tomador"))
-        _logicos(self, "orgao_publico", "simples_nacional", "condominio_ou_fundo")
+        _logicos(self, "orgao_publico", "simples_nacional", "condominio", "fundo_de_investimento")
+        if self.condominio and self.fundo_de_investimento:
+            raise ValueError("Tomador: não pode ser condomínio edilício e fundo de investimento ao mesmo tempo.")
         if self.orgao_publico is not False:
             raise ValueError("Tomador: este módulo alcança apenas pessoas jurídicas privadas.")
 
@@ -171,7 +174,8 @@ ROTULOS = {
     "tomador.simples_nacional": "se o tomador é optante pelo Simples Nacional",
     "prestador.regime_especial": "se o prestador é cooperativa, transportadora estrangeira de valores ou estaleiro naval do REB",
     "prestador.imune_ou_isento": "se o prestador é imune ou isento de IRPJ, CSLL, PIS, Cofins ou contribuições previdenciárias, como a entidade beneficente",
-    "tomador.condominio_ou_fundo": "se o tomador é condomínio edilício ou fundo de investimento",
+    "tomador.condominio": "se o tomador é condomínio edilício",
+    "tomador.fundo_de_investimento": "se o tomador é fundo de investimento",
     "contrato.conservacao_de_imovel": "se a manutenção é conservação de imóvel, como pintura ou troca de piso",
     "prestador.sociedade_ligada": "se o prestador é sociedade de profissão regulamentada controlada por diretor, gerente ou controlador do tomador, ou por cônjuge ou parente de primeiro grau deles",
     "nota.credito_contabil": "data do lançamento contábil da despesa (se não houve lançamento anterior, repita a data do pagamento)",
