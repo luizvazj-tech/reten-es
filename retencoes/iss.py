@@ -24,8 +24,9 @@ GRUPOS = (
 _SEM_BENEFICIO = "o Município do prestador conceder benefício que reduza o ISS a menos de 2% (LC nº 116/2003, art. 6º, § 2º, III)"
 _EXTERIOR = "o serviço vier do exterior ou lá tiver começado (LC nº 116/2003, art. 6º, § 2º, I)"
 # Tomadores privados comuns. Os demais entram como hipóteses à parte.
-_GERAL = re.compile(r"(Pessoa (física|jurídica)(?! de direito público$)|Tomador(?!es)|Órgão público ou pessoa jurídica|Inscrito no CNPJ)(?!.*relacionada em)")
+_GERAL = re.compile(r"(Pessoa (física|jurídica)(?! de direito público$)|Tomador(?!es)|Demais tomadores|Órgão público ou pessoa jurídica|Inscrito no CNPJ)(?!.*relacionada em)")
 _CONDOMINIO = re.compile(r"Condomínio")
+_DEVIDO = re.compile(r"imposto (for )?devido a", re.I)
 _CADASTRO = re.compile(r"não (for )?inscrito", re.I)
 # Condições ligadas à situação do prestador, que a consulta não presume.
 _ESPECIAL = re.compile(r"Somente se (a pessoa jurídica prestadora |o prestador )(não (comprovar|tiver)|for (pessoa física|autônomo))")
@@ -108,7 +109,8 @@ class Iss:
 
     def _devido_fora(self, nacional, diretas, regime):
         """O imposto é do Município do prestador: a lei da capital, em regra, não alcança o tomador."""
-        divergente = [r for r in diretas if r["resultado"] != "nao_retem" and r["codigos"] != "todos"]
+        # Regra que só alcança imposto devido à capital não conflita com a lei nacional.
+        divergente = [r for r in diretas if r["resultado"] != "nao_retem" and r["codigos"] != "todos" and not _DEVIDO.search(r["condicao"] or "")]
         outras = [self._descrever(r) for r in divergente]
         if any(r["resultado"] == "retem" for r in divergente):
             return [_resposta(INCONCLUSIVO, "Exige análise" if all(r["confirmado"] for r in divergente) else "Não conferido",
@@ -127,7 +129,7 @@ class Iss:
             taxa = f" à alíquota de {_percentual(aliquota)}" if aliquota and regime != "simples" else ""
             return _resposta(INCONCLUSIVO, "Não conferido", f"O texto lido {lido}{taxa}, mas ainda precisa ser confirmado na redação oficial vigente.", *motivos,
                              fundamento=r["fundamento"], outras=outras)
-        if tomador in ("condominio", "fundo") and not (tomador == "condominio" and condominio):
+        if tomador in ("condominio", "fundo") and not r["tomador"].startswith("Demais tomadores") and not (tomador == "condominio" and condominio):
             nome = "condomínio edilício" if tomador == "condominio" else "fundo de investimento"
             return _resposta(INCONCLUSIVO, "Exige análise", f"Esta regra não menciona o {nome}: alcança {_minuscula(r['tomador'])}. Veja também as outras hipóteses.", *motivos, fundamento=r["fundamento"], outras=outras)
         if r["resultado"] == "analise":

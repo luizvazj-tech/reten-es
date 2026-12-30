@@ -107,6 +107,16 @@ class RetencaoIss(unittest.TestCase):
             self.assertEqual(self.resumo("17.19", ibge, tomador="fundo"), [("Exige análise", None)])
             self.assertEqual(self.resumo("17.19", ibge, tomador="condominio", local="fora"), [("Não retém", None)])
 
+    def test_porto_alegre_servicos_excluidos(self):
+        excluidos = ("4.22", "4.23", "5.09", "6.01", "6.02", "15.01", "15.09", "21.01", "22.01")
+        for codigo in excluidos:
+            for tomador in ("comum", "simples", "condominio", "fundo"):
+                for regime in ("presumido", "simples"):
+                    for local in ("dentro", "fora"):
+                        self.assertEqual(self.resumo(codigo, "4314902", regime, local, tomador), [("Não retém", None)], (codigo, tomador, regime, local))
+        self.assertIn("DETRAN", str(self.r("21.01", "4314902", tomador="condominio")))
+        self.assertIn("administradora", str(self.r("17.12", "4314902", tomador="condominio")))
+
     def test_inscricao_no_distrito_federal(self):
         self.assertEqual(self.resumo("11.02", "5300108"), [("Não retém", None)])
         (x,) = self.r("11.02", "5300108", local="fora")
