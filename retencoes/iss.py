@@ -13,6 +13,7 @@ from .motor import INCONCLUSIVO, NAO_INCIDE, RETER
 
 DADOS = Path(__file__).parent / "dados" / "iss.json"
 CAMPOS = {"codigos", "resultado", "aliquota", "prestador_de_fora", "prestador_simples", "tomador", "condicao", "fundamento", "inicio", "fim", "confirmado", "observacao"}
+ULTIMO_DIA = "2028-12-31"  # Depois, a alíquota muda a cada ano (LC nº 116/2003, art. 8º-B).
 LOCAIS = (("dentro", "na capital do tomador", False), ("fora", "em outro Município", True))
 GRUPOS = (
     (("presumido", "real", "cooperativa"), "Lucro presumido, lucro real ou cooperativa"),
@@ -66,6 +67,9 @@ class Iss:
         return {"municipio": municipio, "locais": [n for n, _ in locais], "linhas": linhas}
 
     def _celula(self, codigo, municipio, emissao, tomador, regime, fora):
+        if emissao > ULTIMO_DIA:
+            return [_resposta(INCONCLUSIVO, "Não conferido", "As alíquotas do ISS são reduzidas a cada ano, de 2029 a 2032, e o imposto se extingue em 2033. O sistema só responde sobre notas emitidas até 31/12/2028.",
+                              fundamento="LC 116/2003, art. 8º-B; LC 214/2025, art. 543, IV")]
         if regime == "mei":
             return [_resposta(NAO_INCIDE, "Não retém", "O MEI recolhe o ISS em valor fixo mensal.", fundamento=self.mei["fundamento"])]
         no_prestador = codigo in self.do_prestador["codigos"]
@@ -120,7 +124,7 @@ class Iss:
                              fundamento=r["fundamento"], outras=outras)
         if tomador in ("condominio", "fundo") and not (tomador == "condominio" and condominio):
             nome = "condomínio edilício" if tomador == "condominio" else "fundo de investimento"
-            return _resposta(INCONCLUSIVO, "Exige análise", f"A lei não menciona o {nome} como tomador. Alcança: {_minuscula(r['tomador'])}.", *motivos, fundamento=r["fundamento"], outras=outras)
+            return _resposta(INCONCLUSIVO, "Exige análise", f"Esta regra não menciona o {nome}: alcança {_minuscula(r['tomador'])}. Veja também as outras hipóteses.", *motivos, fundamento=r["fundamento"], outras=outras)
         if r["resultado"] == "analise":
             return _resposta(INCONCLUSIVO, "Exige análise", *motivos, fundamento=r["fundamento"], outras=outras)
         if r["resultado"] == "nao_retem":
@@ -133,7 +137,7 @@ class Iss:
             if no_prestador:
                 return _resposta(INCONCLUSIVO, "Exige análise", "A lei municipal manda reter, mas a LC nº 123/2006 só admite a retenção do optante nas hipóteses do art. 3º da LC nº 116/2003, "
                                  "e este serviço não está entre elas.", *motivos, fundamento=fundamento, outras=outras)
-            return _resposta(RETER, "Retém", "Alíquota efetiva de ISS do mês anterior, informada na nota; 2% no mês de início da atividade e 5% se a nota não informar.", *motivos,
+            return _resposta(RETER, "Retém", "Alíquota efetiva de ISS do mês anterior, informada na nota; 2% no mês de início da atividade e 5% se a nota não informar.", "Não retém se o optante recolher o ISS em valor fixo mensal (LC 123/2006, art. 21, § 4º, IV).", *motivos,
                              fundamento=fundamento, outras=outras)
         return _resposta(RETER, "Retém", *motivos, "" if aliquota else "Alíquota a verificar na lei municipal.", aliquota=aliquota, fundamento=r["fundamento"], outras=outras)
 

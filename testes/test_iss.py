@@ -43,6 +43,7 @@ class RetencaoIss(unittest.TestCase):
         (x,) = self.r("7.02", SP, "simples", "fora")
         self.assertEqual((x["texto"], x["aliquota"]), ("Retém", None))
         self.assertIn("Alíquota efetiva", x["motivos"][0])
+        self.assertIn("valor fixo", x["motivos"][1])
         # LC 123, art. 21, § 4º: optante só sofre retenção nas hipóteses do art. 3º da LC 116.
         self.assertEqual(self.resumo("1.05", SP, "simples"), [("Exige análise", None)])
         self.assertEqual(self.resumo("7.02", SP, "imune", "fora"), [("Exige análise", None)])
@@ -96,6 +97,13 @@ class RetencaoIss(unittest.TestCase):
     def test_vigencia(self):
         self.assertEqual(self.resumo("7.02", "1302603", dia="2026-01-10"), [("Retém", "0.05")])
         self.assertEqual(self.resumo("7.02", "1302603", dia="2022-03-31"), [("Não conferido", None)])
+
+    def test_a_partir_de_2029(self):
+        for ibge in self.iss.municipios:
+            for regime in ("presumido", "simples", "mei", "imune"):
+                for local in ("dentro", "fora"):
+                    self.assertEqual(self.resumo("7.02", ibge, regime, local, dia="2029-01-01"), [("Não conferido", None)])
+        self.assertEqual(self.resumo("7.02", SP, local="fora", dia="2028-12-31"), [("Retém", "0.05")])
 
     def test_tabela_invalida(self):
         base = json.loads(DADOS.read_text(encoding="utf-8"))
