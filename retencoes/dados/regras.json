@@ -91,6 +91,37 @@
   {
    "grupo": "INSS",
    "criterio": "emissao",
+   "motivo": "Conservação de imóvel sofre 11% também na empreitada: registre a natureza como conservação",
+   "fundamento": "IN RFB nº 2.110/2022, art. 111, I",
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "manutenção",
+      "conserto isolado"
+     ]
+    },
+    {
+     "campo": "contrato.vinculo",
+     "operador": "em",
+     "valor": [
+      "empreitada",
+      "empreitada_total",
+      "empreitada_parcial",
+      "subempreitada"
+     ]
+    },
+    {
+     "campo": "contrato.conservacao_de_imovel",
+     "operador": "igual",
+     "valor": true
+    }
+   ]
+  },
+  {
+   "grupo": "INSS",
+   "criterio": "emissao",
    "motivo": "Locação de mão de obra: a cessão, a empreitada de mão de obra e o trabalho temporário sofrem 11%, qualquer que seja o nome do contrato; confirme o enquadramento",
    "fundamento": "Lei nº 8.212/1991, art. 31, caput e § 4º, III e IV",
    "condicoes": [
@@ -2193,7 +2224,7 @@
    "fundamento": "Lei nº 8.212/1991, art. 31; Decreto nº 3.048/1999, art. 219; IN RFB nº 2.110/2022, art. 111, II; Solução de Consulta Cosit nº 91/2025",
    "situacao": "conferida",
    "observacao": "Início de vigência fixado pelo alcance do sistema, que não apura fatos anteriores a 2026. O código de receita consta de instrução da Receita dirigida a órgãos públicos.",
-   "aviso": "",
+   "aviso": "A Solução de Consulta Cosit nº 91/2025 exige os 11% na cessão e na empreitada. Há notícia de julgado da 8ª Turma do TRF da 1ª Região (processo nº 0033218-14.2015.4.01.3400) que afastou a retenção sem cessão de mão de obra. [VERIFICAR FONTE OFICIAL] nos dois casos: o inteiro teor não foi lido.",
    "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm",
    "conferida_por": "Parecer de conferência elaborado por Claude",
    "conferida_em": "2026-12-30",

@@ -275,12 +275,15 @@ class CatalogoReal(unittest.TestCase):
         for vinculo in ("cessao_de_mao_de_obra", "empreitada", "empreitada_total"):
             item = self.itens_iguais(2, ("reter", None), contrato__natureza_servico="transporte de valores", contrato__vinculo=vinculo)
             self.assertEqual((item.valor, item.regras[0]["regra"]), (D("1100"), "R6-T"))
+            self.assertIn("VERIFICAR FONTE OFICIAL", item.aviso)
         self.itens_iguais(2, ("nao_incide", None), contrato__natureza_servico="transporte de valores", contrato__vinculo="sem_cessao")
         for natureza in ("manutenção", "conserto isolado"):
             t = dict(contrato__natureza_servico=natureza, contrato__vinculo="empreitada_parcial")
             self.itens_iguais(2, ("nao_incide", None), **t)
             self.itens_iguais(2, self.ANALISE, **t, contrato__incorporado_ao_imovel=True)
             self.itens_iguais(2, self.DADO, **t, contrato__incorporado_ao_imovel=None)
+            self.itens_iguais(2, self.ANALISE, **t, contrato__conservacao_de_imovel=True)
+            self.itens_iguais(2, self.DADO, **t, contrato__conservacao_de_imovel=None)
             self.itens_iguais(2, ("nao_incide", None), contrato__natureza_servico=natureza, contrato__vinculo="sem_cessao", contrato__incorporado_ao_imovel=None)
 
     def test_laudo_6_saude_em_hospital(self):
@@ -466,6 +469,22 @@ class SomaDoDia(unittest.TestCase):
         self.s.importar([self.nota("1"), self.nota("2")], self.cat)
         self.assertEqual(self.irrf(), {"1": ("reter", "9.00"), "2": ("reter", "9.00")})
         self.assertIn("R$ 18.00", self.s.notas("2026-12")[0]["resultado"]["itens"][0]["motivos"][0])
+
+    def test_nota_gravada_com_campo_antigo(self):
+        """Até a versão 0.3.1, condomínio e fundo de investimento eram um só campo."""
+        for resposta, esperado in (("false", False), ("true", None)):
+            self.s.importar([self.nota(resposta, "9000.00")], self.cat)
+            self.s._c.execute("INSERT INTO apuracao SELECT NULL, escritorio_id, chave, dia, mes, feita_em, feita_por, json_set(json_remove(operacao, "
+                              "'$.tomador.condominio', '$.tomador.fundo_de_investimento'), '$.tomador.condominio_ou_fundo', json(?)), praticado, resultado, auditoria "
+                              "FROM apuracao WHERE id = (SELECT MAX(id) FROM apuracao)", (resposta,))
+            antiga = self.s.notas("2026-12")[-1]
+            self.assertNotIn("condominio_ou_fundo", antiga["operacao"]["tomador"])
+            self.assertEqual([antiga["operacao"]["tomador"][c] for c in ("condominio", "fundo_de_investimento")], [esperado] * 2)
+        self.s.refazer("2026-12", self.cat)
+        self.s.importar([self.nota("outra"), self.nota("false", "8000.00")], self.cat)
+        causas = {n["operacao"]["nota"]["numero"]: n["resultado"]["itens"][0]["causa"] for n in self.s.notas("2026-12")}
+        self.assertEqual(causas["true"], "dado")
+        self.assertNotEqual(causas["false"], "dado")
 
     def test_lotes_diferentes_refazem_a_nota_anterior(self):
         self.s.importar([self.nota("1")], self.cat)

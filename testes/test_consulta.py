@@ -100,6 +100,19 @@ class Consulta(unittest.TestCase):
         conserto = lambda r: dict(self.textos("14.01", vinculo="cessao_de_mao_de_obra", respostas={"contrato.incorporado_ao_imovel": r}))["conserto isolado"][2]
         self.assertEqual((conserto(None), conserto(True), conserto(False)), ("Exige análise", "Depende:", "Não retém"))
 
+    def test_conservacao_de_imovel_por_empreitada(self):
+        for codigo in ("7.05", "7.10", "14.01", "31.01"):
+            for conservacao, incorporado in itertools.product((True, None), (False,)):
+                for natureza, celulas in self.celulas(codigo, vinculo="empreitada_parcial", respostas={
+                        "contrato.incorporado_ao_imovel": incorporado, "contrato.conservacao_de_imovel": conservacao}):
+                    if natureza not in ("manutenção", "conserto isolado"):
+                        continue
+                    (r,) = celulas[2]
+                    if conservacao:
+                        self.assertNotEqual(r["texto"], "Não retém", (codigo, natureza))
+                    elif r["texto"] == "Não retém":
+                        self.assertIn("conservação de imóvel", str(r["mudancas"]), (codigo, natureza))
+
     def test_casos_por_codigo(self):
         cessao = dict(vinculo="cessao_de_mao_de_obra")
         self.assertEqual(self.textos("7.10", **cessao)[0], ("limpeza", ["Retém"] * 3))

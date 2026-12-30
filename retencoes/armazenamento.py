@@ -135,7 +135,7 @@ class Sessao:
             antiga = self._c.execute("SELECT dia, operacao FROM apuracao WHERE escritorio_id = ? AND chave = ? ORDER BY id DESC LIMIT 1", (self._e, c)).fetchone()
             if antiga:
                 dias.setdefault(antiga[0])
-                antes, agora = montar(json.loads(antiga[1])), montar(novas[c][0])
+                antes, agora = montar(_atual(json.loads(antiga[1]))), montar(novas[c][0])
                 if (antes.nota.emissao, antes.nota.valor_bruto) != (agora.nota.emissao, agora.nota.valor_bruto):
                     self.substituidas.append({"numero": agora.nota.numero, "prestador": agora.prestador.nome,
                                               "antes": (antes.nota.emissao, antes.nota.valor_bruto), "agora": (agora.nota.emissao, agora.nota.valor_bruto)})
@@ -215,8 +215,21 @@ def _soma(resultado, catalogo):
 
 
 def _apuracao(l):
-    return {"numero": l[0], "feita_em": l[1], "feita_por": l[2], "operacao": json.loads(l[3]), "praticado": json.loads(l[4]),
+    return {"numero": l[0], "feita_em": l[1], "feita_por": l[2], "operacao": _atual(json.loads(l[3])), "praticado": json.loads(l[4]),
             "resultado": json.loads(l[5]), "auditoria": json.loads(l[6]), "chave": l[7]}
+
+
+def _atual(dados):
+    """Lê a operação gravada por versão anterior. O registro não muda.
+
+    Até a versão 0.3.1, um só campo dizia se o tomador era condomínio ou fundo.
+    O "sim" não revela qual dos dois, e a nota fica com a informação faltante.
+    """
+    tomador = dados["tomador"]
+    if "condominio_ou_fundo" in tomador:
+        resposta = False if tomador["condominio_ou_fundo"] is False else None
+        tomador = {c: v for c, v in tomador.items() if c != "condominio_ou_fundo"} | {"condominio": resposta, "fundo_de_investimento": resposta}
+    return {**dados, "tomador": tomador}
 
 
 def _agora():
