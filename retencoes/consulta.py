@@ -188,7 +188,7 @@ def _fixa(texto, *motivos, situacao=INCONCLUSIVO, aviso="", fundamento=""):
 
 # Naturezas que emprestam a regra do INSS a serviços do rol que o catálogo não nomeia.
 _POR_CESSAO, _POR_EMPREITADA, _OBRA, _LOCACAO = "manutenção", "limpeza", "construção civil", "locação de mão de obra"
-_INSS_PROPRIO = {"cessao_ou_empreitada": {"limpeza", "conservação", "segurança", "vigilância", _OBRA, _LOCACAO}}
+_INSS_PROPRIO = {"limpeza", "conservação", "segurança", "vigilância", "transporte de valores", "manutenção", _OBRA, _LOCACAO}
 _ANEXO_IV = ("Só cabe nas atividades do Anexo IV: construção e obras de engenharia, projetos e serviços de paisagismo e decoração de interiores, "
              "vigilância, limpeza ou conservação e advocacia (LC nº 123/2006, art. 18, § 5º-C). Não vale para qualquer código.")
 _FORA_DO_ROL, _DO_ROL = "conserto isolado", "consultoria"
@@ -205,12 +205,12 @@ def _emprestada(servico, natureza, catalogo):
         if natureza in (_OBRA, _LOCACAO) or natureza and sem_acento(natureza) in proprias:
             return natureza, False
         return _POR_CESSAO, True
-    if natureza in _INSS_PROPRIO["cessao_ou_empreitada"]:
+    if natureza in _INSS_PROPRIO:
         return natureza, False
-    return (_OBRA if "111, III" in servico.fundamento_inss or "111, I e III" in servico.fundamento_inss else _POR_EMPREITADA), True
+    return (_OBRA if re.search(r"111, (I e )?III", servico.fundamento_inss) else _POR_EMPREITADA), True
 
 
-def _inss(servico, natureza, pendente, forma, calcula, catalogo):
+def _inss(servico, natureza, pendente, forma, calcula, catalogo, incorporado):
     x = servico.inss_por_natureza.get(natureza or pendente)
     if x:
         servico = replace(servico, inss=x["inss"], ressalva_inss=x["ressalva_inss"], fundamento_inss=x["fundamento_inss"], inss_por_natureza={})
@@ -222,6 +222,17 @@ def _inss(servico, natureza, pendente, forma, calcula, catalogo):
                          servico.ressalva_inss, fundamento=servico.fundamento_inss)
         return _fixa("Não retém", servico.ressalva_inss, situacao=NAO_INCIDE, fundamento=servico.fundamento_inss)
     emprestada, aproximada = _emprestada(servico, natureza, catalogo)
+    if servico.inss == "cessao_ou_empreitada" and "112, XIV" in servico.fundamento_inss and natureza in ("manutenção", _FORA_DO_ROL):
+        # O bem incorporado ao imóvel segue a construção civil; o móvel, a manutenção, só por cessão. O conserto isolado de bem móvel não retém.
+        if incorporado:
+            emprestada, aproximada = _OBRA, True
+        elif natureza == _FORA_DO_ROL and forma != "sem_cessao":
+            if incorporado is None:
+                return _fixa("Exige análise", "Informação faltante: se o conserto é de bem incorporado ao imóvel.", servico.ressalva_inss, fundamento=servico.fundamento_inss)
+            return _fixa("Não retém", servico.ressalva_inss, situacao=NAO_INCIDE, fundamento=servico.fundamento_inss)
+    if emprestada == _OBRA and aproximada and forma == "empreitada_total":
+        return _fixa("Exige análise", "Só a obra assumida por inteiro pela construtora afasta a retenção; o serviço avulso a sofre.", servico.ressalva_inss,
+                     fundamento=servico.fundamento_inss)
     celula = calcula(emprestada)[catalogo.grupos.index("INSS")]
     if celula["situacao"] == RETER:
         celula = {**celula, "fundamento": f"Lei nº 8.212/1991, art. 31; {servico.fundamento_inss}", "motivos": [m for m in (servico.ressalva_inss, *celula["motivos"]) if m]}
@@ -232,7 +243,7 @@ def _inss(servico, natureza, pendente, forma, calcula, catalogo):
     return celula
 
 
-def _do_codigo(servico, natureza, pendente, forma, calcula, catalogo):
+def _do_codigo(servico, natureza, pendente, forma, calcula, catalogo, incorporado):
     """Células de um código da LC nº 116/2003 em uma hipótese de serviço."""
     if natureza:
         celulas = calcula(natureza)
@@ -247,7 +258,7 @@ def _do_codigo(servico, natureza, pendente, forma, calcula, catalogo):
     saida = []
     for grupo, celula in zip(catalogo.grupos, celulas):
         if grupo == "INSS":
-            celula = _inss(servico, natureza, pendente, forma, calcula, catalogo)
+            celula = _inss(servico, natureza, pendente, forma, calcula, catalogo, incorporado)
         elif servico.resultado == "depende" and celula["situacao"] == RETER:
             celula = {**celula, "texto": "Depende:"}
         saida.append(celula)
@@ -279,7 +290,7 @@ def consultar(servico, datas, catalogo, tomador="comum", regime=None, vinculo=No
                     if k not in feitas:
                         feitas[k] = _hipotese(n, datas, f, dados_tomador, prestador, valor or _VALOR, respostas, catalogo)
                     return feitas[k]
-                celulas = _do_codigo(servico, natureza, pendente, f, calcula, catalogo) if servico.codigo else calcula(natureza)
+                celulas = _do_codigo(servico, natureza, pendente, f, calcula, catalogo, respostas.get("contrato.incorporado_ao_imovel")) if servico.codigo else calcula(natureza)
                 if prestador.get("simples_nacional") and not catalogo.ficticio:
                     # A dispensa de IRRF e contribuições do prestador optante não depende do serviço nem do contrato.
                     celulas = [d if g != "INSS" and c["situacao"] == INCONCLUSIVO and d["situacao"] == DISPENSADO else c
@@ -314,4 +325,5 @@ def _juntar(linhas):
 
 def perguntas():
     """Respostas que a pessoa pode dar para afastar as presunções."""
-    return [(c, ROTULOS[c]) for c, comum, _, _ in PRESUNCOES if isinstance(comum, bool)]
+    # Sobre bem incorporado ao imóvel nada se presume: sem a resposta, o INSS da manutenção por empreitada fica em aberto.
+    return [(c, ROTULOS[c]) for c in ("contrato.incorporado_ao_imovel", *(c for c, comum, _, _ in PRESUNCOES if isinstance(comum, bool)))]

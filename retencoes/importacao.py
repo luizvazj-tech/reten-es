@@ -32,6 +32,7 @@ LOGICOS = {
     "monitoramento_eletronico": ("contrato", "monitoramento_eletronico"),
     "nas_dependencias_da_contratada": ("contrato", "nas_dependencias_da_contratada"),
     "construcao_excluida": ("contrato", "construcao_excluida"), "saude_em_hospital": ("contrato", "saude_em_hospital"),
+    "incorporado_ao_imovel": ("contrato", "incorporado_ao_imovel"),
     "atividade_especial": ("contrato", "atividade_especial"), "medida_judicial": ("nota", "medida_judicial"),
 }
 VALORES = {

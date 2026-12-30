@@ -103,7 +103,19 @@
   "inss": "nao_consta",
   "ressalva_inss": "Digitação ou preparação de dados incluída no contrato retém.",
   "fundamento_inss": "IN RFB 2.110/2022, arts. 111, V e VI, e 113; SC Cosit 256/2023",
-  "correspondencia": "interpretacao"
+  "correspondencia": "interpretacao",
+  "inss_por_natureza": {
+   "ensino e treinamento": {
+    "inss": "so_cessao",
+    "ressalva_inss": "Só com cessão de mão de obra. Dispensada quando prestada pessoalmente pelos sócios, sem empregados.",
+    "fundamento_inss": "IN RFB 2.110/2022, arts. 112, X, e 115, III"
+   },
+   "manutenção": {
+    "inss": "nao_consta",
+    "ressalva_inss": "Manutenção de programa não é manutenção de máquina ou equipamento. Digitação ou preparação de dados incluída no contrato retém.",
+    "fundamento_inss": "IN RFB 2.110/2022, arts. 111, V e VI, 112, XIV, e 113; SC Cosit 256/2023"
+   }
+  }
  },
  {
   "codigo": "1.08",
@@ -195,9 +207,9 @@
   "ressalva": "Cessão de estrutura. Mão de obra faturada à parte exige análise.",
   "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
   "confirmado": true,
-  "inss": "so_cessao",
-  "ressalva_inss": "Só a montagem com equipe à disposição da tomadora. Locação sem mão de obra não retém.",
-  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XV, e 130, § 1º, XV",
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Montagem e desmontagem de andaimes e estruturas temporárias retêm como construção civil, na cessão e na empreitada. Locação sem mão de obra não retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, e 130, III, e Anexo VI; art. 130, § 1º, XV",
   "correspondencia": "interpretacao"
  },
  {
@@ -823,9 +835,31 @@
   "fundamento": "RIR, art. 716; SC Cosit 190/2026 e 261/2024; IN RFB 2.356/2026, art. 8º, §§ 1º e 2º (desde 2027)",
   "confirmado": true,
   "inss": "cessao_ou_empreitada",
-  "ressalva_inss": "Retém na empreitada parcial, na subempreitada e na cessão de mão de obra. Empreitada total não retém. O art. 130, § 1º, exclui itens como concreto usinado, topografia, poço artesiano e instalação de ar-condicionado.",
-  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 114, II, e 130",
-  "correspondencia": "interpretacao"
+  "ressalva_inss": "Obra: não retém só na empreitada total. Conservação: retém sempre que houver cessão ou empreitada.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 114, II, e 130, e Anexo VI; art. 111, I",
+  "correspondencia": "interpretacao",
+  "inss_por_natureza": {
+   "conservação": {
+    "inss": "cessao_ou_empreitada",
+    "ressalva_inss": "Conservação de imóvel retém na cessão e na empreitada, ainda que a prestadora assuma sozinha todo o serviço. A exclusão da empreitada total vale só para obra. Pintura e revestimento também constam do Anexo VI.",
+    "fundamento_inss": "IN RFB 2.110/2022, art. 111, I e III, e Anexo VI"
+   },
+   "manutenção": {
+    "inss": "cessao_ou_empreitada",
+    "ressalva_inss": "Conservação de imóvel retém na cessão e na empreitada, ainda que a prestadora assuma sozinha todo o serviço. A exclusão da empreitada total vale só para obra. Instalação elétrica, hidráulica, elevador de outro fabricante e equipamento incorporado ao imóvel: retém na cessão e na empreitada, como construção civil. Demais máquinas e equipamentos: só com equipe à disposição da tomadora. Ar-condicionado exige análise, pois a instalação é excluída e a manutenção do sistema central consta do Anexo VI.",
+    "fundamento_inss": "IN RFB 2.110/2022, art. 111, I e III, 112, XIV, e 130, e Anexo VI"
+   },
+   "construção civil": {
+    "inss": "cessao_ou_empreitada",
+    "ressalva_inss": "Obra ou etapa de obra: retém na empreitada parcial, na subempreitada, na cessão e no serviço avulso do Anexo VI. Só não retém quando a construtora assume a obra inteira (empreitada total). O art. 130, § 1º, exclui itens como concreto usinado, topografia, poço artesiano e instalação de ar-condicionado.",
+    "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 114, II, e 130, e Anexo VI"
+   },
+   "conserto isolado": {
+    "inss": "cessao_ou_empreitada",
+    "ressalva_inss": "Reparo em edificação ou em suas instalações consta do Anexo VI e retém na cessão e na empreitada, mesmo isolado.",
+    "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, e 130, III, e Anexo VI"
+   }
+  }
  },
  {
   "codigo": "7.06",
@@ -839,9 +873,21 @@
   "fundamento": "SC Cosit 261/2024",
   "confirmado": true,
   "inss": "cessao_ou_empreitada",
-  "ressalva_inss": "Retém na empreitada parcial, na subempreitada e na cessão de mão de obra. Empreitada total não retém. O art. 130, § 1º, exclui itens como concreto usinado, topografia, poço artesiano e instalação de ar-condicionado.",
-  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 114, II, e 130",
-  "correspondencia": "interpretacao"
+  "ressalva_inss": "Obra: não retém só na empreitada total. Conservação: retém sempre que houver cessão ou empreitada. Colocação de revestimento, tacos, carpetes, divisórias e esquadrias consta do Anexo VI como serviço e retém, mesmo contratada por inteiro.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 114, II, e 130, e Anexo VI; art. 111, I",
+  "correspondencia": "interpretacao",
+  "inss_por_natureza": {
+   "conservação": {
+    "inss": "cessao_ou_empreitada",
+    "ressalva_inss": "Conservação de imóvel retém na cessão e na empreitada, ainda que a prestadora assuma sozinha todo o serviço. A exclusão da empreitada total vale só para obra. Colocação de revestimento, tacos, carpetes, divisórias e esquadrias consta do Anexo VI como serviço e retém, mesmo contratada por inteiro.",
+    "fundamento_inss": "IN RFB 2.110/2022, art. 111, I e III, e Anexo VI"
+   },
+   "construção civil": {
+    "inss": "cessao_ou_empreitada",
+    "ressalva_inss": "Obra ou etapa de obra: retém na empreitada parcial, na subempreitada, na cessão e no serviço avulso do Anexo VI. Só não retém quando a construtora assume a obra inteira (empreitada total). O art. 130, § 1º, exclui itens como concreto usinado, topografia, poço artesiano e instalação de ar-condicionado.",
+    "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 114, II, e 130, e Anexo VI"
+   }
+  }
  },
  {
   "codigo": "7.07",
@@ -854,8 +900,8 @@
   "fundamento": "RIR, art. 716; SC Cosit 261/2024 (por aproximação)",
   "confirmado": true,
   "inss": "cessao_ou_empreitada",
-  "ressalva_inss": "Retém como conservação ou como serviço de construção civil.",
-  "fundamento_inss": "IN RFB 2.110/2022, art. 111, I e III",
+  "ressalva_inss": "Calafetagem, raspagem, polimento e aplicação de resina em pisos retêm na cessão e na empreitada, ainda que contratados por inteiro. A exclusão da empreitada total só alcança a obra inteira entregue a construtora.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 111, I e III, 114, II, e 130, III, e Anexo VI",
   "correspondencia": "interpretacao"
  },
  {
@@ -870,9 +916,21 @@
   "fundamento": "RIR, art. 716; Lei 10.833/2003, art. 30",
   "confirmado": true,
   "inss": "cessao_ou_empreitada",
-  "ressalva_inss": "Retém na empreitada parcial, na subempreitada e na cessão de mão de obra. Empreitada total não retém. O art. 130, § 1º, exclui itens como concreto usinado, topografia, poço artesiano e instalação de ar-condicionado.",
-  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 114, II, e 130",
-  "correspondencia": "interpretacao"
+  "ressalva_inss": "Obra: não retém só na empreitada total. Conservação: retém sempre que houver cessão ou empreitada. Serviço em imóvel existente contratado por inteiro retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 114, II, e 130, e Anexo VI; art. 111, I",
+  "correspondencia": "interpretacao",
+  "inss_por_natureza": {
+   "conservação": {
+    "inss": "cessao_ou_empreitada",
+    "ressalva_inss": "Conservação de imóvel retém na cessão e na empreitada, ainda que a prestadora assuma sozinha todo o serviço. A exclusão da empreitada total vale só para obra. Serviço em imóvel existente contratado por inteiro retém.",
+    "fundamento_inss": "IN RFB 2.110/2022, art. 111, I e III, e Anexo VI"
+   },
+   "construção civil": {
+    "inss": "cessao_ou_empreitada",
+    "ressalva_inss": "Obra ou etapa de obra: retém na empreitada parcial, na subempreitada, na cessão e no serviço avulso do Anexo VI. Só não retém quando a construtora assume a obra inteira (empreitada total). O art. 130, § 1º, exclui itens como concreto usinado, topografia, poço artesiano e instalação de ar-condicionado.",
+    "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 114, II, e 130, e Anexo VI"
+   }
+  }
  },
  {
   "codigo": "7.09",
@@ -902,9 +960,16 @@
   "fundamento": "RIR, art. 716; SC Cosit 190/2026",
   "confirmado": true,
   "inss": "cessao_ou_empreitada",
-  "ressalva_inss": "",
+  "ressalva_inss": "Conservação de imóvel retém na cessão e na empreitada, ainda que a prestadora assuma sozinha todo o serviço. A exclusão da empreitada total vale só para obra.",
   "fundamento_inss": "IN RFB 2.110/2022, art. 111, I",
-  "correspondencia": "interpretacao"
+  "correspondencia": "interpretacao",
+  "inss_por_natureza": {
+   "manutenção": {
+    "inss": "cessao_ou_empreitada",
+    "ressalva_inss": "Conservação de imóvel retém na cessão e na empreitada, ainda que a prestadora assuma sozinha todo o serviço. A exclusão da empreitada total vale só para obra. Instalação elétrica, hidráulica, elevador de outro fabricante e equipamento incorporado ao imóvel: retém na cessão e na empreitada, como construção civil. Demais máquinas e equipamentos: só com equipe à disposição da tomadora. Ar-condicionado exige análise, pois a instalação é excluída e a manutenção do sistema central consta do Anexo VI.",
+    "fundamento_inss": "IN RFB 2.110/2022, art. 111, I e III, 112, XIV, e 130, e Anexo VI"
+   }
+  }
  },
  {
   "codigo": "7.11",
@@ -918,9 +983,16 @@
   "fundamento": "RIR, arts. 714, § 1º, XVI, e 716; SC Cosit 29/2023",
   "confirmado": true,
   "inss": "cessao_ou_empreitada",
-  "ressalva_inss": "Conservação de jardim e ajardinamento em obra retêm. Decoração não consta do rol.",
-  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, I e III, e 130, III, \"b\"",
-  "correspondencia": "interpretacao"
+  "ressalva_inss": "Conservação de jardim e ajardinamento retêm. Corte e poda de árvores seguem a conservação. Decoração e projeto não retêm.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, I e III, 113 e 130, III, \"b\", e § 1º, VII",
+  "correspondencia": "interpretacao",
+  "inss_por_natureza": {
+   "elaboração de projetos": {
+    "inss": "nao_consta",
+    "ressalva_inss": "Projeto, consultoria e fiscalização não retêm.",
+    "fundamento_inss": "IN RFB 2.110/2022, arts. 113 e 130, § 1º, I, II e VII"
+   }
+  }
  },
  {
   "codigo": "7.12",
@@ -1272,7 +1344,14 @@
   "inss": "so_cessao",
   "ressalva_inss": "Só a entrega de produtos com cessão de mão de obra.",
   "fundamento_inss": "IN RFB 2.110/2022, art. 112, IX",
-  "correspondencia": "interpretacao"
+  "correspondencia": "interpretacao",
+  "inss_por_natureza": {
+   "comissões e corretagens": {
+    "inss": "nao_consta",
+    "ressalva_inss": "Intermediação não retém.",
+    "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113"
+   }
+  }
  },
  {
   "codigo": "11.01",
@@ -1450,8 +1529,8 @@
   "fundamento": "RIR, art. 714, § 1º, XXVII; Lei 10.833/2003, art. 30",
   "confirmado": true,
   "inss": "so_cessao",
-  "ressalva_inss": "Só a promoção de eventos com cessão de mão de obra.",
-  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXI",
+  "ressalva_inss": "Só a promoção de eventos com cessão de mão de obra. Montagem de estande não integrada à criação é construção civil e retém também na empreitada.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXI, e Anexo VI (4330-4/02)",
   "correspondencia": "interpretacao"
  },
  {
@@ -1636,10 +1715,17 @@
   "ressalva": "Manutenção retém contribuições desde já e IRRF só a partir de 2027. Conserto isolado de bem defeituoso não retém.",
   "fundamento": "Lei 10.833/2003, art. 30; IN SRF 459/2004, art. 1º, § 2º, II; SC Cosit 190/2026 e 391/2017; IN RFB 2.356/2026, arts. 2º, III, e 8º, II",
   "confirmado": true,
-  "inss": "so_cessao",
-  "ressalva_inss": "Só com equipe mantida à disposição da tomadora. Serviço feito na oficina da prestadora não retém.",
-  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XIV, e 114, VI",
-  "correspondencia": "interpretacao"
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Instalação elétrica, hidráulica, elevador de outro fabricante e equipamento incorporado ao imóvel: retém na cessão e na empreitada, como construção civil. Demais máquinas e equipamentos: só com equipe à disposição da tomadora. Ar-condicionado exige análise, pois a instalação é excluída e a manutenção do sistema central consta do Anexo VI.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 112, XIV, 114, VI, e 130, e Anexo VI",
+  "correspondencia": "interpretacao",
+  "inss_por_natureza": {
+   "conserto isolado": {
+    "inss": "cessao_ou_empreitada",
+    "ressalva_inss": "Reparo de instalação elétrica, hidráulica ou de equipamento incorporado ao imóvel retém. Conserto isolado dos demais bens não retém, por não ser manutenção com equipe à disposição.",
+    "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 112, XIV, 114, VI, e 130, e Anexo VI"
+   }
+  }
  },
  {
   "codigo": "14.02",
@@ -1652,10 +1738,17 @@
   "ressalva": "Manutenção retém contribuições desde já e IRRF só a partir de 2027. Conserto isolado de bem defeituoso não retém. Assistência técnica ligada a produto do próprio prestador está excluída dos serviços profissionais.",
   "fundamento": "Lei 10.833/2003, art. 30; IN SRF 459/2004, art. 1º, § 2º, II; SC Cosit 190/2026 e 391/2017; IN RFB 2.356/2026, arts. 2º, III, e 8º, II; RIR, art. 714, § 1º, VI",
   "confirmado": true,
-  "inss": "so_cessao",
-  "ressalva_inss": "Só com equipe mantida à disposição da tomadora. Serviço feito na oficina da prestadora não retém.",
-  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XIV, e 114, VI",
-  "correspondencia": "interpretacao"
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Instalação elétrica, hidráulica, elevador de outro fabricante e equipamento incorporado ao imóvel: retém na cessão e na empreitada, como construção civil. Demais máquinas e equipamentos: só com equipe à disposição da tomadora. Ar-condicionado exige análise, pois a instalação é excluída e a manutenção do sistema central consta do Anexo VI.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 112, XIV, 114, VI, e 130, e Anexo VI",
+  "correspondencia": "interpretacao",
+  "inss_por_natureza": {
+   "conserto isolado": {
+    "inss": "cessao_ou_empreitada",
+    "ressalva_inss": "Reparo de instalação elétrica, hidráulica ou de equipamento incorporado ao imóvel retém. Conserto isolado dos demais bens não retém, por não ser manutenção com equipe à disposição.",
+    "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 112, XIV, 114, VI, e 130, e Anexo VI"
+   }
+  }
  },
  {
   "codigo": "14.03",
@@ -1671,7 +1764,14 @@
   "inss": "so_cessao",
   "ressalva_inss": "Só com equipe mantida à disposição da tomadora. Serviço feito na oficina da prestadora não retém.",
   "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XIV, e 114, VI",
-  "correspondencia": "interpretacao"
+  "correspondencia": "interpretacao",
+  "inss_por_natureza": {
+   "conserto isolado": {
+    "inss": "nao_consta",
+    "ressalva_inss": "Conserto isolado, sem equipe à disposição, não é a manutenção descrita no rol.",
+    "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XIV, e 113"
+   }
+  }
  },
  {
   "codigo": "14.04",
@@ -1710,10 +1810,22 @@
   "ressalva": "Instalação e montagem não constam pelo nome do rol. Retém se fizer parte de contrato de manutenção.",
   "fundamento": "IN RFB 2.356/2026, art. 2º, III (desde 2027); Lei 10.833/2003, art. 30",
   "confirmado": true,
-  "inss": "so_cessao",
-  "ressalva_inss": "Montagem com cessão de mão de obra. Se agregada a edificação, segue a construção civil.",
-  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XV, e 130",
-  "correspondencia": "interpretacao"
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Montagem ou instalação incorporada ao imóvel retém na cessão e na empreitada. Montagem de máquina industrial: só na cessão.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 112, XV, e 130, e Anexo VI",
+  "correspondencia": "interpretacao",
+  "inss_por_natureza": {
+   "manutenção": {
+    "inss": "cessao_ou_empreitada",
+    "ressalva_inss": "Instalação elétrica, hidráulica, elevador de outro fabricante e equipamento incorporado ao imóvel: retém na cessão e na empreitada, como construção civil. Demais máquinas e equipamentos: só com equipe à disposição da tomadora. Ar-condicionado exige análise, pois a instalação é excluída e a manutenção do sistema central consta do Anexo VI.",
+    "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 112, XIV, 114, VI, e 130, e Anexo VI"
+   },
+   "construção civil": {
+    "inss": "cessao_ou_empreitada",
+    "ressalva_inss": "Obra ou etapa de obra: retém na empreitada parcial, na subempreitada, na cessão e no serviço avulso do Anexo VI. Só não retém quando a construtora assume a obra inteira (empreitada total). O art. 130, § 1º, exclui itens como concreto usinado, topografia, poço artesiano e instalação de ar-condicionado.",
+    "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 114, II, e 130, e Anexo VI"
+   }
+  }
  },
  {
   "codigo": "14.07",
@@ -1794,7 +1906,14 @@
   "inss": "so_cessao",
   "ressalva_inss": "Só com equipe mantida à disposição da tomadora. Serviço feito na oficina da prestadora não retém.",
   "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XIV, e 114, VI",
-  "correspondencia": "interpretacao"
+  "correspondencia": "interpretacao",
+  "inss_por_natureza": {
+   "conserto isolado": {
+    "inss": "nao_consta",
+    "ressalva_inss": "Conserto isolado, sem equipe à disposição, não é a manutenção descrita no rol.",
+    "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XIV, e 113"
+   }
+  }
  },
  {
   "codigo": "14.13",
@@ -1804,9 +1923,9 @@
   "ressalva": "Reparo habitual em imóvel pode ser conservação.",
   "fundamento": "Ausência no rol: RIR, arts. 714, § 1º, 716, 718 e 723; Lei 10.833/2003, art. 30",
   "confirmado": true,
-  "inss": "nao_conferido",
-  "ressalva_inss": "Se integrar obra ou edificação, segue a construção civil; confeccionar móvel na oficina não retém.",
-  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, e 130",
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Só a instalação no imóvel, como portas, janelas, divisórias e armários embutidos, por quem não os fabricou. Confecção na oficina não retém.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 114, VI, e 130, III, e Anexo VI (4330-4/02)",
   "correspondencia": "interpretacao"
  },
  {
@@ -1899,9 +2018,9 @@
   "ressalva": "Reúne tarifas e coleta de valores; a coleta pode ser transporte de valores.",
   "fundamento": "SC Cosit 9/2025; RIR, art. 723; Lei 10.833/2003, art. 30",
   "confirmado": false,
-  "inss": "nao_consta",
-  "ressalva_inss": "",
-  "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113",
+  "inss": "nao_conferido",
+  "ressalva_inss": "Transporte de valores retém na cessão e na empreitada; as tarifas bancárias não constam do rol.",
+  "fundamento_inss": "SC Cosit 91/2025; IN RFB 2.110/2022, arts. 111, II, e 113",
   "correspondencia": "interpretacao"
  },
  {
@@ -1958,7 +2077,14 @@
   "inss": "so_cessao",
   "ressalva_inss": "Só cobrança com cessão de mão de obra.",
   "fundamento_inss": "IN RFB 2.110/2022, art. 112, IV",
-  "correspondencia": "interpretacao"
+  "correspondencia": "interpretacao",
+  "inss_por_natureza": {
+   "assessoria creditícia": {
+    "inss": "nao_consta",
+    "ressalva_inss": "Administração de contas e gestão de crédito não constam do rol. Cobrança com cessão de mão de obra retém.",
+    "fundamento_inss": "IN RFB 2.110/2022, arts. 112, IV, e 113"
+   }
+  }
  },
  {
   "codigo": "15.11",
@@ -2128,7 +2254,14 @@
   "inss": "cessao_ou_empreitada",
   "ressalva_inss": "Digitação retém também na empreitada. Secretaria, expediente, recepção e teleatendimento só na cessão.",
   "fundamento_inss": "IN RFB 2.110/2022, arts. 111, V, e 112, XIX, XXII e XXIV",
-  "correspondencia": "interpretacao"
+  "correspondencia": "interpretacao",
+  "inss_por_natureza": {
+   "tradução ou interpretação comercial": {
+    "inss": "nao_consta",
+    "ressalva_inss": "Tradução e interpretação não retêm.",
+    "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113"
+   }
+  }
  },
  {
   "codigo": "17.03",
@@ -2189,7 +2322,14 @@
   "inss": "so_cessao",
   "ressalva_inss": "Só a promoção de vendas com cessão de mão de obra.",
   "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXI",
-  "correspondencia": "interpretacao"
+  "correspondencia": "interpretacao",
+  "inss_por_natureza": {
+   "propaganda e publicidade": {
+    "inss": "nao_consta",
+    "ressalva_inss": "Propaganda e publicidade não constam do rol. Promoção de vendas com cessão de mão de obra retém.",
+    "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XXI, e 113"
+   }
+  }
  },
  {
   "codigo": "17.08",
@@ -2231,8 +2371,8 @@
   "fundamento": "RIR, art. 714, § 1º, XXVII; Lei 10.833/2003, art. 30",
   "confirmado": true,
   "inss": "so_cessao",
-  "ressalva_inss": "Só a promoção de eventos com cessão de mão de obra.",
-  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXI",
+  "ressalva_inss": "Só a promoção de eventos com cessão de mão de obra. Montagem de estande não integrada à criação é construção civil e retém também na empreitada.",
+  "fundamento_inss": "IN RFB 2.110/2022, art. 112, XXI, e Anexo VI (4330-4/02)",
   "correspondencia": "interpretacao"
  },
  {
@@ -2512,13 +2652,25 @@
    "locação de mão de obra"
   ],
   "naturezas_a_criar": [],
-  "ressalva": "Serviço auxiliar ao transporte aéreo retém 1% de IRRF e as contribuições. Tarifa de uso do aeroporto não.",
+  "ressalva": "Serviço auxiliar ao transporte aéreo retém 1% de IRRF e as contribuições. Fora dele, retêm a limpeza, a segurança e a locação de mão de obra. Tarifa de uso do aeroporto não.",
   "fundamento": "RIR, art. 716; SC Cosit 78/2016",
   "confirmado": true,
   "inss": "so_cessao",
-  "ressalva_inss": "Movimentação de cargas e operação de terminal com equipe à disposição. Trabalho avulso por sindicato ou órgão gestor não retém.",
-  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XVII e XX, e 114, I",
-  "correspondencia": "interpretacao"
+  "ressalva_inss": "Serviço auxiliar ao transporte aéreo (Resolução Anac 116/2009) não sofre a retenção do INSS. Fora dele: movimentação de cargas e operação de terminal, só na cessão. Trabalho avulso por sindicato ou órgão gestor não retém.",
+  "fundamento_inss": "SC Cosit 78/2016; IN RFB 2.110/2022, arts. 112, XVII e XX, e 114, I",
+  "correspondencia": "interpretacao",
+  "inss_por_natureza": {
+   "limpeza": {
+    "inss": "cessao_ou_empreitada",
+    "ressalva_inss": "Serviço auxiliar ao transporte aéreo (Resolução Anac 116/2009) não sofre a retenção do INSS. Fora dele, limpeza retém na cessão e na empreitada.",
+    "fundamento_inss": "SC Cosit 78/2016; IN RFB 2.110/2022, art. 111, I"
+   },
+   "segurança": {
+    "inss": "cessao_ou_empreitada",
+    "ressalva_inss": "Serviço auxiliar ao transporte aéreo (Resolução Anac 116/2009) não sofre a retenção do INSS. Fora dele, segurança retém na cessão e na empreitada. Monitoramento eletrônico não retém.",
+    "fundamento_inss": "SC Cosit 78/2016; IN RFB 2.110/2022, art. 111, II e parágrafo único"
+   }
+  }
  },
  {
   "codigo": "20.03",
@@ -2671,7 +2823,14 @@
   "inss": "so_cessao",
   "ressalva_inss": "Entrega de contas, documentos e produtos, com cessão de mão de obra. Transporte de cargas não retém.",
   "fundamento_inss": "IN RFB 2.110/2022, arts. 112, IX e XI, e 114, V",
-  "correspondencia": "interpretacao"
+  "correspondencia": "interpretacao",
+  "inss_por_natureza": {
+   "transporte de valores": {
+    "inss": "cessao_ou_empreitada",
+    "ressalva_inss": "Transporte de valores é serviço de segurança e retém na cessão e na empreitada.",
+    "fundamento_inss": "SC Cosit 91/2025; IN RFB 2.110/2022, art. 111, II"
+   }
+  }
  },
  {
   "codigo": "27.01",
@@ -2744,10 +2903,22 @@
   "ressalva": "Depende do serviço: análise técnica e engenharia retêm 1,5%; manutenção segue regra própria.",
   "fundamento": "RIR, art. 714, § 1º, XVII e IV; IN RFB 2.356/2026, art. 2º, III (desde 2027); Lei 10.833/2003, art. 30",
   "confirmado": true,
-  "inss": "nao_conferido",
-  "ressalva_inss": "Manutenção só na cessão; edificações seguem a construção civil.",
-  "fundamento_inss": "IN RFB 2.110/2022, arts. 112, XIV, e 130",
-  "correspondencia": "interpretacao"
+  "inss": "cessao_ou_empreitada",
+  "ressalva_inss": "Projeto, engenharia e análise técnica não retêm. Instalação elétrica, hidráulica, elevador de outro fabricante e equipamento incorporado ao imóvel: retém na cessão e na empreitada, como construção civil. Demais máquinas e equipamentos: só com equipe à disposição da tomadora. Ar-condicionado exige análise, pois a instalação é excluída e a manutenção do sistema central consta do Anexo VI.",
+  "fundamento_inss": "IN RFB 2.110/2022, arts. 111, III, 112, XIV, 114, VI, e 130, e Anexo VI",
+  "correspondencia": "interpretacao",
+  "inss_por_natureza": {
+   "engenharia": {
+    "inss": "nao_consta",
+    "ressalva_inss": "Projeto, consultoria e fiscalização não retêm.",
+    "fundamento_inss": "IN RFB 2.110/2022, arts. 113 e 130, § 1º, I, II e VII"
+   },
+   "análises técnicas": {
+    "inss": "nao_consta",
+    "ressalva_inss": "",
+    "fundamento_inss": "Ausência no rol exaustivo: IN RFB 2.110/2022, arts. 111 a 113"
+   }
+  }
  },
  {
   "codigo": "32.01",

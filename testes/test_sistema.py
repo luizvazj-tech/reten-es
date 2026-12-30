@@ -55,7 +55,7 @@ class CatalogoReal(unittest.TestCase):
         tomador__simples_nacional=False, prestador__simples_nacional=False, prestador__regime_especial=False,
         prestador__sociedade_ligada=False, prestador__imune_ou_isento=False, tomador__condominio=False, tomador__fundo_de_investimento=False,
         contrato__conservacao_de_imovel=False, prestador__cprb=False, contrato__monitoramento_eletronico=False,
-        contrato__nas_dependencias_da_contratada=False, contrato__construcao_excluida=False, contrato__saude_em_hospital=False,
+        contrato__nas_dependencias_da_contratada=False, contrato__construcao_excluida=False, contrato__saude_em_hospital=False, contrato__incorporado_ao_imovel=False,
         prestador__servico_pessoal_dos_socios=False, prestador__possui_empregados=True,
         contrato__natureza_servico="consultoria", contrato__atividade_especial=False, nota__materiais_comprovados="0.00",
         nota__valor_bruto="10000.00", nota__emissao="2026-12-10", nota__credito_contabil="2026-12-10", pagamento__data="2026-12-15")
@@ -270,6 +270,18 @@ class CatalogoReal(unittest.TestCase):
             aula = dict(contrato__natureza_servico=natureza, contrato__vinculo="cessao_de_mao_de_obra")
             self.itens_iguais(2, self.ANALISE, **aula, prestador__servico_pessoal_dos_socios=True)
             self.itens_iguais(2, self.DADO, **aula, prestador__servico_pessoal_dos_socios=None)
+
+    def test_inss_de_transporte_de_valores_e_de_bem_incorporado(self):
+        for vinculo in ("cessao_de_mao_de_obra", "empreitada", "empreitada_total"):
+            item = self.itens_iguais(2, ("reter", None), contrato__natureza_servico="transporte de valores", contrato__vinculo=vinculo)
+            self.assertEqual((item.valor, item.regras[0]["regra"]), (D("1100"), "R6-T"))
+        self.itens_iguais(2, ("nao_incide", None), contrato__natureza_servico="transporte de valores", contrato__vinculo="sem_cessao")
+        for natureza in ("manutenção", "conserto isolado"):
+            t = dict(contrato__natureza_servico=natureza, contrato__vinculo="empreitada_parcial")
+            self.itens_iguais(2, ("nao_incide", None), **t)
+            self.itens_iguais(2, self.ANALISE, **t, contrato__incorporado_ao_imovel=True)
+            self.itens_iguais(2, self.DADO, **t, contrato__incorporado_ao_imovel=None)
+            self.itens_iguais(2, ("nao_incide", None), contrato__natureza_servico=natureza, contrato__vinculo="sem_cessao", contrato__incorporado_ao_imovel=None)
 
     def test_laudo_6_saude_em_hospital(self):
         for dia in ("2026-12-10", "2027-01-10", "2027-03-10"):

@@ -51,30 +51,54 @@ class Consulta(unittest.TestCase):
                     self.assertEqual((irrf, csrf), (["Não conferido"],) * 2, s.codigo)
                 elif natureza in s.a_criar:
                     self.assertEqual((irrf, csrf), (["Regra pendente"],) * 2, s.codigo)
-                if s.inss == "nao_conferido":
+                if s.inss_por_natureza.get(natureza, {"inss": s.inss})["inss"] == "nao_conferido":
                     self.assertEqual(inss, ["Não conferido"], s.codigo)
                 if s.resultado == "depende":
                     self.assertNotIn("Retém", irrf + csrf + inss, s.codigo)
                 if s.resultado == "fora_do_rol":
                     self.assertFalse({"Retém", "Depende:"} & set(irrf + csrf), s.codigo)
-                if s.inss == "nao_consta":
+                if s.inss_por_natureza.get(natureza, {"inss": s.inss})["inss"] == "nao_consta":
                     self.assertEqual(set(inss), {"Exige análise", "Não retém"}, s.codigo)
 
-    def test_inss_segue_o_rol_do_codigo(self):
+    def test_inss_segue_o_rol_da_hipotese(self):
         for s in self.servicos.codigos.values():
             for forma in VINCULOS:
                 for natureza, celulas in self.celulas(s.codigo, vinculo=forma):
-                    r = celulas[2][0]
+                    x = s.inss_por_natureza.get(natureza, {"inss": s.inss, "fundamento_inss": s.fundamento_inss})
+                    r, caso = celulas[2][0], (s.codigo, natureza, forma)
                     retem = r["aliquota"] is not None
                     if retem:
                         self.assertEqual(r["aliquota"], D("0.11"))
-                        self.assertIn(s.fundamento_inss, r["fundamento"])
-                    if forma == "sem_cessao" or s.inss in ("nao_consta", "nao_conferido"):
-                        self.assertFalse(retem, (s.codigo, forma))
-                    elif s.inss == "so_cessao" and natureza not in ("construção civil", "locação de mão de obra"):
-                        self.assertEqual(retem, forma == "cessao_de_mao_de_obra", (s.codigo, natureza, forma))
-                    elif s.inss == "cessao_ou_empreitada" and natureza != "locação de mão de obra" and forma != "empreitada_total":
-                        self.assertTrue(retem, (s.codigo, natureza, forma))
+                        self.assertIn(x["fundamento_inss"], r["fundamento"])
+                    if forma == "sem_cessao" or x["inss"] in ("nao_consta", "nao_conferido") or natureza == "locação de mão de obra":
+                        self.assertFalse(retem, caso)
+                    elif x["inss"] == "so_cessao" and natureza != "construção civil":
+                        self.assertEqual(retem, forma == "cessao_de_mao_de_obra", caso)
+                    elif natureza == "conserto isolado" and "112, XIV" in x["fundamento_inss"]:
+                        self.assertEqual(r["texto"], "Exige análise", caso)
+                    elif natureza == "manutenção":
+                        self.assertEqual((retem, r["texto"] == "Exige análise"), (True, False) if forma == "cessao_de_mao_de_obra" else (False, True), caso)
+                    elif forma == "empreitada_total":
+                        self.assertTrue(retem or natureza == "construção civil" or r["texto"] == "Exige análise", caso)
+                    else:
+                        self.assertTrue(retem, caso)
+
+    def test_correcoes_do_segundo_laudo(self):
+        for codigo, natureza in (("7.11", "elaboração de projetos"), ("17.02", "tradução ou interpretação comercial")):
+            for forma in ("empreitada_parcial", "sem_cessao"):
+                self.assertEqual(dict(self.textos(codigo, vinculo=forma))[natureza][2], "Não retém")
+        for forma in ("cessao_de_mao_de_obra", "empreitada_total", "empreitada_parcial"):
+            h = dict(self.celulas("20.02", vinculo=forma))
+            for natureza in ("limpeza", "segurança"):
+                self.assertEqual(h[natureza][2][0]["aliquota"], D("0.11"))
+                self.assertIn("transporte aéreo", " ".join(h[natureza][2][0]["motivos"]))
+            r = dict(self.celulas("7.05", vinculo=forma))["conservação"][2][0]
+            self.assertEqual(r["aliquota"], D("0.11"))
+            self.assertNotIn("Empreitada total não retém", " ".join(r["motivos"]))
+        imovel = lambda r: dict(self.textos("14.01", vinculo="empreitada_parcial", respostas={"contrato.incorporado_ao_imovel": r}))["manutenção"][2]
+        self.assertEqual((imovel(None), imovel(True), imovel(False)), ("Exige análise", "Depende:", "Não retém"))
+        conserto = lambda r: dict(self.textos("14.01", vinculo="cessao_de_mao_de_obra", respostas={"contrato.incorporado_ao_imovel": r}))["conserto isolado"][2]
+        self.assertEqual((conserto(None), conserto(True), conserto(False)), ("Exige análise", "Depende:", "Não retém"))
 
     def test_casos_por_codigo(self):
         cessao = dict(vinculo="cessao_de_mao_de_obra")
@@ -157,10 +181,10 @@ class Consulta(unittest.TestCase):
                 "prestador": {"cnpj": "11222333000181", "nome": "P", "simples_nacional": False, "cprb": False, "possui_empregados": True, "regime_especial": False,
                               "imune_ou_isento": False, "sociedade_ligada": False, "servico_pessoal_dos_socios": False},
                 "contrato": {"objeto": "x", "natureza_servico": natureza, "vinculo": vinculo, "atividade_especial": False, "conservacao_de_imovel": False,
-                             "monitoramento_eletronico": False, "nas_dependencias_da_contratada": False, "construcao_excluida": False, "saude_em_hospital": False},
+                             "monitoramento_eletronico": False, "nas_dependencias_da_contratada": False, "construcao_excluida": False, "saude_em_hospital": False, "incorporado_ao_imovel": False},
                 "nota": {"numero": "1", "emissao": dia, "valor_bruto": "9000.00", "materiais_comprovados": "0.00", "credito_contabil": dia},
                 "pagamento": {"data": dia, "valor": "9000.00", "outros_na_ocasiao": False}}), self.cat)
-            celulas = self.linhas(natureza, dia, vinculo=vinculo, valor="9000.00", regime="presumido")["presumido"]
+            celulas = self.linhas(natureza, dia, vinculo=vinculo, valor="9000.00", regime="presumido", respostas={"contrato.incorporado_ao_imovel": False})["presumido"]
             self.assertEqual([(i.situacao, i.valor or None) for i in nota.itens], [(c[0]["situacao"], c[0]["valor"]) for c in celulas])
 
 

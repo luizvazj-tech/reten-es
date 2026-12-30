@@ -60,6 +60,37 @@
   {
    "grupo": "INSS",
    "criterio": "emissao",
+   "motivo": "Manutenção ou reparo de instalação elétrica, hidráulica, elevador ou outro bem incorporado ao imóvel sofre 11% também na empreitada, como construção civil: confirme e registre essa natureza",
+   "fundamento": "IN RFB nº 2.110/2022, arts. 111, III, e 130, III, e Anexo VI",
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "manutenção",
+      "conserto isolado"
+     ]
+    },
+    {
+     "campo": "contrato.vinculo",
+     "operador": "em",
+     "valor": [
+      "empreitada",
+      "empreitada_total",
+      "empreitada_parcial",
+      "subempreitada"
+     ]
+    },
+    {
+     "campo": "contrato.incorporado_ao_imovel",
+     "operador": "igual",
+     "valor": true
+    }
+   ]
+  },
+  {
+   "grupo": "INSS",
+   "criterio": "emissao",
    "motivo": "Locação de mão de obra: a cessão, a empreitada de mão de obra e o trabalho temporário sofrem 11%, qualquer que seja o nome do contrato; confirme o enquadramento",
    "fundamento": "Lei nº 8.212/1991, art. 31, caput e § 4º, III e IV",
    "condicoes": [
@@ -111,7 +142,6 @@
       "tradução ou interpretação comercial",
       "urbanismo",
       "veterinária",
-      "transporte de valores",
       "conserto isolado"
      ]
     },
@@ -690,8 +720,8 @@
      ]
     },
     {
-     "motivo": "Tomador fundo de investimento: há orientação pela dispensa do IRRF, a confirmar para o caso",
-     "fundamento": "Solução de Consulta Cosit nº 9/2014",
+     "motivo": "Tomador fundo de investimento: o dever de reter este tributo antes da vigência da dispensa expressa não foi confirmado",
+     "fundamento": "Verificar fonte oficial; dispensa de IRRF e CSLL desde 2027 na IN RFB nº 2.356/2026, art. 26",
      "condicoes": [
       {
        "campo": "tomador.fundo_de_investimento",
@@ -931,8 +961,8 @@
      ]
     },
     {
-     "motivo": "Tomador fundo de investimento: há orientação pela dispensa do IRRF, a confirmar para o caso",
-     "fundamento": "Solução de Consulta Cosit nº 9/2014",
+     "motivo": "Tomador fundo de investimento: o dever de reter este tributo antes da vigência da dispensa expressa não foi confirmado",
+     "fundamento": "Verificar fonte oficial; dispensa de IRRF e CSLL desde 2027 na IN RFB nº 2.356/2026, art. 26",
      "condicoes": [
       {
        "campo": "tomador.fundo_de_investimento",
@@ -1520,7 +1550,7 @@
      ]
     },
     {
-     "motivo": "Tomador fundo de investimento: o dever de reter as contribuições antes da vigência da dispensa expressa não foi confirmado",
+     "motivo": "Tomador fundo de investimento: o dever de reter este tributo antes da vigência da dispensa expressa não foi confirmado",
      "fundamento": "Verificar fonte oficial; dispensa de IRRF e CSLL desde 2027 na IN RFB nº 2.356/2026, art. 26",
      "condicoes": [
       {
@@ -1726,7 +1756,7 @@
      ]
     },
     {
-     "motivo": "Tomador fundo de investimento: o dever de reter as contribuições antes da vigência da dispensa expressa não foi confirmado",
+     "motivo": "Tomador fundo de investimento: o dever de reter este tributo antes da vigência da dispensa expressa não foi confirmado",
      "fundamento": "Verificar fonte oficial; dispensa de IRRF e CSLL desde 2027 na IN RFB nº 2.356/2026, art. 26",
      "condicoes": [
       {
@@ -2078,6 +2108,174 @@
       }
      ]
     },
+    {
+     "motivo": "Prestador imune ou isento: a retenção não se aplica quando a imunidade alcança as contribuições sociais",
+     "fundamento": "IN RFB nº 2.110/2022, art. 114, III, na redação da IN RFB nº 2.289/2025",
+     "condicoes": [
+      {
+       "campo": "prestador.imune_ou_isento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Cooperativa ou outro regime especial: a sujeição aos 11% não foi confirmada",
+     "fundamento": "Verificar fonte oficial",
+     "condicoes": [
+      {
+       "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Atividade especial: a alíquota pode ser de 13%, 14% ou 15%",
+     "fundamento": "Decreto nº 3.048/1999, art. 219, § 12; IN RFB nº 2.110/2022, art. 131",
+     "condicoes": [
+      {
+       "campo": "contrato.atividade_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador sujeito à CPRB: a alíquota pode ser de 3,5%",
+     "fundamento": "Lei nº 12.546/2011, art. 7º, § 6º",
+     "condicoes": [
+      {
+       "campo": "prestador.cprb",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador sem empregados: verificar a dispensa por faturamento ou por atuação pessoal dos sócios",
+     "fundamento": "IN RFB nº 2.110/2022, art. 115, II e III",
+     "condicoes": [
+      {
+       "campo": "prestador.possui_empregados",
+       "operador": "igual",
+       "valor": false
+      }
+     ]
+    },
+    {
+     "motivo": "Há materiais, equipamentos ou deduções discriminados na nota: a base depende do contrato",
+     "fundamento": "IN RFB nº 2.110/2022, arts. 116 a 120",
+     "condicoes": [
+      {
+       "campo": "nota.materiais_comprovados",
+       "operador": "acima_de",
+       "valor": "0"
+      }
+     ]
+    }
+   ],
+   "limite": {
+    "valor": "10.00",
+    "inclusive": false,
+    "comparar": "depois_de_arredondar",
+    "agregacao": "individual",
+    "fundamento": "IN RFB nº 2.110/2022, arts. 115, I, e 238",
+    "alerta": "A nota destaca INSS alcançado pela dispensa de valor inferior a R$ 10,00. Se houve retenção, declare-a e confira o total do DARF do período (Receita Federal, Perguntas Frequentes da EFD-Reinf, 1.19)."
+   },
+   "prazo": "Lei nº 8.212/1991, art. 31"
+  },
+  {
+   "regra": "R6-T",
+   "versao": 1,
+   "grupo": "INSS",
+   "enunciado": "INSS de 11% em transporte de valores, por cessão ou empreitada",
+   "fundamento": "Lei nº 8.212/1991, art. 31; Decreto nº 3.048/1999, art. 219; IN RFB nº 2.110/2022, art. 111, II; Solução de Consulta Cosit nº 91/2025",
+   "situacao": "conferida",
+   "observacao": "Início de vigência fixado pelo alcance do sistema, que não apura fatos anteriores a 2026. O código de receita consta de instrução da Receita dirigida a órgãos públicos.",
+   "aviso": "",
+   "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm",
+   "conferida_por": "Parecer de conferência elaborado por Claude",
+   "conferida_em": "2026-12-30",
+   "inicio": "2026-01-01",
+   "fim": null,
+   "criterio": "emissao",
+   "base": "valor_bruto",
+   "arredondamento": "truncar",
+   "tolerancia_destaque": "0.01",
+   "criterio_centavos": "Centavos truncados na segunda casa decimal, aceito destaque até R$ 0,01 maior (Receita Federal, Perguntas Frequentes da EFD-Reinf, 7.9).",
+   "componentes": [
+    {
+     "tributo": "INSS",
+     "aliquota": "0.11",
+     "codigo_receita": "1162-01"
+    }
+   ],
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "transporte de valores"
+     ]
+    },
+    {
+     "campo": "contrato.vinculo",
+     "operador": "em",
+     "valor": [
+      "cessao_de_mao_de_obra",
+      "empreitada",
+      "empreitada_total",
+      "empreitada_parcial",
+      "subempreitada"
+     ]
+    }
+   ],
+   "dispensas": [
+    {
+     "motivo": "Prestador optante pelo Simples Nacional fora do Anexo IV",
+     "fundamento": "IN RFB nº 2.110/2022, art. 167; Súmula 425 do STJ",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      },
+      {
+       "campo": "prestador.anexo_simples",
+       "operador": "em",
+       "valor": [
+        "I",
+        "II",
+        "III",
+        "V"
+       ]
+      }
+     ]
+    },
+    {
+     "motivo": "Empreitada executada nas dependências da contratada",
+     "fundamento": "IN RFB nº 2.110/2022, art. 114, VI",
+     "condicoes": [
+      {
+       "campo": "contrato.vinculo",
+       "operador": "em",
+       "valor": [
+        "empreitada",
+        "empreitada_total",
+        "empreitada_parcial",
+        "subempreitada"
+       ]
+      },
+      {
+       "campo": "contrato.nas_dependencias_da_contratada",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "analises": [
     {
      "motivo": "Prestador imune ou isento: a retenção não se aplica quando a imunidade alcança as contribuições sociais",
      "fundamento": "IN RFB nº 2.110/2022, art. 114, III, na redação da IN RFB nº 2.289/2025",

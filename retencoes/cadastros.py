@@ -102,13 +102,15 @@ class Contrato:
     nas_dependencias_da_contratada: bool | None = None
     construcao_excluida: bool | None = None
     saude_em_hospital: bool | None = None
+    incorporado_ao_imovel: bool | None = None
 
     def __post_init__(self):
         _fixar(self, objeto=_texto(self.objeto, "Objeto do contrato"),
                natureza_servico=sem_acento(_texto(self.natureza_servico, "Natureza do serviço")))
         _opcao(self.vinculo, VINCULOS, "Forma de contratação")
         _logicos(self, "materiais_previstos", "equipamento_inerente", "atividade_especial", "conservacao_de_imovel",
-                 "monitoramento_eletronico", "nas_dependencias_da_contratada", "construcao_excluida", "saude_em_hospital")
+                 "monitoramento_eletronico", "nas_dependencias_da_contratada", "construcao_excluida", "saude_em_hospital",
+                 "incorporado_ao_imovel")
 
 
 @dataclass(frozen=True)
@@ -193,6 +195,7 @@ ROTULOS = {
     "contrato.monitoramento_eletronico": "se a vigilância ou segurança é feita por monitoramento eletrônico",
     "contrato.nas_dependencias_da_contratada": "se a empreitada é executada nas dependências da própria contratada",
     "contrato.construcao_excluida": "se o serviço de construção é apenas um dos excluídos pelo art. 130, § 1º, da IN RFB nº 2.110/2022, como perfuração de poço, jateamento ou instalação de ar-condicionado",
+    "contrato.incorporado_ao_imovel": "se a manutenção ou o conserto é de instalação elétrica, hidráulica, elevador ou outro bem incorporado ao imóvel",
     "contrato.saude_em_hospital": "se o serviço de saúde é prestado em hospital ou estabelecimento semelhante, sob subordinação técnica e administrativa dele",
     "contrato.atividade_especial": "se há atividade especial",
     "nota.materiais_comprovados": "valor dos materiais, equipamentos e outras deduções discriminados na nota (0,00 se não houver)",
