@@ -5,7 +5,7 @@
 {% if l.aviso %}<p class="alerta"><strong>Aviso.</strong> {{ l.aviso }}</p>{% endif %}
 {% if l.vencimento %}<p>Recolher até {{ l.vencimento|dia }} ({{ l.prazo }})</p>{% endif %}
 {% for m in l.motivos %}<p>{{ m }}</p>{% endfor %}
-{% for r in l.regras %}<p class="fraco">{{ r.fundamento }} (regra {{ r.regra }}, versão {{ r.versao }})</p>{% endfor %}
+{% for r in l.regras %}<p class="fraco">{{ r.fundamento }} (regra {{ r.regra }}, versão {{ r.versao }})</p>{% if r.centavos and l.componentes %}<p class="fraco">{{ r.centavos }}</p>{% endif %}{% endfor %}
 <p class="nota-{{ classe(l.etiqueta) }}"><strong>{{ l.etiqueta }}</strong>{% if l.praticado is not none %}: retido R$&nbsp;{{ l.praticado|reais }}{% endif %}</p>
 </section>
 {% endfor %}

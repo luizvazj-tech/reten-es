@@ -10,6 +10,7 @@
 <p>{{ v.fundamento }}</p>
 <p class="fraco">Versão {{ v.numero }}. {% if v.inicio %}Desde {{ v.inicio|dia }}.{% else %}Início a conferir.{% endif %} {% if v.fim %}Até {{ v.fim|dia }}.{% endif %} {{ v.observacao }}</p>
 {% for c in v.componentes %}<p>{{ c.tributo }}: {{ c.aliquota|percentual }}{% if c.codigo_receita %}, código {{ c.codigo_receita }}{% elif c.codigo_pendente %}, código de receita pendente de confirmação{% endif %}</p>{% endfor %}
+{% if v.centavos %}<p>{{ v.centavos }}</p>{% endif %}
 {% if v.aviso %}<p class="alerta"><strong>Aviso.</strong> {{ v.aviso }}</p>{% endif %}
 {% for d in v.dispensas %}<p>Dispensa: {{ d.motivo }} ({{ d.fundamento }})</p>{% endfor %}
 {% if v.limite %}<p>Dispensa por valor {{ 'igual ou inferior' if v.limite.inclusive else 'inferior' }} a R$&nbsp;{{ v.limite.valor|reais }} ({{ v.limite.fundamento }})</p>{% endif %}

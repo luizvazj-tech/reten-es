@@ -9,7 +9,7 @@ from . import VERSAO_MOTOR
 from .cadastros import ROTULOS
 from .prazos import dia_20_do_mes_seguinte
 from .regras import BLOQUEADA, CONFERIDA
-from .valores import ARREDONDAMENTOS, CENTAVO
+from .valores import ARREDONDAMENTOS, CENTAVO, dinheiro
 
 RETER, DISPENSADO, NAO_INCIDE, INCONCLUSIVO = "reter", "dispensado", "nao_incide", "inconclusivo"
 AVISO = "Este resultado não substitui a conferência profissional."
@@ -69,11 +69,26 @@ def _todas(condicoes, operacao):
 
 def _registro(v):
     return {"regra": v.regra, "versao": v.numero, "situacao": v.situacao, "enunciado": v.enunciado,
-            "fundamento": v.fundamento, "impressao": v.impressao, "conteudo": v.original}
+            "fundamento": v.fundamento, "centavos": v.centavos, "impressao": v.impressao, "conteudo": v.original}
 
 
 def _dentro(valor, limite):
     return valor < limite.valor or limite.inclusive and valor == limite.valor
+
+
+def _adotar_destaque(v, destaque, situacao, valor, componentes, motivos):
+    """Aplica a tolerância da regra: vale a nota que destacar até esse tanto a mais."""
+    calculado = sum((Decimal(c["valor"]) for c in componentes), Decimal("0.00"))
+    if destaque is None or not 0 < destaque - calculado <= v.tolerancia:
+        return situacao, valor, componentes, motivos
+    if situacao == DISPENSADO:
+        if _dentro(destaque, v.limite):
+            return situacao, valor, componentes, motivos
+        return INCONCLUSIVO, None, componentes, (
+            f"O valor calculado de R$ {calculado} está dispensado, mas o destaque de R$ {destaque} ultrapassa a dispensa ({v.limite.fundamento}).",)
+    maior = max(range(len(componentes)), key=lambda n: v.componentes[n].aliquota)
+    componentes = tuple({**c, "valor": str(Decimal(c["valor"]) + destaque - calculado)} if n == maior else c for n, c in enumerate(componentes))
+    return situacao, destaque, componentes, (*motivos, f"Adotado o valor destacado na nota, superior em R$ {destaque - calculado} ao calculado de R$ {calculado}.")
 
 
 def _calcular(v, operacao):
@@ -97,18 +112,13 @@ def _calcular(v, operacao):
                         for c, e, x in zip(v.componentes, exatos, valores))
     l = v.limite
     if l:
-        antes, depois = _dentro(exato, l), _dentro(total, l)
-        if l.comparar == "ambos" and antes != depois:
-            return INCONCLUSIVO, None, base, componentes, (
-                f"O valor exato de R$ {exato.normalize():f} e o arredondado de R$ {total} levam a respostas diferentes quanto à dispensa "
-                f"de R$ {l.valor} ({l.fundamento}). Não há critério oficial de arredondamento confirmado.",)
-        if antes if l.comparar == "antes_de_arredondar" else depois:
+        if _dentro(exato if l.comparar == "antes_de_arredondar" else total, l):
             motivo = f"Valor apurado de R$ {total} dentro do limite de dispensa de R$ {l.valor} ({l.fundamento})."
             return DISPENSADO, Decimal("0.00"), base, componentes, (motivo,)
     return RETER, total, base, componentes, ()
 
 
-def _grupo(grupo, operacao, catalogo, datas):
+def _grupo(grupo, operacao, catalogo, datas, destaque):
     """Ordem: data, liminar, situação da regra, incidência, dispensa, análise e cálculo."""
     vigentes = catalogo.vigentes(grupo, datas)
     registros = tuple(_registro(v) for v in vigentes or ())
@@ -177,6 +187,7 @@ def _grupo(grupo, operacao, catalogo, datas):
     if faltantes:
         return faltando(faltantes)
     situacao, valor, base, componentes, motivos = _calcular(v, operacao)
+    situacao, valor, componentes, motivos = _adotar_destaque(v, destaque, situacao, valor, componentes, motivos)
     if situacao == INCONCLUSIVO:
         return aberto("analise", *motivos)
     if situacao == DISPENSADO and v.limite.agregacao == "mesma_ocasiao":
@@ -184,14 +195,19 @@ def _grupo(grupo, operacao, catalogo, datas):
             return faltando(["pagamento.outros_na_ocasiao"])
         if operacao.pagamento.outros_na_ocasiao:
             return aberto("analise", f"O limite de R$ {v.limite.valor} considera a soma do que se pagou ou creditou no mesmo dia ({v.limite.fundamento}).")
+    aviso = v.aviso
+    if situacao == DISPENSADO and destaque and v.limite.alerta:
+        aviso = " ".join(filter(None, (aviso, v.limite.alerta)))
     vencimento = dia_20_do_mes_seguinte(datas[v.criterio]).isoformat() if v.prazo and situacao == RETER else None
-    return Item(grupo, situacao, valor, base, componentes, motivos, registros, None, v.aviso, vencimento, v.prazo)
+    return Item(grupo, situacao, valor, base, componentes, motivos, registros, None, aviso, vencimento, v.prazo)
 
 
-def apurar(operacao, catalogo):
+def apurar(operacao, catalogo, praticado=None):
+    """`praticado`: valor destacado por grupo, usado só na tolerância de centavos."""
+    destaques = {g: dinheiro(x, g) for g, x in (praticado or {}).items() if x is not None}
     pago, credito = operacao.pagamento.data, operacao.nota.credito_contabil
     datas = {"pagamento": pago, "emissao": operacao.nota.emissao, "pagamento_ou_credito": credito and min(pago, credito)}
-    itens = tuple(_grupo(g, operacao, catalogo, datas) for g in catalogo.grupos)
+    itens = tuple(_grupo(g, operacao, catalogo, datas, destaques.get(g)) for g in catalogo.grupos)
     bruto = operacao.nota.valor_bruto
     liquido = None
     if all(i.situacao != INCONCLUSIVO for i in itens):

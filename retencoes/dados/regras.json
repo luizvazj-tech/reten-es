@@ -229,7 +229,9 @@
    "fim": "2026-12-31",
    "criterio": "pagamento_ou_credito",
    "base": "valor_bruto",
-   "arredondamento": "meio_para_cima",
+   "arredondamento": "truncar",
+   "tolerancia_destaque": "0.01",
+   "criterio_centavos": "Centavos truncados na segunda casa decimal, aceito destaque até R$ 0,01 maior, por analogia ao critério da Receita Federal para o INSS (Perguntas Frequentes da EFD-Reinf, 7.9). Não há regra específica localizada para este tributo.",
    "componentes": [
     {
      "tributo": "IRRF",
@@ -347,7 +349,7 @@
    "limite": {
     "valor": "10.00",
     "inclusive": true,
-    "comparar": "ambos",
+    "comparar": "depois_de_arredondar",
     "agregacao": "mesma_ocasiao",
     "fundamento": "Lei nº 9.430/1996, art. 67; Soluções de Consulta Cosit nº 258/2024 e 39/2026"
    },
@@ -369,7 +371,9 @@
    "fim": null,
    "criterio": "pagamento_ou_credito",
    "base": "valor_bruto",
-   "arredondamento": "meio_para_cima",
+   "arredondamento": "truncar",
+   "tolerancia_destaque": "0.01",
+   "criterio_centavos": "Centavos truncados na segunda casa decimal, aceito destaque até R$ 0,01 maior, por analogia ao critério da Receita Federal para o INSS (Perguntas Frequentes da EFD-Reinf, 7.9). Não há regra específica localizada para este tributo.",
    "componentes": [
     {
      "tributo": "IRRF",
@@ -519,7 +523,7 @@
    "limite": {
     "valor": "10.00",
     "inclusive": true,
-    "comparar": "ambos",
+    "comparar": "depois_de_arredondar",
     "agregacao": "mesma_ocasiao",
     "fundamento": "Lei nº 9.430/1996, art. 67; IN RFB nº 2.356/2026, art. 135, § 1º, I"
    },
@@ -541,7 +545,9 @@
    "fim": "2026-12-31",
    "criterio": "pagamento_ou_credito",
    "base": "valor_bruto",
-   "arredondamento": "meio_para_cima",
+   "arredondamento": "truncar",
+   "tolerancia_destaque": "0.01",
+   "criterio_centavos": "Centavos truncados na segunda casa decimal, aceito destaque até R$ 0,01 maior, por analogia ao critério da Receita Federal para o INSS (Perguntas Frequentes da EFD-Reinf, 7.9). Não há regra específica localizada para este tributo.",
    "componentes": [
     {
      "tributo": "IRRF",
@@ -613,7 +619,7 @@
    "limite": {
     "valor": "10.00",
     "inclusive": true,
-    "comparar": "ambos",
+    "comparar": "depois_de_arredondar",
     "agregacao": "mesma_ocasiao",
     "fundamento": "Lei nº 9.430/1996, art. 67; Soluções de Consulta Cosit nº 258/2024 e 39/2026"
    },
@@ -635,7 +641,9 @@
    "fim": null,
    "criterio": "pagamento_ou_credito",
    "base": "valor_bruto",
-   "arredondamento": "meio_para_cima",
+   "arredondamento": "truncar",
+   "tolerancia_destaque": "0.01",
+   "criterio_centavos": "Centavos truncados na segunda casa decimal, aceito destaque até R$ 0,01 maior, por analogia ao critério da Receita Federal para o INSS (Perguntas Frequentes da EFD-Reinf, 7.9). Não há regra específica localizada para este tributo.",
    "componentes": [
     {
      "tributo": "IRRF",
@@ -739,7 +747,7 @@
    "limite": {
     "valor": "10.00",
     "inclusive": true,
-    "comparar": "ambos",
+    "comparar": "depois_de_arredondar",
     "agregacao": "mesma_ocasiao",
     "fundamento": "Lei nº 9.430/1996, art. 67; IN RFB nº 2.356/2026, art. 135, § 1º, I"
    },
@@ -761,7 +769,9 @@
    "fim": "2026-12-31",
    "criterio": "pagamento_ou_credito",
    "base": "valor_bruto",
-   "arredondamento": "meio_para_cima",
+   "arredondamento": "truncar",
+   "tolerancia_destaque": "0.01",
+   "criterio_centavos": "Centavos truncados na segunda casa decimal, aceito destaque até R$ 0,01 maior, por analogia ao critério da Receita Federal para o INSS (Perguntas Frequentes da EFD-Reinf, 7.9). Não há regra específica localizada para este tributo.",
    "componentes": [
     {
      "tributo": "IRRF",
@@ -829,7 +839,7 @@
    "limite": {
     "valor": "10.00",
     "inclusive": true,
-    "comparar": "ambos",
+    "comparar": "depois_de_arredondar",
     "agregacao": "mesma_ocasiao",
     "fundamento": "Lei nº 9.430/1996, art. 67; Soluções de Consulta Cosit nº 258/2024 e 39/2026"
    },
@@ -851,7 +861,9 @@
    "fim": null,
    "criterio": "pagamento_ou_credito",
    "base": "valor_bruto",
-   "arredondamento": "meio_para_cima",
+   "arredondamento": "truncar",
+   "tolerancia_destaque": "0.01",
+   "criterio_centavos": "Centavos truncados na segunda casa decimal, aceito destaque até R$ 0,01 maior, por analogia ao critério da Receita Federal para o INSS (Perguntas Frequentes da EFD-Reinf, 7.9). Não há regra específica localizada para este tributo.",
    "componentes": [
     {
      "tributo": "IRRF",
@@ -951,7 +963,7 @@
    "limite": {
     "valor": "10.00",
     "inclusive": true,
-    "comparar": "ambos",
+    "comparar": "depois_de_arredondar",
     "agregacao": "mesma_ocasiao",
     "fundamento": "Lei nº 9.430/1996, art. 67; IN RFB nº 2.356/2026, art. 135, § 1º, I"
    },
@@ -973,7 +985,9 @@
    "fim": null,
    "criterio": "pagamento_ou_credito",
    "base": "valor_bruto",
-   "arredondamento": "meio_para_cima",
+   "arredondamento": "truncar",
+   "tolerancia_destaque": "0.01",
+   "criterio_centavos": "Centavos truncados na segunda casa decimal, aceito destaque até R$ 0,01 maior, por analogia ao critério da Receita Federal para o INSS (Perguntas Frequentes da EFD-Reinf, 7.9). Não há regra específica localizada para este tributo.",
    "componentes": [
     {
      "tributo": "IRRF",
@@ -1074,7 +1088,7 @@
    "limite": {
     "valor": "10.00",
     "inclusive": true,
-    "comparar": "ambos",
+    "comparar": "depois_de_arredondar",
     "agregacao": "mesma_ocasiao",
     "fundamento": "Lei nº 9.430/1996, art. 67; IN RFB nº 2.356/2026, art. 135, § 1º, I"
    },
@@ -1096,7 +1110,9 @@
    "fim": "2026-12-31",
    "criterio": "pagamento",
    "base": "valor_bruto",
-   "arredondamento": "meio_para_cima",
+   "arredondamento": "truncar",
+   "tolerancia_destaque": "0.01",
+   "criterio_centavos": "Centavos truncados na segunda casa decimal, aceito destaque até R$ 0,01 maior, por analogia ao critério da Receita Federal para o INSS (Perguntas Frequentes da EFD-Reinf, 7.9). Não há regra específica localizada para este tributo.",
    "componentes": [
     {
      "tributo": "CSLL",
@@ -1220,7 +1236,7 @@
    "limite": {
     "valor": "10.00",
     "inclusive": true,
-    "comparar": "ambos",
+    "comparar": "depois_de_arredondar",
     "agregacao": "individual",
     "fundamento": "Lei nº 10.833/2003, art. 31, § 3º; Solução de Consulta Cosit nº 258/2024"
    },
@@ -1242,7 +1258,9 @@
    "fim": "2027-02-28",
    "criterio": "pagamento",
    "base": "valor_bruto",
-   "arredondamento": "meio_para_cima",
+   "arredondamento": "truncar",
+   "tolerancia_destaque": "0.01",
+   "criterio_centavos": "Centavos truncados na segunda casa decimal, aceito destaque até R$ 0,01 maior, por analogia ao critério da Receita Federal para o INSS (Perguntas Frequentes da EFD-Reinf, 7.9). Não há regra específica localizada para este tributo.",
    "componentes": [
     {
      "tributo": "CSLL",
@@ -1369,7 +1387,7 @@
    "limite": {
     "valor": "10.00",
     "inclusive": true,
-    "comparar": "ambos",
+    "comparar": "depois_de_arredondar",
     "agregacao": "individual",
     "fundamento": "Lei nº 10.833/2003, art. 31, § 3º; Solução de Consulta Cosit nº 258/2024"
    },
@@ -1391,7 +1409,9 @@
    "fim": null,
    "criterio": "pagamento",
    "base": "valor_bruto",
-   "arredondamento": "meio_para_cima",
+   "arredondamento": "truncar",
+   "tolerancia_destaque": "0.01",
+   "criterio_centavos": "Centavos truncados na segunda casa decimal, aceito destaque até R$ 0,01 maior, por analogia ao critério da Receita Federal para o INSS (Perguntas Frequentes da EFD-Reinf, 7.9). Não há regra específica localizada para este tributo.",
    "componentes": [
     {
      "tributo": "CSLL",
@@ -1526,7 +1546,7 @@
    "limite": {
     "valor": "10.00",
     "inclusive": true,
-    "comparar": "ambos",
+    "comparar": "depois_de_arredondar",
     "agregacao": "individual",
     "fundamento": "Lei nº 10.833/2003, art. 31, § 3º; IN RFB nº 2.356/2026, art. 135, § 1º, II"
    },
@@ -1548,7 +1568,9 @@
    "fim": null,
    "criterio": "emissao",
    "base": "valor_bruto",
-   "arredondamento": "meio_para_cima",
+   "arredondamento": "truncar",
+   "tolerancia_destaque": "0.01",
+   "criterio_centavos": "Centavos truncados na segunda casa decimal, aceito destaque até R$ 0,01 maior (Receita Federal, Perguntas Frequentes da EFD-Reinf, 7.9).",
    "componentes": [
     {
      "tributo": "INSS",
@@ -1651,9 +1673,10 @@
    "limite": {
     "valor": "10.00",
     "inclusive": false,
-    "comparar": "ambos",
+    "comparar": "depois_de_arredondar",
     "agregacao": "individual",
-    "fundamento": "IN RFB nº 2.110/2022, arts. 115, I, e 238"
+    "fundamento": "IN RFB nº 2.110/2022, arts. 115, I, e 238",
+    "alerta": "A nota destaca INSS alcançado pela dispensa de valor inferior a R$ 10,00. Se houve retenção, declare-a e confira o total do DARF do período (Receita Federal, Perguntas Frequentes da EFD-Reinf, 1.19)."
    },
    "prazo": "Lei nº 8.212/1991, art. 31"
   },
@@ -1673,7 +1696,9 @@
    "fim": null,
    "criterio": "emissao",
    "base": "valor_bruto",
-   "arredondamento": "meio_para_cima",
+   "arredondamento": "truncar",
+   "tolerancia_destaque": "0.01",
+   "criterio_centavos": "Centavos truncados na segunda casa decimal, aceito destaque até R$ 0,01 maior (Receita Federal, Perguntas Frequentes da EFD-Reinf, 7.9).",
    "componentes": [
     {
      "tributo": "INSS",
@@ -1783,9 +1808,10 @@
    "limite": {
     "valor": "10.00",
     "inclusive": false,
-    "comparar": "ambos",
+    "comparar": "depois_de_arredondar",
     "agregacao": "individual",
-    "fundamento": "IN RFB nº 2.110/2022, arts. 115, I, e 238"
+    "fundamento": "IN RFB nº 2.110/2022, arts. 115, I, e 238",
+    "alerta": "A nota destaca INSS alcançado pela dispensa de valor inferior a R$ 10,00. Se houve retenção, declare-a e confira o total do DARF do período (Receita Federal, Perguntas Frequentes da EFD-Reinf, 1.19)."
    },
    "prazo": "Lei nº 8.212/1991, art. 31"
   },
@@ -1805,7 +1831,9 @@
    "fim": null,
    "criterio": "emissao",
    "base": "valor_bruto",
-   "arredondamento": "meio_para_cima",
+   "arredondamento": "truncar",
+   "tolerancia_destaque": "0.01",
+   "criterio_centavos": "Centavos truncados na segunda casa decimal, aceito destaque até R$ 0,01 maior (Receita Federal, Perguntas Frequentes da EFD-Reinf, 7.9).",
    "componentes": [
     {
      "tributo": "INSS",
@@ -1912,9 +1940,10 @@
    "limite": {
     "valor": "10.00",
     "inclusive": false,
-    "comparar": "ambos",
+    "comparar": "depois_de_arredondar",
     "agregacao": "individual",
-    "fundamento": "IN RFB nº 2.110/2022, arts. 115, I, e 238"
+    "fundamento": "IN RFB nº 2.110/2022, arts. 115, I, e 238",
+    "alerta": "A nota destaca INSS alcançado pela dispensa de valor inferior a R$ 10,00. Se houve retenção, declare-a e confira o total do DARF do período (Receita Federal, Perguntas Frequentes da EFD-Reinf, 1.19)."
    },
    "prazo": "Lei nº 8.212/1991, art. 31"
   }

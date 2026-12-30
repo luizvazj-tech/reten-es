@@ -13,7 +13,7 @@ PENDENTE, BLOQUEADA, CONFERIDA = "pendente", "bloqueada", "conferida"
 OPERADORES = ("igual", "em", "ate", "acima_de")
 BASES = {"valor_bruto", "valor_bruto_menos_materiais"}
 CRITERIOS = {"pagamento", "emissao", "pagamento_ou_credito"}
-COMPARACOES = ("antes_de_arredondar", "depois_de_arredondar", "ambos")
+COMPARACOES = ("antes_de_arredondar", "depois_de_arredondar")
 AGREGACOES = ("individual", "mesma_ocasiao")
 CAMINHO = Path(__file__).parent / "dados" / "regras.json"
 
@@ -70,15 +70,16 @@ class Enquadramento:
 class Limite:
     """Dispensa por valor. `inclusive` diz se o próprio limite está dispensado.
 
-    comparar="ambos": se arredondar antes ou depois mudar a resposta, o caso
-    fica em aberto. agregacao="mesma_ocasiao": só dispensa se não houve outros
-    pagamentos ao prestador na mesma ocasião.
+    agregacao="mesma_ocasiao": só dispensa se não houve outros pagamentos ao
+    prestador na mesma ocasião. `alerta` é exibido quando a nota destaca valor
+    alcançado pela dispensa.
     """
     valor: Decimal
     inclusive: bool
     comparar: str
     fundamento: str
     agregacao: str = "individual"
+    alerta: str = ""
 
 
 @dataclass(frozen=True)
@@ -103,6 +104,8 @@ class Versao:
     analises: tuple = ()
     aviso: str = ""
     prazo: str = ""
+    tolerancia: Decimal = Decimal("0")
+    centavos: str = ""
 
     @property
     def impressao(self):
@@ -131,7 +134,7 @@ def _condicoes(lista, onde):
 
 
 OBRIGATORIOS = {"regra", "versao", "grupo", "enunciado", "fundamento", "situacao"}
-DE_CALCULO = {"componentes", "base", "arredondamento", "condicoes", "dispensas", "limite", "analises", "aviso", "prazo"}
+DE_CALCULO = {"componentes", "base", "arredondamento", "condicoes", "dispensas", "limite", "analises", "aviso", "prazo", "tolerancia_destaque", "criterio_centavos"}
 DE_CONFERENCIA = {"fonte_oficial", "conferida_por", "conferida_em"}
 CONHECIDOS = OBRIGATORIOS | DE_CALCULO | DE_CONFERENCIA | {"observacao", "inicio", "fim", "criterio"}
 
@@ -174,7 +177,7 @@ def _versao(d):
             l = d["limite"]
             if l["comparar"] not in COMPARACOES or l.get("agregacao", "individual") not in AGREGACOES or type(l["inclusive"]) is not bool or not l.get("fundamento"):
                 raise ValueError(f"{onde}: limite de dispensa incompleto.")
-            limite = Limite(decimal(l["valor"], onde), l["inclusive"], l["comparar"], l["fundamento"], l.get("agregacao", "individual"))
+            limite = Limite(decimal(l["valor"], onde), l["inclusive"], l["comparar"], l["fundamento"], l.get("agregacao", "individual"), l.get("alerta", ""))
     elif DE_CALCULO & set(d):
         raise ValueError(f"{onde}: parâmetros de cálculo só são aceitos depois da conferência oficial.")
 
@@ -182,7 +185,7 @@ def _versao(d):
         d["regra"], d["versao"], d["grupo"], d["enunciado"], d["fundamento"], d["situacao"], d.get("observacao", ""),
         inicio, fim, d.get("criterio") or "pagamento", componentes, d.get("base"), d.get("arredondamento"),
         condicoes, dispensas, limite, json.dumps(d, ensure_ascii=False, sort_keys=True),
-        analises, d.get("aviso", ""), d.get("prazo", ""),
+        analises, d.get("aviso", ""), d.get("prazo", ""), decimal(d.get("tolerancia_destaque", "0"), onde), d.get("criterio_centavos", ""),
     )
 
 

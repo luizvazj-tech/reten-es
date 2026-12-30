@@ -50,14 +50,15 @@ class CatalogoReal(unittest.TestCase):
     def setUpClass(cls):
         cls.cat = Catalogo.carregar()
 
+    BASE = dict(
+        tomador__simples_nacional=False, prestador__simples_nacional=False, prestador__regime_especial=False,
+        prestador__sociedade_ligada=False, prestador__imune_ou_isento=False, tomador__condominio_ou_fundo=False,
+        contrato__conservacao_de_imovel=False, prestador__cprb=False, prestador__possui_empregados=True,
+        contrato__natureza_servico="consultoria", contrato__atividade_especial=False, nota__materiais_comprovados="0.00",
+        nota__valor_bruto="10000.00", nota__emissao="2026-12-10", nota__credito_contabil="2026-12-10", pagamento__data="2026-12-15")
+
     def nota(self, **trocas):
-        base = dict(
-            tomador__simples_nacional=False, prestador__simples_nacional=False, prestador__regime_especial=False,
-            prestador__sociedade_ligada=False, prestador__imune_ou_isento=False, tomador__condominio_ou_fundo=False,
-            contrato__conservacao_de_imovel=False, prestador__cprb=False, prestador__possui_empregados=True,
-            contrato__natureza_servico="consultoria", contrato__atividade_especial=False, nota__materiais_comprovados="0.00",
-            nota__valor_bruto="10000.00", nota__emissao="2026-12-10", nota__credito_contabil="2026-12-10", pagamento__data="2026-12-15")
-        return roda(self.cat, **{**base, **trocas})
+        return roda(self.cat, **{**self.BASE, **trocas})
 
     def valores(self, r):
         return [i.valor for i in r.itens]
@@ -88,23 +89,52 @@ class CatalogoReal(unittest.TestCase):
             item = self.nota(pagamento__data=dia, prestador__declaracao_simples_valida=True).itens[1]
             self.assertEqual((item.regras[0]["regra"], item.valor), (nome, D(valor)))
 
-    def test_limite_de_dez_reais(self):
-        def irrf(bruto, **t):
-            return self.nota(nota__valor_bruto=bruto, **t).itens[0].situacao
-        self.assertEqual(irrf("666.66", pagamento__outros_na_ocasiao=False), "dispensado")
-        self.assertEqual(irrf("666.66"), "inconclusivo")
-        self.assertEqual(irrf("666.66", pagamento__outros_na_ocasiao=True), "inconclusivo")
-        for bruto, esperado in (("666.67", "inconclusivo"), ("666.99", "inconclusivo"), ("667.00", "reter")):
-            self.assertEqual(irrf(bruto, pagamento__outros_na_ocasiao=False), esperado)
-        def outro(posicao, bruto):
-            return self.nota(nota__valor_bruto=bruto, pagamento__outros_na_ocasiao=False, contrato__natureza_servico="limpeza",
-                             contrato__vinculo="cessao_de_mao_de_obra").itens[posicao].situacao
-        for bruto, esperado in (("1000.00", "dispensado"), ("1000.01", "inconclusivo"), ("1000.49", "inconclusivo"), ("1000.50", "reter")):
-            self.assertEqual(outro(0, bruto), esperado)
-        for bruto, esperado in (("215.05", "dispensado"), ("215.06", "inconclusivo"), ("215.16", "inconclusivo"), ("215.17", "reter")):
-            self.assertEqual(outro(1, bruto), esperado)
-        for bruto, esperado in (("90.86", "dispensado"), ("90.87", "inconclusivo"), ("90.90", "inconclusivo"), ("90.91", "reter")):
-            self.assertEqual(outro(2, bruto), esperado)
+    def limpeza(self, bruto, **t):
+        return self.nota(nota__valor_bruto=bruto, pagamento__outros_na_ocasiao=False, contrato__natureza_servico="limpeza",
+                         contrato__vinculo="cessao_de_mao_de_obra", **t)
+
+    def test_truncamento_e_limite_de_dez_reais(self):
+        # 11% de 918,18 = 100,9998: exemplo da Receita (EFD-Reinf, 7.9).
+        self.assertEqual(self.limpeza("918.18").itens[2].valor, D("100.99"))
+        profissional = lambda bruto: self.nota(nota__valor_bruto=bruto, pagamento__outros_na_ocasiao=False).itens[0]
+        for item, situacao, valor in (
+            (profissional("667.33"), "dispensado", "0"), (profissional("667.34"), "reter", "10.01"),
+            (self.limpeza("1000.99").itens[0], "dispensado", "0"), (self.limpeza("1001.00").itens[0], "reter", "10.01"),
+            (self.limpeza("215.26").itens[1], "dispensado", "0"), (self.limpeza("215.27").itens[1], "reter", "10.01"),
+            (self.limpeza("90.90").itens[2], "dispensado", "0"), (self.limpeza("90.91").itens[2], "reter", "10.00"),
+        ):
+            self.assertEqual((item.situacao, item.valor), (situacao, D(valor)))
+
+    def test_irrf_soma_o_dia(self):
+        for outros, esperado in ((None, "dado"), (True, "analise"), (False, None)):
+            self.assertEqual(self.nota(nota__valor_bruto="666.66", pagamento__outros_na_ocasiao=outros).itens[0].causa, esperado)
+
+    def com_destaque(self, bruto, destaque, **t):
+        dados = self.limpeza_dados(bruto, **t)
+        resultado = apurar(operacao(dados), self.cat, {"INSS": destaque})
+        return resultado, auditar(resultado, {"INSS": destaque})[2]
+
+    def limpeza_dados(self, bruto, **t):
+        return op(**{**self.BASE, "nota__valor_bruto": bruto, "contrato__natureza_servico": "limpeza",
+                     "contrato__vinculo": "cessao_de_mao_de_obra", "pagamento__outros_na_ocasiao": False, **t})
+
+    def test_tolerancia_de_um_centavo(self):
+        for destaque, valor, conclusao in (("100.99", "100.99", "confere"), ("101.00", "101.00", "confere"),
+                                           ("101.01", "100.99", "retido_a_maior"), ("100.98", "100.99", "retido_a_menor")):
+            r, achado = self.com_destaque("918.18", destaque)
+            self.assertEqual((r.itens[2].valor, achado["conclusao"]), (D(valor), conclusao))
+            self.assertEqual(r.liquido, D("918.18") - sum(i.valor for i in r.itens))
+        # Contribuições: o centavo adotado também fecha com os componentes.
+        r = apurar(operacao(self.limpeza_dados("918.18")), self.cat, {"CSRF": "42.70"})
+        self.assertEqual((r.itens[1].valor, sum(D(c["valor"]) for c in r.itens[1].componentes)), (D("42.70"), D("42.70")))
+
+    def test_inss_pequeno_destacado(self):
+        r, achado = self.com_destaque("50.00", "5.50")
+        self.assertEqual((r.itens[2].situacao, achado["conclusao"]), ("dispensado", "retido_a_maior"))
+        self.assertIn("DARF", r.itens[2].aviso)
+        self.assertEqual(self.com_destaque("50.00", "0.00")[0].itens[2].aviso, "")
+        # Calculado 9,99 e destacado 10,00: a nota ultrapassa a dispensa.
+        self.assertEqual(self.com_destaque("90.90", "10.00")[0].itens[2].causa, "analise")
 
     def test_simples_nacional(self):
         sit = lambda r: [i.situacao for i in r.itens]
@@ -205,7 +235,7 @@ class CatalogoReal(unittest.TestCase):
         for centavos in range(21600, 23600, 7):
             item = self.nota(nota__valor_bruto=f"{centavos / 100:.2f}").itens[1]
             self.assertEqual(sum(D(c["valor"]) for c in item.componentes), item.valor)
-            self.assertLessEqual(abs(item.valor - D(centavos) / 100 * D("0.0465")), D("0.005"))
+            self.assertTrue(0 <= D(centavos) / 100 * D("0.0465") - item.valor < D("0.01"))
 
 
 class Prazos(unittest.TestCase):

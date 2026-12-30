@@ -106,7 +106,7 @@ class Sessao:
 
     def _gravar(self, dados, praticado, catalogo):
         op = montar(dados)
-        resultado = apurar(op, catalogo)
+        resultado = apurar(op, catalogo, praticado)
         textos = (json.dumps(x, ensure_ascii=False, default=str)
                   for x in (dados, praticado, resultado.como_dict(), auditar(resultado, praticado)))
         numero = self._c.execute(
