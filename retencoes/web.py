@@ -228,9 +228,9 @@ def criar(banco=None, regras=None, chave=None, https=None, so_consulta=False):
         except LookupError:
             abort(404)
 
-    def procurar():
+    def procurar(campos):
         """O serviço digitado, ou as sugestões."""
-        texto = request.args.get("servico", "").strip()
+        texto = (campos.get("escolhido") or campos.get("servico", "")).strip()
         return texto, *(servicos.procurar(texto) if texto else (None, []))
 
     @lru_cache(maxsize=64)
@@ -246,7 +246,7 @@ def criar(banco=None, regras=None, chave=None, https=None, so_consulta=False):
         periodo, para, capital = a.get("periodo") or atual, a.get("iss_tomador") or "comum", a.get("capital", "")
         if periodo not in inicios or para not in ISS_TOMADORES or capital and not (iss and capital in iss.municipios):
             abort(400)
-        texto, servico, sugestoes = procurar()
+        texto, servico, sugestoes = procurar(a)
         do_iss = servico and servico.codigo and iss
         return render_template("consulta.html", texto=texto, servico=servico, sugestoes=sugestoes, servicos=servicos.todos(), tem_codigos=bool(servicos.codigos),
                                interpretacao=INTERPRETACAO, anexo_iv=ANEXO_IV, periodo=periodo, intervalos=intervalos, iss_tomador=para, iss_tomadores=ISS_TOMADORES,
@@ -254,9 +254,13 @@ def criar(banco=None, regras=None, chave=None, https=None, so_consulta=False):
                                capitais=iss_nas_capitais(iss, servico.codigo, periodo, para) if do_iss else None,
                                iss=iss.consultar(servico.codigo, capital, periodo, para) if do_iss and capital else None)
 
-    @app.get("/simulador")
+    @app.route("/simulador", methods=["GET", "POST"])
     def simulador():
-        a, erro, resultado = request.args, "", []
+        # Os valores da nota só trafegam no corpo do pedido: o endereço fica em históricos e registros de acesso.
+        return simular(request.form if request.method == "POST" else {"servico": request.args.get("servico", "")})
+
+    def simular(a):
+        erro, resultado = "", []
         emissao = a.get("emissao") or datetime.now(BRASILIA).date().isoformat()
         pagamento = a.get("pagamento") or emissao
         datas = {"emissao": emissao, "pagamento": pagamento, "credito": a.get("credito") or pagamento}
@@ -284,7 +288,7 @@ def criar(banco=None, regras=None, chave=None, https=None, so_consulta=False):
                     informados[g_] = Decimal(ler_valor(a[f"retido_{g_.lower()}"], f"{rotulo(g_)} retido na nota"))
         except ValueError as e:
             erro = str(e)
-        texto, servico, sugestoes = procurar()
+        texto, servico, sugestoes = procurar(a)
         faltam = [n for n, v in (("o valor", montante), ("o regime do prestador", escolhas["regime"]), ("a forma de contratação", escolhas["forma"]),
                                  ("onde o prestador é estabelecido", escolhas["local"] or not escolhas["capital"])) if not v]
         if servico and not erro and not faltam:
@@ -298,7 +302,7 @@ def criar(banco=None, regras=None, chave=None, https=None, so_consulta=False):
                 resultado.append({"natureza": h["natureza"], "itens": [(n, r, conferir(r, informados.get(n))) for n, r in itens], **fechar_conta(montante, itens)})
         else:
             do_iss = None
-        return render_template("simulador.html", texto=texto, erro=erro, servico=servico, sugestoes=sugestoes, faltam=faltam if servico and not erro else [], resultado=resultado,
+        return render_template("simulador.html", campos=a, texto=texto, erro=erro, servico=servico, sugestoes=sugestoes, faltam=faltam if servico and not erro else [], resultado=resultado,
                                datas=datas, interpretacao=INTERPRETACAO, montante=montante, escolhas=escolhas, respostas=respostas, perguntas=perguntas(), informados=informados,
                                servicos=servicos.todos(), regimes=REGIMES, tomadores=TOMADORES, formas=FORMAS, grupos=catalogo.grupos, tem_codigos=bool(servicos.codigos),
                                iss=do_iss, capitais=iss.municipios.values() if iss else (), locais=LOCAIS)
@@ -315,7 +319,7 @@ def criar(banco=None, regras=None, chave=None, https=None, so_consulta=False):
                 campos, recados = leitor.ler(conteudo, capitais)
                 for r in recados:
                     flash(r)
-                return redirect(url_for("simulador", **campos))
+                return simular(campos)
             except nfse.NotaIlegivel as e:
                 erro = str(e)
         return render_template("auditar.html", erro=erro), 422 if erro else 200

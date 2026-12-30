@@ -28,11 +28,11 @@
 {% if m.pendencias %}<p><strong>Falta conferir.</strong> {{ m.pendencias }}</p>{% endif %}
 {% if m.fonte %}<p class="fraco"><a href="{{ m.fonte }}" rel="noreferrer">Texto consultado da lei municipal</a></p>{% endif %}
 {% endmacro %}
-{% macro busca(texto, erro, servico, sugestoes) %}{% if erro %}<div class="erro" role="alert">{{ erro }}</div>
+{% macro busca(texto, erro, servico, sugestoes, formulario='') %}{% if erro %}<div class="erro" role="alert">{{ erro }}</div>
 {% elif texto and not servico %}
 <section class="resultado">
 {% if sugestoes %}<h2>Qual destes serviços?</h2>
-<ul class="sugestoes">{% for s in sugestoes[:40] %}<li><a href="{{ url_for(request.endpoint, **dict(request.args.items(), servico=s.codigo or s.descricao)) }}">{{ s.nome }}</a></li>{% endfor %}</ul>
+<ul class="sugestoes">{% for s in sugestoes[:40] %}<li>{% if formulario %}<button class="como-link" form="{{ formulario }}" formnovalidate name="escolhido" value="{{ s.codigo or s.descricao }}">{{ s.nome }}</button>{% else %}<a href="{{ url_for(request.endpoint, **dict(request.args.items(), servico=s.codigo or s.descricao)) }}">{{ s.nome }}</a>{% endif %}</li>{% endfor %}</ul>
 {% if sugestoes|length > 40 %}<p class="fraco">Há mais {{ sugestoes|length - 40 }}. Use outras palavras para reduzir a lista.</p>{% endif %}
 {% else %}<div class="erro" role="alert">Nenhum serviço encontrado. Tente o código ou outra palavra da descrição.</div>{% endif %}
 </section>

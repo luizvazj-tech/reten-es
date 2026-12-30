@@ -3,6 +3,7 @@ import io
 import itertools
 import json
 import re
+from urllib.parse import parse_qsl, urlencode
 import unittest
 from decimal import Decimal as D
 
@@ -212,6 +213,12 @@ class TelaDeConsulta(test_web.Telas):
 
     CASO = "valor=8.400,00&regime=presumido&forma=cessao_de_mao_de_obra&emissao=2027-01-10"
 
+    def simular(self, c, caso):
+        """Envia o formulário do simulador, com os campos escritos como em um endereço."""
+        caminho, campos = caso.split("?")
+        csrf = re.search(r'name="csrf" value="([^"]+)"', c.get(caminho).text)[1]
+        return c.post(caminho, data={**dict(parse_qsl(campos)), "csrf": csrf})
+
     def test_consulta_so_pelo_codigo(self):
         c = self.entrar("leo")
         p = c.get("/consulta?servico=7.10&periodo=2027-01-01").text
@@ -233,59 +240,81 @@ class TelaDeConsulta(test_web.Telas):
 
     def test_simulador(self):
         c = self.entrar("leo")
-        p = c.get(f"/simulador?servico=limpeza&{self.CASO}").text
+        p = self.simular(c, f"/simulador?servico=limpeza&{self.CASO}").text
         # 1% + 4,65% + 11% de 8.400,00.
         for trecho in ("R$&nbsp;84,00", "R$&nbsp;390,60", "R$&nbsp;924,00", "R$&nbsp;1.398,60", "R$&nbsp;7.001,40", "Líquido antes do ISS", "Com aviso"):
             self.assertIn(trecho, p)
         self.assertNotIn("Cálculo incompleto", p)
-        p = c.get(f"/simulador?servico=7.10&{self.CASO}&capital=1302603&local=dentro").text
+        p = self.simular(c, f"/simulador?servico=7.10&{self.CASO}&capital=1302603&local=dentro").text
         self.assertIn("R$&nbsp;420,00", p)
         self.assertIn("R$&nbsp;6.581,40", p)
-        p = c.get(f"/simulador?servico=7.10&{self.CASO}&capital=1721000&local=dentro").text
+        p = self.simular(c, f"/simulador?servico=7.10&{self.CASO}&capital=1721000&local=dentro").text
         self.assertIn("Cálculo incompleto", p)
         self.assertIn("Líquido provisório", p)
         self.assertIn("informe o valor, o regime do prestador, a forma de contratação", c.get("/simulador?servico=7.10").text)
-        self.assertIn("informe onde o prestador", c.get(f"/simulador?servico=7.10&{self.CASO}&capital=1302603").text)
+        self.assertIn("informe onde o prestador", self.simular(c, f"/simulador?servico=7.10&{self.CASO}&capital=1302603").text)
 
     def test_simulador_audita(self):
         c = self.entrar("leo")
-        p = c.get(f"/simulador?servico=limpeza&{self.CASO}&retido_irrf=84,00&retido_csrf=390,00&retido_inss=930,00").text
+        p = self.simular(c, f"/simulador?servico=limpeza&{self.CASO}&retido_irrf=84,00&retido_csrf=390,00&retido_inss=930,00").text
         for trecho in ("Confere", "Retido a menor", "diferença de R$&nbsp;0,60", "Retido a maior", "diferença de R$&nbsp;6,00"):
             self.assertIn(trecho, p)
 
     def test_entradas_invalidas(self):
         c = self.entrar("leo")
         for q in ("emissao=xx", "credito=xx", "regime=outro", "tomador=outro", "forma=outra", "capital=1", "local=lua"):
-            self.assertEqual(c.get(f"/simulador?servico=limpeza&{q}").status_code, 400)
+            self.assertEqual(self.simular(c, f"/simulador?servico=limpeza&{q}").status_code, 400)
         for q in ("emissao=2025-01-01", "pagamento=9999-12-31", "valor=abc", "valor=0", "valor=" + "9" * 30, "iss_aliquota=6", "iss_aliquota=0", "iss_aliquota=x", "retido_iss=-1"):
-            r = c.get(f"/simulador?servico=limpeza&{q}")
+            r = self.simular(c, f"/simulador?servico=limpeza&{q}")
             self.assertEqual((r.status_code, 'class="erro"' in r.text), (200, True), q)
 
     def enviar(self, c, conteudo):
         csrf = re.search(r'name="csrf" value="([^"]+)"', c.get("/auditar").text)[1]
         return c.post("/auditar", data={"csrf": csrf, "arquivo": (io.BytesIO(conteudo), "nota.xml")})
 
-    def test_auditar_xml(self):
+    def campos(self, p):
+        """O que a pessoa enviaria ao mandar calcular a tela recebida."""
+        formulario = p.split('id="caso"')[1].split("</form>")[0]
+        lidos = {n: html.unescape(v) for n, v in re.findall(r'<input[^>]* name="(\w+)"[^>]* value="([^"]*)"', formulario)}
+        for nome, opcoes in re.findall(r'<select[^>]* name="(\w+)"[^>]*>(.*?)</select>', formulario, re.S):
+            lidos[nome] = (re.search(r'value="([^"]*)" selected', opcoes) or re.search(r'value="([^"]*)"', opcoes))[1]
+        return lidos
+
+    def test_auditar_nota(self):
         c = self.entrar("leo")
-        exemplo = c.get("/nota-ficticia.xml").data
-        r = self.enviar(c, exemplo)
-        self.assertEqual(r.status_code, 302)
-        destino = r.headers["Location"]
-        self.assertNotIn("11222333000181", destino)
-        p = c.get(destino).text
-        self.assertIn("Para calcular, informe a forma de contratação", p)
-        self.assertIn("A nota não informa a forma de contratação", p)
-        p = c.get(destino + "&forma=cessao_de_mao_de_obra").text
-        self.assertIn("diferença de R$&nbsp;200,00", p)
-        self.assertIn(">Confere<", p)
+        lidos = {}
+        for tipo in ("xml", "pdf"):
+            r = self.enviar(c, c.get(f"/nota-ficticia.{tipo}").data)
+            # Sem redirecionamento: nenhum valor da nota passa pelo endereço nem fica no cookie.
+            self.assertEqual((r.status_code, r.headers.get("Location"), r.headers["Cache-Control"]), (200, None, "no-store"))
+            self.assertNotIn("11222333000181", r.text)
+            self.assertIn("Para calcular, informe a forma de contratação", r.text)
+            self.assertIn("A nota não informa a forma de contratação", r.text)
+            self.assertNotIn("Retenções apuradas", r.text)
+            self.assertNotIn("A nota não informa a forma", c.get("/simulador").text)
+            lidos[tipo] = {k: v for k, v in self.campos(r.text).items() if k != "csrf"}
+            p = c.post("/simulador", data={**self.campos(r.text), "forma": "cessao_de_mao_de_obra"}).text
+            self.assertIn("diferença de R$&nbsp;200,00", p)
+            self.assertIn(">Confere<", p)
+        self.assertEqual(lidos["xml"], lidos["pdf"])
+        self.assertEqual((lidos["xml"]["valor"], lidos["xml"]["retido_inss"], lidos["xml"]["capital"]), ("10.000,00", "900,00", "3550308"))
+        self.assertIn("Confira cada campo com a nota antes de calcular", r.text)
         self.assertEqual(self.enviar(c, b"%PDF-1.7").status_code, 422)
-        # A mesma nota em PDF leva aos mesmos campos, e nada é calculado antes da conferência.
-        pdf = self.enviar(c, c.get("/nota-ficticia.pdf").data).headers["Location"]
-        self.assertEqual(pdf, destino)
-        p = c.get(pdf).text
-        self.assertIn("Confira cada campo com a nota antes de calcular", p)
-        self.assertNotIn("Retenções apuradas", p)
         self.assertEqual(c.post("/auditar", data={}).status_code, 400)
+
+    def test_valores_fora_do_endereco(self):
+        c = self.entrar("leo")
+        p = c.get("/simulador?servico=7.10&valor=8.400,00&retido_inss=930,00").text
+        self.assertNotIn('value="8.400,00"', p)
+        self.assertNotIn('value="930,00"', p)
+        self.assertIn('<form method="post" action="/simulador"', p)
+        self.assertEqual(c.post("/simulador", data={"servico": "7.10"}).status_code, 400)
+        # A escolha entre serviços parecidos conserva o que já foi digitado.
+        p = self.simular(c, f"/simulador?servico=ensino&{self.CASO}").text
+        escolhido = html.unescape(re.search(r'name="escolhido" value="([^"]+)"', p)[1])
+        p = c.post("/simulador", data={**self.campos(p), "escolhido": escolhido}).text
+        self.assertIn("Retenções apuradas", p)
+        self.assertIn('value="8.400,00"', p)
 
     def test_na_demonstracao(self):
         self.app = self.ficticia
@@ -295,7 +324,7 @@ class TelaDeConsulta(test_web.Telas):
         self.assertIn("Demonstração", p)
         self.assertIn('class="cruzada"', p)
         self.assertNotIn("Código da LC", p)
-        p = c.get("/simulador", query_string={"servico": nome, "valor": "1.000,00", "regime": "real", "forma": "sem_cessao", "emissao": "2026-12-10"}).text
+        p = self.simular(c, "/simulador?" + urlencode({"servico": nome, "valor": "1.000,00", "regime": "real", "forma": "sem_cessao", "emissao": "2026-12-10"})).text
         self.assertIn("Retenções apuradas", p)
 
 

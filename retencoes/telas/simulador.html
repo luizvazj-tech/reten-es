@@ -3,30 +3,31 @@
 {% block titulo %}Simulador{% endblock %}
 {% block corpo %}
 <h1>Simulador de retenções</h1>
-<p>Informe o caso concreto para calcular as retenções e o líquido. Para auditar, preencha também o que a nota destacou, ou <a href="{{ url_for('auditar_nota') }}">envie o XML</a>. Nada é gravado.</p>
-<form method="get" class="cartao consulta">
+<p>Informe o caso concreto para calcular as retenções e o líquido. Para auditar, preencha também o que a nota destacou, ou <a href="{{ url_for('auditar_nota') }}">envie o arquivo dela</a>. Nada é gravado.</p>
+<form method="post" action="{{ url_for('simulador') }}" id="caso" class="cartao consulta">
+<input type="hidden" name="csrf" value="{{ csrf }}">
 {{ partes.campo_servico(texto, servicos, tem_codigos) }}
-<div><label for="valor">Valor da nota</label><input id="valor" name="valor" value="{{ request.args.get('valor', '') }}" inputmode="decimal" placeholder="8.400,00" maxlength="30" required></div>
+<div><label for="valor">Valor da nota</label><input id="valor" name="valor" value="{{ campos.get('valor', '') }}" inputmode="decimal" placeholder="8.400,00" maxlength="30" required></div>
 <div><label for="regime">Regime do prestador</label><select id="regime" name="regime" required><option value="">Escolha</option>{% for c, n, _ in regimes %}<option value="{{ c }}"{% if escolhas.regime == c %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
 <div><label for="tomador">Regime do tomador</label><select id="tomador" name="tomador">{% for c, n, _ in tomadores %}<option value="{{ c }}"{% if escolhas.tomador == c %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
 <div><label for="forma">Forma de contratação</label><select id="forma" name="forma" required><option value="">Escolha</option>{% for c, n in formas.items() %}<option value="{{ c }}"{% if escolhas.forma == c %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
 <div><label for="emissao">Emissão da nota</label><input id="emissao" type="date" name="emissao" value="{{ datas.emissao }}" min="2026-01-01" max="2099-12-31" required></div>
-<div><label for="pagamento">Pagamento, se em outra data</label><input id="pagamento" type="date" name="pagamento" value="{{ request.args.get('pagamento', '') }}" min="2026-01-01" max="2099-12-31"></div>
-<div><label for="credito">Crédito contábil, se anterior</label><input id="credito" type="date" name="credito" value="{{ request.args.get('credito', '') }}" min="2026-01-01" max="2099-12-31"></div>
+<div><label for="pagamento">Pagamento, se em outra data</label><input id="pagamento" type="date" name="pagamento" value="{{ campos.get('pagamento', '') }}" min="2026-01-01" max="2099-12-31"></div>
+<div><label for="credito">Crédito contábil, se anterior</label><input id="credito" type="date" name="credito" value="{{ campos.get('credito', '') }}" min="2026-01-01" max="2099-12-31"></div>
 {% if capitais %}<div><label for="capital">Capital do tomador, para o ISS</label><select id="capital" name="capital"><option value="">Não calcular o ISS</option>{% for m in capitais %}<option value="{{ m.ibge }}"{% if escolhas.capital == m.ibge %} selected{% endif %}>{{ m.municipio }} ({{ m.uf }}){% if m.situacao != 'conferida' %} - {{ 'não conferida' if m.situacao == 'nao_conferida' else 'conferência parcial' }}{% endif %}</option>{% endfor %}</select></div>
 <div><label for="local">Prestador estabelecido</label><select id="local" name="local"><option value="">Escolha, se houver ISS</option>{% for c, n, _ in locais %}<option value="{{ c }}"{% if escolhas.local == c %} selected{% endif %}>{{ n[0]|upper }}{{ n[1:] }}</option>{% endfor %}</select></div>
-<div><label for="iss_aliquota">Alíquota de ISS da nota (%)</label><input id="iss_aliquota" name="iss_aliquota" value="{{ request.args.get('iss_aliquota', '') }}" inputmode="decimal" placeholder="2,5" maxlength="10"></div>
+<div><label for="iss_aliquota">Alíquota de ISS da nota (%)</label><input id="iss_aliquota" name="iss_aliquota" value="{{ campos.get('iss_aliquota', '') }}" inputmode="decimal" placeholder="2,5" maxlength="10"></div>
 {% endif %}
 <details class="inteiro"{% if informados %} open{% endif %}><summary>Auditar: informar o que a nota reteve</summary>
 <p class="fraco">Escreva 0,00 se a nota não reteve. O que ficar em branco não é comparado.</p>
-<div class="retidos">{% for g in grupos + (('ISS',) if capitais else ()) %}<div><label for="retido_{{ g|lower }}">{{ rotulo(g) }} retido</label><input id="retido_{{ g|lower }}" name="retido_{{ g|lower }}" value="{{ request.args.get('retido_' ~ g|lower, '') }}" inputmode="decimal" maxlength="30"></div>{% endfor %}</div></details>
+<div class="retidos">{% for g in grupos + (('ISS',) if capitais else ()) %}<div><label for="retido_{{ g|lower }}">{{ rotulo(g) }} retido</label><input id="retido_{{ g|lower }}" name="retido_{{ g|lower }}" value="{{ campos.get('retido_' ~ g|lower, '') }}" inputmode="decimal" maxlength="30"></div>{% endfor %}</div></details>
 <details class="inteiro"{% if respostas.values()|reject('none')|list %} open{% endif %}><summary>Responder às condições especiais</summary>
 <p class="fraco">O que ficar em “Não sei” é presumido na hipótese comum, e o resultado mostra o que mudaria.</p>
 <div class="perguntas">{% for c, t in perguntas %}<label for="{{ c }}">Informe {{ t }}</label><select id="{{ c }}" name="{{ c }}"><option value="">Não sei</option><option value="sim"{% if respostas[c] is true %} selected{% endif %}>Sim</option><option value="nao"{% if respostas[c] is false %} selected{% endif %}>Não</option></select>{% endfor %}</div></details>
 <button>Calcular</button>
 </form>
 {% if faltam %}<p class="recado" role="status">Para calcular, informe {{ faltam|join(', ') }}.</p>{% endif %}
-{{ partes.busca(texto, erro, servico, sugestoes) }}
+{{ partes.busca(texto, erro, servico, sugestoes, 'caso') }}
 {% if resultado %}
 <section class="resultado">
 <h2>{{ servico.nome[0]|upper }}{{ servico.nome[1:] }}</h2>
