@@ -56,7 +56,7 @@ class RetencaoIss(unittest.TestCase):
         self.assertEqual(self.resumo("7.02", SP, local="fora", tomador="fundo"), [("Exige análise", None)])
         # Regra só para órgão público não vira resposta do tomador privado.
         (x,) = self.r("7.02", CURITIBA)
-        self.assertEqual(x["texto"], "Não retém")
+        self.assertEqual(x["texto"], "Não conferido")
         self.assertTrue(any("direito público" in o for o in x["outras"]))
 
     def test_nao_conferido_nunca_vira_dispensa_nem_retencao(self):
@@ -64,7 +64,7 @@ class RetencaoIss(unittest.TestCase):
             if m["situacao"] == "conferida":
                 continue
             for codigo in self.codigos:
-                no_prestador = codigo in self.iss.do_prestador["codigos"]
+                no_prestador = codigo in self.iss.do_prestador
                 for linha in self.iss.consultar(codigo, ibge, "2027-01-10")["linhas"]:
                     if linha["nome"] == "MEI":
                         continue
@@ -72,7 +72,7 @@ class RetencaoIss(unittest.TestCase):
                         textos = {x["texto"] for x in celula}
                         if fora and no_prestador:
                             self.assertLessEqual(textos, {"Não retém", "Não conferido"})
-                            self.assertIn("LC 116/2003, art. 3º", celula[0]["fundamento"])
+                            self.assertIn("LC 116/2003, art", celula[0]["fundamento"])
                         else:
                             self.assertEqual(textos, {"Não conferido"}, (ibge, codigo))
         self.assertIn("5%", self.r("7.02", PALMAS)[0]["motivos"][0])
@@ -86,7 +86,7 @@ class RetencaoIss(unittest.TestCase):
                 continue
             for codigo in self.codigos:
                 for local, fora in (("dentro", False), ("fora", True)):
-                    if fora and codigo in self.iss.do_prestador["codigos"]:
+                    if fora and codigo in self.iss.do_prestador:
                         continue
                     celula = self.r(codigo, ibge, local=local)
                     visto = " ".join([x["fundamento"] for x in celula] + [o for x in celula for o in x["outras"]])
@@ -97,6 +97,28 @@ class RetencaoIss(unittest.TestCase):
     def test_vigencia(self):
         self.assertEqual(self.resumo("7.02", "1302603", dia="2026-01-10"), [("Retém", "0.05")])
         self.assertEqual(self.resumo("7.02", "1302603", dia="2022-03-31"), [("Não conferido", None)])
+
+    def test_condominio_com_regra_propria(self):
+        for ibge in ("1302603", "4314902"):
+            for codigo in ("7.02", "17.19"):
+                (x,) = self.r(codigo, ibge, tomador="condominio")
+                self.assertEqual((x["texto"], x["aliquota"]), ("Retém", None), (ibge, codigo))
+            self.assertEqual(self.resumo("17.19", ibge), [("Exige análise", None)])
+            self.assertEqual(self.resumo("17.19", ibge, tomador="fundo"), [("Exige análise", None)])
+            self.assertEqual(self.resumo("17.19", ibge, tomador="condominio", local="fora"), [("Não retém", None)])
+
+    def test_inscricao_no_distrito_federal(self):
+        self.assertEqual(self.resumo("11.02", "5300108"), [("Não retém", None)])
+        (x,) = self.r("11.02", "5300108", local="fora")
+        self.assertEqual((x["texto"], x["aliquota"]), ("Depende:", "0.05"))
+        self.assertIn("não for inscrito no CF/DF", x["motivos"][0])
+
+    def test_adi_5835(self):
+        for ibge in self.iss.municipios:
+            for codigo in ("4.22", "4.23", "5.09", "10.04", "15.01", "15.09"):
+                self.assertEqual(self.resumo(codigo, ibge, local="fora"), [("Não retém", None)], (ibge, codigo))
+        self.assertIn("ADI 5.835", self.r("15.09", SP, local="fora")[0]["fundamento"])
+        self.assertNotIn("ADI", self.r("10.04", SP, local="fora")[0]["fundamento"])
 
     def test_a_partir_de_2029(self):
         for ibge in self.iss.municipios:

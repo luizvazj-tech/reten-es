@@ -25,6 +25,8 @@ _SEM_BENEFICIO = "o Município do prestador conceder benefício que reduza o ISS
 _EXTERIOR = "o serviço vier do exterior ou lá tiver começado (LC nº 116/2003, art. 6º, § 2º, I)"
 # Tomadores privados comuns. Os demais entram como hipóteses à parte.
 _GERAL = re.compile(r"(Pessoa (física|jurídica)(?! de direito público$)|Tomador(?!es)|Órgão público ou pessoa jurídica|Inscrito no CNPJ)(?!.*relacionada em)")
+_CONDOMINIO = re.compile(r"Condomínio")
+_CADASTRO = re.compile(r"não (for )?inscrito", re.I)
 # Condições ligadas à situação do prestador, que a consulta não presume.
 _ESPECIAL = re.compile(r"Somente se (a pessoa jurídica prestadora |o prestador )(não (comprovar|tiver)|for (pessoa física|autônomo))")
 
@@ -50,7 +52,8 @@ class Iss:
                 if m["ibge"] and m["situacao"] != "conferida" and r["confirmado"]:
                     raise ValueError(f"ISS de {m['municipio']}: regra confirmada em Município não conferido.")
         listas = [r for r in self.nacional["regras"] if r["codigos"] != "todos"]
-        self.do_prestador, = [r for r in listas if r["resultado"] == "nao_retem"]
+        # Imposto devido no Município do prestador, com o fundamento de cada código (art. 3º, caput, ou decisão do STF).
+        self.do_prestador = {c: r for r in listas if r["resultado"] == "nao_retem" and r["prestador_de_fora"] for c in r["codigos"]}
         self.do_tomador, = [r for r in listas if r["resultado"] == "analise" and r["prestador_de_fora"] is None]
         self.simples, = [r for r in self.nacional["regras"] if r["prestador_simples"] and r["resultado"] == "analise"]
         self.mei, = [r for r in self.nacional["regras"] if r["prestador_simples"] and r["resultado"] == "nao_retem"]
@@ -72,12 +75,14 @@ class Iss:
                               fundamento="LC 116/2003, art. 8º-B; LC 214/2025, art. 543, IV")]
         if regime == "mei":
             return [_resposta(NAO_INCIDE, "Não retém", "O MEI recolhe o ISS em valor fixo mensal.", fundamento=self.mei["fundamento"])]
-        no_prestador = codigo in self.do_prestador["codigos"]
+        no_prestador = codigo in self.do_prestador
         servem = [r for r in municipio["regras"] if (r["codigos"] == "todos" or codigo in r["codigos"]) and r["prestador_de_fora"] in (None, fora)
                   and (r["inicio"] or "") <= emissao <= (r["fim"] or "9999")]
-        diretas = [r for r in servem if self._direta(r)]
+        diretas = [r for r in servem if self._direta(r, tomador)]
+        if tomador == "condominio" and any(_CONDOMINIO.match(r["tomador"] or "") for r in diretas):
+            diretas = [r for r in diretas if "condomínio" in r["tomador"].lower()]
         if fora and no_prestador:
-            return self._devido_fora(diretas, regime)
+            return self._devido_fora(self.do_prestador[codigo], diretas, regime)
         respostas = [self._municipal(r, tomador, regime, no_prestador) for r in diretas]
         outras = [self._descrever(r) for r in servem if r not in diretas and municipio["situacao"] != "nao_conferida"]
         if not respostas:
@@ -97,21 +102,21 @@ class Iss:
         return respostas
 
     @staticmethod
-    def _direta(r):
-        """Regra que alcança o tomador comum sem depender da situação cadastral do prestador."""
-        return bool(_GERAL.match(r["tomador"] or "")) and not _ESPECIAL.match(r["condicao"] or "") and (r["codigos"] != "todos" or r["resultado"] == "retem")
+    def _direta(r, tomador):
+        """Regra que alcança o tomador informado, sem depender de fato excepcional do prestador."""
+        return bool(_GERAL.match(r["tomador"] or "") or tomador == "condominio" and _CONDOMINIO.match(r["tomador"] or "")) and not _ESPECIAL.match(r["condicao"] or "") and (r["codigos"] != "todos" or r["resultado"] == "retem")
 
-    def _devido_fora(self, diretas, regime):
+    def _devido_fora(self, nacional, diretas, regime):
         """O imposto é do Município do prestador: a lei da capital, em regra, não alcança o tomador."""
         divergente = [r for r in diretas if r["resultado"] != "nao_retem" and r["codigos"] != "todos"]
         outras = [self._descrever(r) for r in divergente]
         if any(r["resultado"] == "retem" for r in divergente):
             return [_resposta(INCONCLUSIVO, "Exige análise" if all(r["confirmado"] for r in divergente) else "Não conferido",
                               "Pela lei nacional, o ISS é devido no Município do prestador, mas a lei da capital manda reter.",
-                              fundamento=self.do_prestador["fundamento"], outras=outras)]
+                              fundamento=nacional["fundamento"], outras=outras)]
         mudancas = [{"texto": "Exige análise" if regime == "simples" else "Retém", "aliquota": None, "se": [_SEM_BENEFICIO, _EXTERIOR]}]
         return [_resposta(NAO_INCIDE, "Não retém", "O ISS é devido no Município do prestador, desde que ele não tenha unidade na capital do tomador.",
-                          fundamento=self.do_prestador["fundamento"], mudancas=mudancas, outras=outras)]
+                          fundamento=nacional["fundamento"], mudancas=mudancas, outras=outras + ([nacional["observacao"]] if "STF" in nacional["fundamento"] else []))]
 
     def _municipal(self, r, tomador, regime, no_prestador):
         condominio = "condomínio" in (r["tomador"] or "").lower()
@@ -132,14 +137,15 @@ class Iss:
         if regime == "imune":
             return _resposta(INCONCLUSIVO, "Exige análise", "A imunidade ou isenção do ISS afasta o imposto, mas a dispensa da retenção depende de comprovação conforme a lei municipal. Sem ela, retém"
                              + (f" {_percentual(aliquota)}." if aliquota else "."), *motivos, fundamento=r["fundamento"], outras=outras)
+        texto = "Depende:" if _CADASTRO.search(r["condicao"] or "") else "Retém"
         if regime == "simples":
             fundamento = f"{r['fundamento']}; {self.simples['fundamento']}"
             if no_prestador:
                 return _resposta(INCONCLUSIVO, "Exige análise", "A lei municipal manda reter, mas a LC nº 123/2006 só admite a retenção do optante nas hipóteses do art. 3º da LC nº 116/2003, "
                                  "e este serviço não está entre elas.", *motivos, fundamento=fundamento, outras=outras)
-            return _resposta(RETER, "Retém", "Alíquota efetiva de ISS do mês anterior, informada na nota; 2% no mês de início da atividade e 5% se a nota não informar.", "Não retém se o optante recolher o ISS em valor fixo mensal (LC 123/2006, art. 21, § 4º, IV).", *motivos,
+            return _resposta(RETER, texto, "Alíquota efetiva de ISS do mês anterior, informada na nota; 2% no mês de início da atividade e 5% se a nota não informar.", "Não retém se o optante recolher o ISS em valor fixo mensal (LC 123/2006, art. 21, § 4º, IV).", *motivos,
                              fundamento=fundamento, outras=outras)
-        return _resposta(RETER, "Retém", *motivos, "" if aliquota else "Alíquota a verificar na lei municipal.", aliquota=aliquota, fundamento=r["fundamento"], outras=outras)
+        return _resposta(RETER, texto, *motivos, "" if aliquota else "Alíquota a verificar na lei municipal.", aliquota=aliquota, fundamento=r["fundamento"], outras=outras)
 
     @staticmethod
     def _descrever(r):

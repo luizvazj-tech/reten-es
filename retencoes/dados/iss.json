@@ -119,6 +119,7 @@
      "10.01",
      "10.02",
      "10.03",
+     "10.04",
      "10.05",
      "10.06",
      "10.07",
@@ -220,6 +221,26 @@
     "fim": null,
     "confirmado": true,
     "observacao": "Pressupõe que o prestador não tenha unidade econômica no Município do tomador (art. 4º)."
+   },
+   {
+    "codigos": [
+     "4.22",
+     "4.23",
+     "5.09",
+     "15.01",
+     "15.09"
+    ],
+    "resultado": "nao_retem",
+    "aliquota": null,
+    "prestador_de_fora": true,
+    "prestador_simples": null,
+    "tomador": null,
+    "condicao": "O imposto é devido no Município do prestador: o STF declarou inconstitucionais os incisos XXIII a XXV do art. 3º, que o deslocavam para o domicílio do tomador. Ressalvam-se o serviço do exterior e o descumprimento da alíquota mínima.",
+    "fundamento": "LC 116/2003, art. 3º, caput; STF, ADI 5.835 (acórdão de 06/06/2023)",
+    "inicio": null,
+    "fim": null,
+    "confirmado": true,
+    "observacao": "Acórdão lido em cópia publicada por entidade do setor. Trânsito em julgado em 09/08/2023, segundo duas fontes secundárias, uma delas indicando não ter havido modulação; falta a certidão do STF."
    },
    {
     "codigos": [
@@ -621,6 +642,20 @@
    "pendencias": "Prazo, remetido a regulamento (art. 21). As Leis 2.924/2022 e 3.595/2025 foram conferidas por resumo e alteram só o art. 23 (multas e parcelamento); outras alterações não foram pesquisadas uma a uma.",
    "regras": [
     {
+     "codigos": "todos",
+     "resultado": "retem",
+     "aliquota": null,
+     "prestador_de_fora": null,
+     "prestador_simples": null,
+     "tomador": "Condomínio comercial ou residencial",
+     "condicao": "Imposto devido a Manaus. O condomínio comercial é substituto (art. 17); o residencial é responsável solidário pela retenção (art. 18).",
+     "fundamento": "Lei 2.833/2021, arts. 17, XXXI, e 18, XIX",
+     "inicio": "2022-04-01",
+     "fim": null,
+     "confirmado": true,
+     "observacao": "Anexo II: 2% em saúde, ensino regular, hospedagem, gráfica e transporte; 3% em câmbio e seguros; 5% nos demais."
+    },
+    {
      "codigos": [
       "3.05",
       "7.02",
@@ -654,7 +689,7 @@
      "aliquota": null,
      "prestador_de_fora": null,
      "prestador_simples": null,
-     "tomador": "Construtoras, indústrias, aviação, bancos, seguradoras, concessionárias, combustíveis, portos, planos de saúde, shoppings, Sistema S, ensino, hospitais, atacado, supermercados, veículos, condomínios, fundações, associações e órgãos públicos",
+     "tomador": "Construtoras, indústrias, aviação, bancos, seguradoras, concessionárias, combustíveis, portos, planos de saúde, shoppings, Sistema S, ensino, hospitais, atacado, supermercados, veículos, fundações, associações e órgãos públicos",
      "condicao": "Depende de o tomador estar entre os indicados. Tomador que não esteja na lista não retém por este dispositivo.",
      "fundamento": "Lei 2.833/2021, arts. 17 e 18",
      "inicio": "2022-04-01",
@@ -775,7 +810,7 @@
      "inicio": null,
      "fim": null,
      "confirmado": false,
-     "observacao": null
+     "observacao": "15.09: conferir com a ADI 5.835, que mantém o imposto no Município do prestador."
     },
     {
      "codigos": "todos",
@@ -823,9 +858,6 @@
      "codigos": [
       "3.04",
       "3.05",
-      "4.22",
-      "4.23",
-      "5.09",
       "7.02",
       "7.04",
       "7.05",
@@ -857,8 +889,6 @@
       "12.16",
       "12.17",
       "14.14",
-      "15.01",
-      "15.09",
       "16.01",
       "16.02",
       "17.05",
@@ -1873,8 +1903,7 @@
       "7.05",
       "7.11",
       "7.17",
-      "7.19",
-      "16.02"
+      "7.19"
      ],
      "resultado": "retem",
      "aliquota": "0.05",
@@ -1886,11 +1915,27 @@
      "inicio": null,
      "fim": null,
      "confirmado": true,
-     "observacao": "A lei paulistana tem numeração própria; o código foi convertido pela descrição do serviço. 16.01: 2%, com regras próprias para certos transportes de passageiros."
+     "observacao": "A lei paulistana tem numeração própria; o código foi convertido pela descrição do serviço. 16.01: 2%. 16.02: 2% para transporte de escolares e por táxi (art. 16, I, \"f\"); 5% nos demais casos."
     },
     {
      "codigos": [
       "16.01"
+     ],
+     "resultado": "retem",
+     "aliquota": "0.02",
+     "prestador_de_fora": true,
+     "prestador_simples": null,
+     "tomador": "Pessoa jurídica, ainda que imune ou isenta, e condomínio",
+     "condicao": "Serviço prestado em São Paulo por prestador estabelecido fora.",
+     "fundamento": "Lei 13.701/2003, art. 9º, II, \"b\" (Lei 16.757/2017); alíquotas: art. 16",
+     "inicio": null,
+     "fim": null,
+     "confirmado": true,
+     "observacao": "A lei paulistana tem numeração própria; o código foi convertido pela descrição do serviço. 16.01: 2%. 16.02: 2% para transporte de escolares e por táxi (art. 16, I, \"f\"); 5% nos demais casos."
+    },
+    {
+     "codigos": [
+      "16.02"
      ],
      "resultado": "retem",
      "aliquota": null,
@@ -1902,7 +1947,7 @@
      "inicio": null,
      "fim": null,
      "confirmado": true,
-     "observacao": "A lei paulistana tem numeração própria; o código foi convertido pela descrição do serviço. 16.01: 2%, com regras próprias para certos transportes de passageiros."
+     "observacao": "A lei paulistana tem numeração própria; o código foi convertido pela descrição do serviço. 16.01: 2%. 16.02: 2% para transporte de escolares e por táxi (art. 16, I, \"f\"); 5% nos demais casos."
     },
     {
      "codigos": [
@@ -1918,7 +1963,7 @@
      "inicio": null,
      "fim": null,
      "confirmado": true,
-     "observacao": "A lei paulistana tem numeração própria; o código foi convertido pela descrição do serviço. 16.01: 2%, com regras próprias para certos transportes de passageiros."
+     "observacao": "A lei paulistana tem numeração própria; o código foi convertido pela descrição do serviço. 16.01: 2%. 16.02: 2% para transporte de escolares e por táxi (art. 16, I, \"f\"); 5% nos demais casos."
     },
     {
      "codigos": [
@@ -2008,12 +2053,12 @@
    "municipio": "Curitiba",
    "uf": "PR",
    "fonte": "https://mid.curitiba.pr.gov.br/2023/00373531.pdf",
-   "conferida_em": "2026-12-30",
-   "situacao": "conferida",
+   "conferida_em": null,
+   "situacao": "parcial",
    "texto_ate": "2023-01-30",
    "prazo": null,
    "excecoes": "Não retém de MEI (LC 40/2001, art. 8º-B). Seguradora não retém de optante pelo Simples (art. 8º, § 8º).",
-   "pendencias": "Alterações posteriores a 30/01/2023 (o Manual do Contabilista de 2025 confirma os 16 serviços e a condição de prestador de fora); decreto do prazo, indicado como dia 20 em página oficial.",
+   "pendencias": "Texto oficial da LC 152, de 16/12/2026, que altera o ISS; segundo notícia, há mudanças em vigor desde a publicação e outras em 2027, sem menção a retenção. Demais alterações posteriores a 30/01/2023 (o Manual do Contabilista de 2025 confirma os 16 serviços e a condição de prestador de fora); decreto do prazo, indicado como dia 20 em página oficial.",
    "regras": [
     {
      "codigos": [
@@ -2035,12 +2080,12 @@
      "aliquota": "0.05",
      "prestador_de_fora": true,
      "prestador_simples": null,
-     "tomador": "Pessoa jurídica de direito privado, ainda que imune ou isenta, e condomínio",
+     "tomador": "Pessoa jurídica de direito privado, ainda que imune ou isenta, condomínio e outros entes despersonalizados",
      "condicao": "Somente se a nota não comprovar prestador estabelecido em Curitiba.",
-     "fundamento": "LC 40/2001, art. 8º-A, II e § 1º (LC 107/2017); alíquotas: art. 4º",
+     "fundamento": "LC 40/2001, art. 8º-A, II e §§ 1º e 3º (LC 107/2017); alíquotas: art. 4º",
      "inicio": null,
      "fim": null,
-     "confirmado": true,
+     "confirmado": false,
      "observacao": "7.10 e 11.02: 2,5% para limpeza, conservação e vigilância; demais atividades, 5%. 17.10: a lei reserva 2% a feiras, exposições e congressos; conferir o enquadramento."
     },
     {
@@ -2052,12 +2097,12 @@
      "aliquota": "0.025",
      "prestador_de_fora": true,
      "prestador_simples": null,
-     "tomador": "Pessoa jurídica de direito privado, ainda que imune ou isenta, e condomínio",
+     "tomador": "Pessoa jurídica de direito privado, ainda que imune ou isenta, condomínio e outros entes despersonalizados",
      "condicao": "Somente se a nota não comprovar prestador estabelecido em Curitiba.",
-     "fundamento": "LC 40/2001, art. 8º-A, II e § 1º (LC 107/2017); alíquotas: art. 4º",
+     "fundamento": "LC 40/2001, art. 8º-A, II e §§ 1º e 3º (LC 107/2017); alíquotas: art. 4º",
      "inicio": null,
      "fim": null,
-     "confirmado": true,
+     "confirmado": false,
      "observacao": "7.10 e 11.02: 2,5% para limpeza, conservação e vigilância; demais atividades, 5%. 17.10: a lei reserva 2% a feiras, exposições e congressos; conferir o enquadramento."
     },
     {
@@ -2068,12 +2113,12 @@
      "aliquota": null,
      "prestador_de_fora": true,
      "prestador_simples": null,
-     "tomador": "Pessoa jurídica de direito privado, ainda que imune ou isenta, e condomínio",
+     "tomador": "Pessoa jurídica de direito privado, ainda que imune ou isenta, condomínio e outros entes despersonalizados",
      "condicao": "Somente se a nota não comprovar prestador estabelecido em Curitiba.",
-     "fundamento": "LC 40/2001, art. 8º-A, II e § 1º (LC 107/2017); alíquotas: art. 4º",
+     "fundamento": "LC 40/2001, art. 8º-A, II e §§ 1º e 3º (LC 107/2017); alíquotas: art. 4º",
      "inicio": null,
      "fim": null,
-     "confirmado": true,
+     "confirmado": false,
      "observacao": "7.10 e 11.02: 2,5% para limpeza, conservação e vigilância; demais atividades, 5%. 17.10: a lei reserva 2% a feiras, exposições e congressos; conferir o enquadramento."
     },
     {
@@ -2099,12 +2144,12 @@
      "aliquota": null,
      "prestador_de_fora": false,
      "prestador_simples": null,
-     "tomador": "Pessoa jurídica de direito privado",
+     "tomador": "Pessoa jurídica de direito privado, condomínio e outros entes despersonalizados",
      "condicao": "Prestador estabelecido em Curitiba, comprovado na nota.",
      "fundamento": "LC 40/2001, art. 8º-A, § 1º",
      "inicio": null,
      "fim": null,
-     "confirmado": true,
+     "confirmado": false,
      "observacao": null
     },
     {
@@ -2132,7 +2177,7 @@
      "fundamento": "LC 40/2001, art. 8º, XI (LC 107/2017); alíquotas: art. 4º",
      "inicio": null,
      "fim": null,
-     "confirmado": true,
+     "confirmado": false,
      "observacao": "7.10 e 11.02: 2,5% para limpeza, conservação e vigilância; demais atividades, 5%. 17.10: a lei reserva 2% a feiras, exposições e congressos; conferir o enquadramento."
     },
     {
@@ -2149,7 +2194,7 @@
      "fundamento": "LC 40/2001, art. 8º, XI (LC 107/2017); alíquotas: art. 4º",
      "inicio": null,
      "fim": null,
-     "confirmado": true,
+     "confirmado": false,
      "observacao": "7.10 e 11.02: 2,5% para limpeza, conservação e vigilância; demais atividades, 5%. 17.10: a lei reserva 2% a feiras, exposições e congressos; conferir o enquadramento."
     },
     {
@@ -2165,7 +2210,7 @@
      "fundamento": "LC 40/2001, art. 8º, XI (LC 107/2017); alíquotas: art. 4º",
      "inicio": null,
      "fim": null,
-     "confirmado": true,
+     "confirmado": false,
      "observacao": "7.10 e 11.02: 2,5% para limpeza, conservação e vigilância; demais atividades, 5%. 17.10: a lei reserva 2% a feiras, exposições e congressos; conferir o enquadramento."
     },
     {
@@ -2179,7 +2224,7 @@
      "fundamento": "LC 40/2001, art. 8º, I, II, IV a VII, IX e XII",
      "inicio": null,
      "fim": null,
-     "confirmado": true,
+     "confirmado": false,
      "observacao": "A retenção de prestador de fora sem cadastro (art. 8º, XIII) foi revogada pela LC 134/2022."
     }
    ]
@@ -2264,7 +2309,7 @@
    "texto_ate": "2024-04-10",
    "prazo": "Até o dia 10 do mês seguinte à competência; órgãos públicos, no pagamento (LC 306/1993, art. 2º, § 1º).",
    "excecoes": "Não retém de autônomo, sociedade de profissionais, isento e imune (art. 1º, § 3º), nem nos casos do § 10 e do art. 41 do Decreto 15.416/2006, entre eles 4.22, 4.23, 5.09, 6.01, 6.02, 15.09, 21.01 e 22.01, com ressalvas.",
-   "pendencias": "Alterações posteriores a 10/04/2024; alíquotas do item 16.",
+   "pendencias": "Alterações posteriores a 10/04/2024.",
    "regras": [
     {
      "codigos": [
@@ -2281,7 +2326,7 @@
      "inicio": null,
      "fim": null,
      "confirmado": true,
-     "observacao": "7.10: 2,5% para limpeza e conservação; 5% nos demais. 3.05: 2% se ligado só a eventos; 5% nos demais. 17.05: 2,5% para portaria e recepção; 5% nos demais. 12.02: 3% em cinemas de até quatro salas; 5% nos demais. Item 16: alíquota não extraída. 7.02 e 7.05: 2,5% desde 01/06/2024 (LC 998/2023)."
+     "observacao": "7.10: 2,5% para limpeza e conservação; 5% nos demais. 3.05: 2% se ligado só a eventos; 5% nos demais. 17.05: 2,5% para portaria e recepção; 5% nos demais. 12.02: 3% em cinemas de até quatro salas; 5% nos demais. 16.01: 2,5% para transporte metroviário, aquaviário e lotação; 5% nos demais. 7.02 e 7.05: 2,5% desde 01/06/2024 (LC 998/2023)."
     },
     {
      "codigos": [
@@ -2297,7 +2342,7 @@
      "inicio": null,
      "fim": null,
      "confirmado": true,
-     "observacao": "7.10: 2,5% para limpeza e conservação; 5% nos demais. 3.05: 2% se ligado só a eventos; 5% nos demais. 17.05: 2,5% para portaria e recepção; 5% nos demais. 12.02: 3% em cinemas de até quatro salas; 5% nos demais. Item 16: alíquota não extraída. 7.02 e 7.05: 2,5% desde 01/06/2024 (LC 998/2023)."
+     "observacao": "7.10: 2,5% para limpeza e conservação; 5% nos demais. 3.05: 2% se ligado só a eventos; 5% nos demais. 17.05: 2,5% para portaria e recepção; 5% nos demais. 12.02: 3% em cinemas de até quatro salas; 5% nos demais. 16.01: 2,5% para transporte metroviário, aquaviário e lotação; 5% nos demais. 7.02 e 7.05: 2,5% desde 01/06/2024 (LC 998/2023)."
     },
     {
      "codigos": [
@@ -2318,7 +2363,7 @@
      "inicio": null,
      "fim": null,
      "confirmado": true,
-     "observacao": "7.10: 2,5% para limpeza e conservação; 5% nos demais. 3.05: 2% se ligado só a eventos; 5% nos demais. 17.05: 2,5% para portaria e recepção; 5% nos demais. 12.02: 3% em cinemas de até quatro salas; 5% nos demais. Item 16: alíquota não extraída. 7.02 e 7.05: 2,5% desde 01/06/2024 (LC 998/2023)."
+     "observacao": "7.10: 2,5% para limpeza e conservação; 5% nos demais. 3.05: 2% se ligado só a eventos; 5% nos demais. 17.05: 2,5% para portaria e recepção; 5% nos demais. 12.02: 3% em cinemas de até quatro salas; 5% nos demais. 16.01: 2,5% para transporte metroviário, aquaviário e lotação; 5% nos demais. 7.02 e 7.05: 2,5% desde 01/06/2024 (LC 998/2023)."
     },
     {
      "codigos": [
@@ -2334,7 +2379,7 @@
      "inicio": null,
      "fim": null,
      "confirmado": true,
-     "observacao": "7.10: 2,5% para limpeza e conservação; 5% nos demais. 3.05: 2% se ligado só a eventos; 5% nos demais. 17.05: 2,5% para portaria e recepção; 5% nos demais. 12.02: 3% em cinemas de até quatro salas; 5% nos demais. Item 16: alíquota não extraída. 7.02 e 7.05: 2,5% desde 01/06/2024 (LC 998/2023)."
+     "observacao": "7.10: 2,5% para limpeza e conservação; 5% nos demais. 3.05: 2% se ligado só a eventos; 5% nos demais. 17.05: 2,5% para portaria e recepção; 5% nos demais. 12.02: 3% em cinemas de até quatro salas; 5% nos demais. 16.01: 2,5% para transporte metroviário, aquaviário e lotação; 5% nos demais. 7.02 e 7.05: 2,5% desde 01/06/2024 (LC 998/2023)."
     },
     {
      "codigos": [
@@ -2350,14 +2395,13 @@
      "inicio": null,
      "fim": null,
      "confirmado": true,
-     "observacao": "7.10: 2,5% para limpeza e conservação; 5% nos demais. 3.05: 2% se ligado só a eventos; 5% nos demais. 17.05: 2,5% para portaria e recepção; 5% nos demais. 12.02: 3% em cinemas de até quatro salas; 5% nos demais. Item 16: alíquota não extraída. 7.02 e 7.05: 2,5% desde 01/06/2024 (LC 998/2023)."
+     "observacao": "7.10: 2,5% para limpeza e conservação; 5% nos demais. 3.05: 2% se ligado só a eventos; 5% nos demais. 17.05: 2,5% para portaria e recepção; 5% nos demais. 12.02: 3% em cinemas de até quatro salas; 5% nos demais. 16.01: 2,5% para transporte metroviário, aquaviário e lotação; 5% nos demais. 7.02 e 7.05: 2,5% desde 01/06/2024 (LC 998/2023)."
     },
     {
      "codigos": [
       "3.05",
       "12.02",
       "16.01",
-      "16.02",
       "17.05"
      ],
      "resultado": "retem",
@@ -2370,7 +2414,7 @@
      "inicio": null,
      "fim": null,
      "confirmado": true,
-     "observacao": "7.10: 2,5% para limpeza e conservação; 5% nos demais. 3.05: 2% se ligado só a eventos; 5% nos demais. 17.05: 2,5% para portaria e recepção; 5% nos demais. 12.02: 3% em cinemas de até quatro salas; 5% nos demais. Item 16: alíquota não extraída."
+     "observacao": "7.10: 2,5% para limpeza e conservação; 5% nos demais. 3.05: 2% se ligado só a eventos; 5% nos demais. 17.05: 2,5% para portaria e recepção; 5% nos demais. 12.02: 3% em cinemas de até quatro salas; 5% nos demais. 16.01: 2,5% para transporte metroviário, aquaviário e lotação; 5% nos demais."
     },
     {
      "codigos": [
@@ -2379,6 +2423,7 @@
       "12.06",
       "12.09",
       "12.16",
+      "16.02",
       "20.01",
       "20.02",
       "20.03"
@@ -2393,7 +2438,7 @@
      "inicio": null,
      "fim": null,
      "confirmado": true,
-     "observacao": "7.10: 2,5% para limpeza e conservação; 5% nos demais. 3.05: 2% se ligado só a eventos; 5% nos demais. 17.05: 2,5% para portaria e recepção; 5% nos demais. 12.02: 3% em cinemas de até quatro salas; 5% nos demais. Item 16: alíquota não extraída."
+     "observacao": "7.10: 2,5% para limpeza e conservação; 5% nos demais. 3.05: 2% se ligado só a eventos; 5% nos demais. 17.05: 2,5% para portaria e recepção; 5% nos demais. 12.02: 3% em cinemas de até quatro salas; 5% nos demais. 16.01: 2,5% para transporte metroviário, aquaviário e lotação; 5% nos demais."
     },
     {
      "codigos": [
@@ -2409,7 +2454,7 @@
      "inicio": null,
      "fim": null,
      "confirmado": true,
-     "observacao": "7.10: 2,5% para limpeza e conservação; 5% nos demais. 3.05: 2% se ligado só a eventos; 5% nos demais. 17.05: 2,5% para portaria e recepção; 5% nos demais. 12.02: 3% em cinemas de até quatro salas; 5% nos demais. Item 16: alíquota não extraída."
+     "observacao": "7.10: 2,5% para limpeza e conservação; 5% nos demais. 3.05: 2% se ligado só a eventos; 5% nos demais. 17.05: 2,5% para portaria e recepção; 5% nos demais. 12.02: 3% em cinemas de até quatro salas; 5% nos demais. 16.01: 2,5% para transporte metroviário, aquaviário e lotação; 5% nos demais."
     },
     {
      "codigos": [
@@ -2437,7 +2482,7 @@
      "inicio": null,
      "fim": null,
      "confirmado": true,
-     "observacao": "7.10: 2,5% para limpeza e conservação; 5% nos demais. 3.05: 2% se ligado só a eventos; 5% nos demais. 17.05: 2,5% para portaria e recepção; 5% nos demais. 12.02: 3% em cinemas de até quatro salas; 5% nos demais. Item 16: alíquota não extraída."
+     "observacao": "7.10: 2,5% para limpeza e conservação; 5% nos demais. 3.05: 2% se ligado só a eventos; 5% nos demais. 17.05: 2,5% para portaria e recepção; 5% nos demais. 12.02: 3% em cinemas de até quatro salas; 5% nos demais. 16.01: 2,5% para transporte metroviário, aquaviário e lotação; 5% nos demais."
     },
     {
      "codigos": [
@@ -2483,13 +2528,27 @@
     },
     {
      "codigos": "todos",
+     "resultado": "retem",
+     "aliquota": null,
+     "prestador_de_fora": null,
+     "prestador_simples": null,
+     "tomador": "Condomínio",
+     "condicao": "Serviço prestado diretamente ao condomínio, com imposto devido a Porto Alegre.",
+     "fundamento": "LC 306/1993, art. 1º, XV",
+     "inicio": null,
+     "fim": null,
+     "confirmado": true,
+     "observacao": "Alcança todos os serviços, qualquer que seja a sede do prestador, salvo as exceções do Município."
+    },
+    {
+     "codigos": "todos",
      "resultado": "analise",
      "aliquota": null,
      "prestador_de_fora": null,
      "prestador_simples": null,
-     "tomador": "Bancos, seguradoras, companhias aéreas, loterias, turismo, administração pública, concessionárias, administradoras de imóveis, condomínios, hospitais, ensino privado, hotéis, planos de saúde, portos, aeroportos, rodoviárias e cartões",
+     "tomador": "Bancos, seguradoras, companhias aéreas, loterias, turismo, administração pública, concessionárias, administradoras de imóveis, hospitais, ensino privado, hotéis, planos de saúde, portos, aeroportos, rodoviárias e cartões",
      "condicao": "Depende de o tomador estar entre os indicados. Tomador que não esteja na lista não retém por este dispositivo. Alguns incisos alcançam serviços determinados.",
-     "fundamento": "LC 306/1993, art. 1º, I a X, XIV a XXI, XXIII e XXIV",
+     "fundamento": "LC 306/1993, art. 1º, I a X, XIV, XVII a XXI, XXIII e XXIV",
      "inicio": null,
      "fim": null,
      "confirmado": true,
@@ -2688,11 +2747,11 @@
      ],
      "resultado": "retem",
      "aliquota": "0.05",
-     "prestador_de_fora": null,
+     "prestador_de_fora": true,
      "prestador_simples": null,
      "tomador": "Pessoa jurídica, ainda que imune ou isenta",
-     "condicao": "Serviço com imposto devido ao Distrito Federal.",
-     "fundamento": "Decreto 25.508/2005, art. 9º, II (Decreto 44.560/2023); alíquotas: art. 38",
+     "condicao": "Somente se o prestador não for inscrito no CF/DF. O prestador de fora que tenha inscrição não sofre esta retenção.",
+     "fundamento": "Decreto 25.508/2005, art. 9º, II e § 8º (Decreto 44.560/2023); alíquotas: art. 38",
      "inicio": null,
      "fim": null,
      "confirmado": true,
@@ -2708,15 +2767,43 @@
      ],
      "resultado": "retem",
      "aliquota": "0.02",
-     "prestador_de_fora": null,
+     "prestador_de_fora": true,
      "prestador_simples": null,
      "tomador": "Pessoa jurídica, ainda que imune ou isenta",
-     "condicao": "Serviço com imposto devido ao Distrito Federal.",
-     "fundamento": "Decreto 25.508/2005, art. 9º, II (Decreto 44.560/2023); alíquotas: art. 38",
+     "condicao": "Somente se o prestador não for inscrito no CF/DF. O prestador de fora que tenha inscrição não sofre esta retenção.",
+     "fundamento": "Decreto 25.508/2005, art. 9º, II e § 8º (Decreto 44.560/2023); alíquotas: art. 38",
      "inicio": null,
      "fim": null,
      "confirmado": true,
      "observacao": "A retenção de 1% em 7.02 e 7.05 (art. 8º, § 11) foi revogada em 28/06/2024."
+    },
+    {
+     "codigos": [
+      "3.05",
+      "7.02",
+      "7.04",
+      "7.05",
+      "7.09",
+      "7.10",
+      "7.12",
+      "7.16",
+      "7.17",
+      "7.19",
+      "11.02",
+      "17.05",
+      "17.10"
+     ],
+     "resultado": "nao_retem",
+     "aliquota": null,
+     "prestador_de_fora": false,
+     "prestador_simples": null,
+     "tomador": "Tomador comum",
+     "condicao": "Prestador inscrito no CF/DF. Ressalva-se o tomador do art. 8º, que segue regra própria.",
+     "fundamento": "Decreto 25.508/2005, art. 9º, § 8º (Decreto 44.560/2023)",
+     "inicio": null,
+     "fim": null,
+     "confirmado": true,
+     "observacao": null
     },
     {
      "codigos": "todos",
@@ -2724,7 +2811,7 @@
      "aliquota": null,
      "prestador_de_fora": null,
      "prestador_simples": null,
-     "tomador": "Inscrito no CNPJ, ainda que imune ou isento",
+     "tomador": "Inscrito no CNPJ, inclusive condomínio, ainda que imune ou isento",
      "condicao": "Somente se o prestador não comprovar inscrição no cadastro fiscal (CF/DF) e o imposto for devido ao Distrito Federal.",
      "fundamento": "Decreto 25.508/2005, art. 9º, III (Decreto 35.318/2014)",
      "inicio": null,
@@ -2752,7 +2839,7 @@
      "aliquota": null,
      "prestador_de_fora": null,
      "prestador_simples": null,
-     "tomador": "Companhias aéreas, seguradoras, planos de saúde, bancos, clubes, promotores de eventos, telecomunicações, hospitais, concessionárias, construtoras, condomínios, Sistema S, indústrias, grande varejo e atacado, ensino médio e superior, incorporadoras, mídia, federações e fundos de previdência",
+     "tomador": "Companhias aéreas, seguradoras, planos de saúde, bancos, clubes, promotores de eventos, telecomunicações, hospitais, concessionárias, construtoras, condomínios comerciais e residenciais, shoppings, Sistema S, indústrias, grande varejo e atacado, ensino médio e superior, incorporadoras, mídia, federações e fundos de previdência",
      "condicao": "Só retém o tomador habilitado por ato da Secretaria de Fazenda.",
      "fundamento": "Decreto 25.508/2005, art. 8º, I a VII e IX a XXII, §§ 4º e 5º",
      "inicio": null,
