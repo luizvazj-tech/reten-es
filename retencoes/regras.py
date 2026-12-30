@@ -60,6 +60,10 @@ class Enquadramento:
     condicoes: tuple
     inicio: date | None
     fim: date | None
+    criterio: str
+
+    def vigente(self, dia):
+        return (self.inicio is None or self.inicio <= dia) and (self.fim is None or dia <= self.fim)
 
 
 @dataclass(frozen=True)
@@ -192,7 +196,8 @@ class Catalogo:
         self.orientacao_naturezas = dados.get("orientacao_naturezas", "")
         self.enquadramentos = tuple(
             Enquadramento(e["grupo"], e["motivo"], e["fundamento"], _condicoes(e["condicoes"], "Enquadramento"),
-                          data(e["inicio"]) if e.get("inicio") else None, data(e["fim"]) if e.get("fim") else None)
+                          data(e["inicio"]) if e.get("inicio") else None, data(e["fim"]) if e.get("fim") else None,
+                          e["criterio"])
             for e in dados.get("enquadramentos", []))
         usadas = {n for x in (*self.versoes, *self.enquadramentos) for c in x.condicoes if c.campo == "contrato.natureza_servico"
                   for n in ([c.valor] if isinstance(c.valor, str) else c.valor)}

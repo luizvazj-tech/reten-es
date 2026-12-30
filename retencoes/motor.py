@@ -146,8 +146,7 @@ def _grupo(grupo, operacao, catalogo, datas):
     if not aplicaveis:
         analises = []
         for e in catalogo.enquadramentos:
-            dia = datas["pagamento"]
-            if e.grupo == grupo and (e.inicio is None or e.inicio <= dia) and (e.fim is None or dia <= e.fim):
+            if e.grupo == grupo and e.vigente(datas[e.criterio]):
                 resposta, campos = _todas(e.condicoes, operacao)
                 if resposta:
                     analises.append(f"{e.motivo} ({e.fundamento}).")
@@ -184,7 +183,7 @@ def _grupo(grupo, operacao, catalogo, datas):
         if operacao.pagamento.outros_na_ocasiao is None:
             return faltando(["pagamento.outros_na_ocasiao"])
         if operacao.pagamento.outros_na_ocasiao:
-            return aberto("analise", f"O limite de R$ {v.limite.valor} considera a soma do que se pagou na mesma ocasião ({v.limite.fundamento}).")
+            return aberto("analise", f"O limite de R$ {v.limite.valor} considera a soma do que se pagou ou creditou no mesmo dia ({v.limite.fundamento}).")
     vencimento = dia_20_do_mes_seguinte(datas[v.criterio]).isoformat() if v.prazo and situacao == RETER else None
     return Item(grupo, situacao, valor, base, componentes, motivos, registros, None, v.aviso, vencimento, v.prazo)
 

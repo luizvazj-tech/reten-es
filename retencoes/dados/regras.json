@@ -52,12 +52,14 @@
   "locação de mão de obra",
   "manutenção",
   "transporte de valores",
-  "construção civil"
+  "construção civil",
+  "conserto isolado"
  ],
- "orientacao_naturezas": "Use \"medicina\" apenas quando não prestada por hospital, pronto-socorro, ambulatório, banco de sangue ou casa de saúde ou de repouso. Use \"construção civil\", e não \"engenharia\", para obras. Serviços fora desta lista, como assessoria creditícia, comissões e publicidade, ainda não são calculados.",
+ "orientacao_naturezas": "Use \"medicina\" apenas quando não prestada por hospital, pronto-socorro, ambulatório, banco de sangue ou casa de saúde ou de repouso. Use \"construção civil\", e não \"engenharia\", para obras. Use \"conserto isolado\" para o mero reparo de bem defeituoso e \"conservação\" para pintura ou troca de piso de imóvel. Não use \"transporte de valores\" para custódia ou tesouraria isolada. Serviços fora desta lista, como assessoria creditícia, comissões e publicidade, ainda não são calculados.",
  "enquadramentos": [
   {
    "grupo": "INSS",
+   "criterio": "emissao",
    "motivo": "Há cessão de mão de obra em serviço que não corresponde, pelo nome, ao rol legal: confirme o enquadramento",
    "fundamento": "IN RFB nº 2.110/2022, arts. 111 a 113",
    "condicoes": [
@@ -95,7 +97,8 @@
       "urbanismo",
       "veterinária",
       "locação de mão de obra",
-      "transporte de valores"
+      "transporte de valores",
+      "conserto isolado"
      ]
     },
     {
@@ -107,6 +110,7 @@
   },
   {
    "grupo": "IRRF",
+   "criterio": "pagamento_ou_credito",
    "fim": "2026-12-31",
    "motivo": "Há cessão de mão de obra: verifique se o serviço é locação de mão de obra, sujeita a 1%",
    "fundamento": "Decreto nº 9.580/2018, art. 716",
@@ -117,7 +121,7 @@
      "valor": [
       "construção civil",
       "manutenção",
-      "transporte de valores"
+      "conserto isolado"
      ]
     },
     {
@@ -129,6 +133,7 @@
   },
   {
    "grupo": "IRRF",
+   "criterio": "pagamento_ou_credito",
    "inicio": "2027-01-01",
    "motivo": "Há cessão de mão de obra: verifique se o serviço é locação de mão de obra, sujeita a 1%",
    "fundamento": "Decreto nº 9.580/2018, art. 716",
@@ -137,7 +142,8 @@
      "campo": "contrato.natureza_servico",
      "operador": "em",
      "valor": [
-      "construção civil"
+      "construção civil",
+      "conserto isolado"
      ]
     },
     {
@@ -148,7 +154,45 @@
    ]
   },
   {
+   "grupo": "IRRF",
+   "criterio": "pagamento_ou_credito",
+   "fim": "2026-12-31",
+   "motivo": "Manutenção que consiste em conservação de imóvel sofre 1%: registre a natureza como conservação",
+   "fundamento": "Solução de Consulta Cosit nº 190/2026",
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "manutenção"
+     ]
+    },
+    {
+     "campo": "contrato.conservacao_de_imovel",
+     "operador": "igual",
+     "valor": true
+    }
+   ]
+  },
+  {
+   "grupo": "IRRF",
+   "criterio": "pagamento_ou_credito",
+   "inicio": "2027-01-01",
+   "motivo": "Conserto isolado: confirme se a instrução normativa o exclui da retenção de 1%",
+   "fundamento": "IN RFB nº 2.356/2026, art. 2º, III",
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "conserto isolado"
+     ]
+    }
+   ]
+  },
+  {
    "grupo": "CSRF",
+   "criterio": "pagamento",
    "motivo": "Há cessão de mão de obra: verifique se o serviço é locação de mão de obra, sujeita à retenção",
    "fundamento": "Lei nº 10.833/2003, art. 30",
    "condicoes": [
@@ -156,7 +200,8 @@
      "campo": "contrato.natureza_servico",
      "operador": "em",
      "valor": [
-      "construção civil"
+      "construção civil",
+      "conserto isolado"
      ]
     },
     {
@@ -251,6 +296,17 @@
        "valor": true
       }
      ]
+    },
+    {
+     "motivo": "Prestador imune ou isento",
+     "fundamento": "IN SRF nº 23/1986, item II",
+     "condicoes": [
+      {
+       "campo": "prestador.imune_ou_isento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
     }
    ],
    "analises": [
@@ -266,11 +322,22 @@
      ]
     },
     {
-     "motivo": "Prestador com regime especial: a retenção pode ser afastada ou parcial",
-     "fundamento": "Verificar fonte oficial",
+     "motivo": "Cooperativa ou outro regime especial: aplica-se regra própria",
+     "fundamento": "Decreto nº 9.580/2018, art. 719",
      "condicoes": [
       {
        "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Tomador condomínio ou fundo de investimento: confirme se há dever de reter o IRRF",
+     "fundamento": "Verificar fonte oficial",
+     "condicoes": [
+      {
+       "campo": "tomador.condominio_ou_fundo",
        "operador": "igual",
        "valor": true
       }
@@ -282,7 +349,7 @@
     "inclusive": true,
     "comparar": "ambos",
     "agregacao": "mesma_ocasiao",
-    "fundamento": "Lei nº 9.430/1996, art. 67"
+    "fundamento": "Lei nº 9.430/1996, art. 67; Soluções de Consulta Cosit nº 258/2024 e 39/2026"
    },
    "prazo": "Lei nº 11.196/2005, art. 70, I; fato gerador no pagamento ou no crédito contábil"
   },
@@ -416,11 +483,33 @@
      ]
     },
     {
-     "motivo": "Prestador com regime especial: a retenção pode ser afastada ou parcial",
+     "motivo": "Prestador imune ou isento: a retenção pode ser afastada ou parcial",
      "fundamento": "IN RFB nº 2.356/2026, art. 22",
      "condicoes": [
       {
+       "campo": "prestador.imune_ou_isento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Cooperativa ou outro regime especial: aplica-se regra própria",
+     "fundamento": "Decreto nº 9.580/2018, art. 719",
+     "condicoes": [
+      {
        "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Tomador condomínio ou fundo de investimento: confirme se há dever de reter o IRRF",
+     "fundamento": "Verificar fonte oficial",
+     "condicoes": [
+      {
+       "campo": "tomador.condominio_ou_fundo",
        "operador": "igual",
        "valor": true
       }
@@ -488,11 +577,33 @@
    ],
    "analises": [
     {
-     "motivo": "Prestador com regime especial: a retenção pode ser afastada ou parcial",
+     "motivo": "Prestador imune ou isento: a retenção pode ser afastada ou parcial",
      "fundamento": "Verificar fonte oficial",
      "condicoes": [
       {
+       "campo": "prestador.imune_ou_isento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Cooperativa ou outro regime especial: aplica-se regra própria",
+     "fundamento": "Decreto nº 9.580/2018, art. 719",
+     "condicoes": [
+      {
        "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Tomador condomínio ou fundo de investimento: confirme se há dever de reter o IRRF",
+     "fundamento": "Verificar fonte oficial",
+     "condicoes": [
+      {
+       "campo": "tomador.condominio_ou_fundo",
        "operador": "igual",
        "valor": true
       }
@@ -504,7 +615,7 @@
     "inclusive": true,
     "comparar": "ambos",
     "agregacao": "mesma_ocasiao",
-    "fundamento": "Lei nº 9.430/1996, art. 67"
+    "fundamento": "Lei nº 9.430/1996, art. 67; Soluções de Consulta Cosit nº 258/2024 e 39/2026"
    },
    "prazo": "Lei nº 11.196/2005, art. 70, I; fato gerador no pagamento ou no crédito contábil"
   },
@@ -592,11 +703,33 @@
      ]
     },
     {
-     "motivo": "Prestador com regime especial: a retenção pode ser afastada ou parcial",
+     "motivo": "Prestador imune ou isento: a retenção pode ser afastada ou parcial",
      "fundamento": "IN RFB nº 2.356/2026, art. 22",
      "condicoes": [
       {
+       "campo": "prestador.imune_ou_isento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Cooperativa ou outro regime especial: aplica-se regra própria",
+     "fundamento": "Decreto nº 9.580/2018, art. 719",
+     "condicoes": [
+      {
        "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Tomador condomínio ou fundo de investimento: confirme se há dever de reter o IRRF",
+     "fundamento": "Verificar fonte oficial",
+     "condicoes": [
+      {
+       "campo": "tomador.condominio_ou_fundo",
        "operador": "igual",
        "valor": true
       }
@@ -613,15 +746,105 @@
    "prazo": "Lei nº 11.196/2005, art. 70, I; IN RFB nº 2.356/2026, art. 4º"
   },
   {
-   "regra": "R2-M",
+   "regra": "R2-T",
    "versao": 1,
    "grupo": "IRRF",
-   "enunciado": "IRRF de 1% sobre manutenção e transporte de valores a partir de 2027",
-   "fundamento": "IN RFB nº 2.356/2026, arts. 2º, III e VI, e 3º, I",
+   "enunciado": "IRRF de 1% sobre transporte de valores",
+   "fundamento": "Ato Declaratório Normativo Cosit nº 6/2000",
+   "situacao": "conferida",
+   "observacao": "Início de vigência fixado pelo alcance do sistema, que não apura fatos anteriores a 2026. Até 31/12/2026, o tomador optante pelo Simples também retém (Solução de Consulta Cosit nº 263/2017).",
+   "aviso": "",
+   "fonte_oficial": "https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=5813",
+   "conferida_por": "Parecer de conferência elaborado por Claude",
+   "conferida_em": "2026-12-30",
+   "inicio": "2026-01-01",
+   "fim": "2026-12-31",
+   "criterio": "pagamento_ou_credito",
+   "base": "valor_bruto",
+   "arredondamento": "meio_para_cima",
+   "componentes": [
+    {
+     "tributo": "IRRF",
+     "aliquota": "0.01",
+     "codigo_receita": "1708"
+    }
+   ],
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "transporte de valores"
+     ]
+    }
+   ],
+   "dispensas": [
+    {
+     "motivo": "Prestador optante pelo Simples Nacional",
+     "fundamento": "IN RFB nº 765/2007, art. 1º",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "analises": [
+    {
+     "motivo": "Prestador imune ou isento: a retenção pode ser afastada ou parcial",
+     "fundamento": "Verificar fonte oficial",
+     "condicoes": [
+      {
+       "campo": "prestador.imune_ou_isento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Cooperativa ou outro regime especial: aplica-se regra própria",
+     "fundamento": "Decreto nº 9.580/2018, art. 719",
+     "condicoes": [
+      {
+       "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Tomador condomínio ou fundo de investimento: confirme se há dever de reter o IRRF",
+     "fundamento": "Verificar fonte oficial",
+     "condicoes": [
+      {
+       "campo": "tomador.condominio_ou_fundo",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "limite": {
+    "valor": "10.00",
+    "inclusive": true,
+    "comparar": "ambos",
+    "agregacao": "mesma_ocasiao",
+    "fundamento": "Lei nº 9.430/1996, art. 67; Soluções de Consulta Cosit nº 258/2024 e 39/2026"
+   },
+   "prazo": "Lei nº 11.196/2005, art. 70, I; fato gerador no pagamento ou no crédito contábil"
+  },
+  {
+   "regra": "R2-T",
+   "versao": 2,
+   "grupo": "IRRF",
+   "enunciado": "IRRF de 1% sobre transporte de valores",
+   "fundamento": "Ato Declaratório Normativo Cosit nº 6/2000; IN RFB nº 2.356/2026, arts. 2º, VI, e 3º, I",
    "situacao": "conferida",
    "observacao": "",
-   "aviso": "A retenção de 1% sobre manutenção e transporte de valores consta da IN RFB nº 2.356/2026, mas o art. 716 do Decreto nº 9.580/2018 não menciona esses serviços. Há argumento de legalidade contra a ampliação (CTN, art. 97, III e IV). O código de receita está pendente.",
-   "fonte_oficial": "https://www.in.gov.br/web/dou/-/instrucao-normativa-rfb-n-2.356-de-15-de-dezembro-de-2026-751070394",
+   "aviso": "",
+   "fonte_oficial": "https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=5813",
    "conferida_por": "Parecer de conferência elaborado por Claude",
    "conferida_em": "2026-12-30",
    "inicio": "2027-01-01",
@@ -633,8 +856,7 @@
     {
      "tributo": "IRRF",
      "aliquota": "0.01",
-     "codigo_receita": null,
-     "codigo_pendente": true
+     "codigo_receita": "1708"
     }
    ],
    "condicoes": [
@@ -642,7 +864,6 @@
      "campo": "contrato.natureza_servico",
      "operador": "em",
      "valor": [
-      "manutenção",
       "transporte de valores"
      ]
     }
@@ -694,11 +915,156 @@
      ]
     },
     {
-     "motivo": "Prestador com regime especial: a retenção pode ser afastada ou parcial",
+     "motivo": "Prestador imune ou isento: a retenção pode ser afastada ou parcial",
      "fundamento": "IN RFB nº 2.356/2026, art. 22",
      "condicoes": [
       {
+       "campo": "prestador.imune_ou_isento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Cooperativa ou outro regime especial: aplica-se regra própria",
+     "fundamento": "Decreto nº 9.580/2018, art. 719",
+     "condicoes": [
+      {
        "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Tomador condomínio ou fundo de investimento: confirme se há dever de reter o IRRF",
+     "fundamento": "Verificar fonte oficial",
+     "condicoes": [
+      {
+       "campo": "tomador.condominio_ou_fundo",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "limite": {
+    "valor": "10.00",
+    "inclusive": true,
+    "comparar": "ambos",
+    "agregacao": "mesma_ocasiao",
+    "fundamento": "Lei nº 9.430/1996, art. 67; IN RFB nº 2.356/2026, art. 135, § 1º, I"
+   },
+   "prazo": "Lei nº 11.196/2005, art. 70, I; IN RFB nº 2.356/2026, art. 4º"
+  },
+  {
+   "regra": "R2-M",
+   "versao": 1,
+   "grupo": "IRRF",
+   "enunciado": "IRRF de 1% sobre manutenção a partir de 2027",
+   "fundamento": "IN RFB nº 2.356/2026, arts. 2º, III, e 3º, I",
+   "situacao": "conferida",
+   "observacao": "",
+   "aviso": "A retenção de 1% sobre manutenção consta da IN RFB nº 2.356/2026, mas o art. 716 do Decreto nº 9.580/2018 não menciona esse serviço. Há argumento de legalidade contra a ampliação (CTN, art. 97, III e IV). O código de receita está pendente.",
+   "fonte_oficial": "https://www.in.gov.br/web/dou/-/instrucao-normativa-rfb-n-2.356-de-15-de-dezembro-de-2026-751070394",
+   "conferida_por": "Parecer de conferência elaborado por Claude",
+   "conferida_em": "2026-12-30",
+   "inicio": "2027-01-01",
+   "fim": null,
+   "criterio": "pagamento_ou_credito",
+   "base": "valor_bruto",
+   "arredondamento": "meio_para_cima",
+   "componentes": [
+    {
+     "tributo": "IRRF",
+     "aliquota": "0.01",
+     "codigo_receita": null,
+     "codigo_pendente": true
+    }
+   ],
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "manutenção"
+     ]
+    }
+   ],
+   "dispensas": [
+    {
+     "motivo": "Tomador optante pelo Simples Nacional",
+     "fundamento": "IN RFB nº 2.356/2026, art. 27",
+     "condicoes": [
+      {
+       "campo": "tomador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador optante pelo Simples Nacional, com declaração ou consulta válida",
+     "fundamento": "IN RFB nº 2.356/2026, arts. 22, XI, e 23",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      },
+      {
+       "campo": "prestador.declaracao_simples_valida",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "analises": [
+    {
+     "motivo": "Prestador optante pelo Simples sem declaração ou consulta válida",
+     "fundamento": "IN RFB nº 2.356/2026, art. 23",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      },
+      {
+       "campo": "prestador.declaracao_simples_valida",
+       "operador": "igual",
+       "valor": false
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador imune ou isento: a retenção pode ser afastada ou parcial",
+     "fundamento": "IN RFB nº 2.356/2026, art. 22",
+     "condicoes": [
+      {
+       "campo": "prestador.imune_ou_isento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Cooperativa ou outro regime especial: aplica-se regra própria",
+     "fundamento": "Decreto nº 9.580/2018, art. 719",
+     "condicoes": [
+      {
+       "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Tomador condomínio ou fundo de investimento: confirme se há dever de reter o IRRF",
+     "fundamento": "Verificar fonte oficial",
+     "condicoes": [
+      {
+       "campo": "tomador.condominio_ou_fundo",
        "operador": "igual",
        "valor": true
       }
@@ -829,8 +1195,19 @@
    ],
    "analises": [
     {
+     "motivo": "Prestador imune ou isento: a retenção pode ser afastada ou parcial",
+     "fundamento": "Lei nº 10.833/2003, art. 31, § 2º",
+     "condicoes": [
+      {
+       "campo": "prestador.imune_ou_isento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
      "motivo": "Prestador com regime especial: a retenção pode ser afastada ou parcial",
-     "fundamento": "Lei nº 10.833/2003, arts. 31, § 2º, e 32",
+     "fundamento": "Lei nº 10.833/2003, art. 32",
      "condicoes": [
       {
        "campo": "prestador.regime_especial",
@@ -844,8 +1221,8 @@
     "valor": "10.00",
     "inclusive": true,
     "comparar": "ambos",
-    "agregacao": "mesma_ocasiao",
-    "fundamento": "Lei nº 10.833/2003, art. 31, § 3º"
+    "agregacao": "individual",
+    "fundamento": "Lei nº 10.833/2003, art. 31, § 3º; Solução de Consulta Cosit nº 258/2024"
    },
    "prazo": "Lei nº 10.833/2003, art. 35"
   },
@@ -967,8 +1344,19 @@
    ],
    "analises": [
     {
+     "motivo": "Prestador imune ou isento: a retenção pode ser afastada ou parcial",
+     "fundamento": "Lei nº 10.833/2003, art. 31, § 2º",
+     "condicoes": [
+      {
+       "campo": "prestador.imune_ou_isento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
      "motivo": "Prestador com regime especial: a retenção pode ser afastada ou parcial",
-     "fundamento": "Lei nº 10.833/2003, arts. 31, § 2º, e 32",
+     "fundamento": "Lei nº 10.833/2003, art. 32",
      "condicoes": [
       {
        "campo": "prestador.regime_especial",
@@ -982,8 +1370,8 @@
     "valor": "10.00",
     "inclusive": true,
     "comparar": "ambos",
-    "agregacao": "mesma_ocasiao",
-    "fundamento": "Lei nº 10.833/2003, art. 31, § 3º"
+    "agregacao": "individual",
+    "fundamento": "Lei nº 10.833/2003, art. 31, § 3º; Solução de Consulta Cosit nº 258/2024"
    },
    "prazo": "Lei nº 10.833/2003, art. 35"
   },
@@ -1113,8 +1501,19 @@
      ]
     },
     {
+     "motivo": "Prestador imune ou isento: a retenção pode ser afastada ou parcial",
+     "fundamento": "Lei nº 10.833/2003, art. 31, § 2º",
+     "condicoes": [
+      {
+       "campo": "prestador.imune_ou_isento",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
      "motivo": "Prestador com regime especial: a retenção pode ser afastada ou parcial",
-     "fundamento": "Lei nº 10.833/2003, arts. 31, § 2º, e 32",
+     "fundamento": "Lei nº 10.833/2003, art. 32",
      "condicoes": [
       {
        "campo": "prestador.regime_especial",

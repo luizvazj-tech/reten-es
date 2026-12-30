@@ -53,7 +53,8 @@ class CatalogoReal(unittest.TestCase):
     def nota(self, **trocas):
         base = dict(
             tomador__simples_nacional=False, prestador__simples_nacional=False, prestador__regime_especial=False,
-            prestador__sociedade_ligada=False, prestador__cprb=False, prestador__possui_empregados=True,
+            prestador__sociedade_ligada=False, prestador__imune_ou_isento=False, tomador__condominio_ou_fundo=False,
+            contrato__conservacao_de_imovel=False, prestador__cprb=False, prestador__possui_empregados=True,
             contrato__natureza_servico="consultoria", contrato__atividade_especial=False, nota__materiais_comprovados="0.00",
             nota__valor_bruto="10000.00", nota__emissao="2026-12-10", nota__credito_contabil="2026-12-10", pagamento__data="2026-12-15")
         return roda(self.cat, **{**base, **trocas})
@@ -145,8 +146,8 @@ class CatalogoReal(unittest.TestCase):
         self.assertEqual(self.valores(obra("empreitada_total")), [D("0")] * 3)
         self.assertEqual(self.valores(self.nota(contrato__natureza_servico="manutenção")), [D("0"), D("465"), D("0")])
 
-    def test_manutencao_e_transporte_de_valores_em_2027(self):
-        for natureza in ("manutenção", "transporte de valores"):
+    def test_manutencao_em_2027(self):
+        for natureza in ("manutenção",):
             for credito, regra_, valor in (("2026-12-31", None, "0"), ("2027-01-01", "R2-M", "100")):
                 item = self.nota(contrato__natureza_servico=natureza, nota__credito_contabil=credito, pagamento__data="2027-01-05").itens[0]
                 self.assertEqual(item.valor, D(valor))
@@ -157,9 +158,41 @@ class CatalogoReal(unittest.TestCase):
         r = self.nota(contrato__natureza_servico="manutenção", contrato__vinculo="cessao_de_mao_de_obra", nota__credito_contabil="2027-01-05", pagamento__data="2027-01-05")
         self.assertEqual(self.valores(r), [D("100"), D("465"), D("1100")])
 
+    def test_transporte_de_valores_desde_2026(self):
+        for credito, versao in (("2026-12-10", 1), ("2027-01-05", 2)):
+            item = self.nota(contrato__natureza_servico="transporte de valores", nota__credito_contabil=credito, pagamento__data="2027-01-05").itens[0]
+            self.assertEqual((item.valor, item.aviso, item.regras[0]["regra"], item.regras[0]["versao"]), (D("100"), "", "R2-T", versao))
+            self.assertEqual(item.componentes[0]["codigo_receita"], "1708")
+
+    def test_manutencao_em_2026_e_conserto_isolado(self):
+        m = dict(contrato__natureza_servico="manutenção")
+        self.assertEqual(self.nota(**m).itens[0].situacao, "nao_incide")
+        self.assertEqual(self.nota(**m, contrato__conservacao_de_imovel=None).itens[0].causa, "dado")
+        self.assertEqual(self.nota(**m, contrato__conservacao_de_imovel=True).itens[0].causa, "analise")
+        # Crédito em dezembro e pagamento em janeiro: vale a hipótese de 2026.
+        self.assertEqual(self.nota(**m, contrato__conservacao_de_imovel=True, pagamento__data="2027-01-05").itens[0].causa, "analise")
+        i = dict(contrato__natureza_servico="conserto isolado", contrato__vinculo="sem_cessao")
+        self.assertEqual(self.valores(self.nota(**i)), [D("0")] * 3)
+        r = self.nota(**i, nota__credito_contabil="2027-03-05", pagamento__data="2027-03-05")
+        self.assertEqual((r.itens[0].causa, r.itens[1].valor), ("analise", D("0")))
+
+    def test_imunes_isentas_e_tomador_condominio(self):
+        imune = dict(prestador__imune_ou_isento=True)
+        r = self.nota(**imune)
+        self.assertEqual((r.itens[0].situacao, r.itens[1].causa), ("dispensado", "analise"))
+        self.assertEqual(self.nota(**imune, contrato__natureza_servico="limpeza").itens[0].causa, "analise")
+        self.assertEqual(self.nota(**imune, nota__credito_contabil="2027-01-05", pagamento__data="2027-01-05").itens[0].causa, "analise")
+        r = self.nota(tomador__condominio_ou_fundo=True)
+        self.assertEqual((r.itens[0].causa, r.itens[1].valor), ("analise", D("465")))
+
+    def test_limite_das_contribuicoes_nao_agrega_o_dia(self):
+        for outros in (None, True, False):
+            r = self.nota(nota__valor_bruto="215.05", pagamento__outros_na_ocasiao=outros)
+            self.assertEqual(r.itens[1].situacao, "dispensado")
+
     def test_dado_ausente_nunca_vira_zero(self):
         for campo, posicao in (("nota__credito_contabil", 0), ("prestador__simples_nacional", 1), ("contrato__vinculo", 2),
-                               ("prestador__regime_especial", 1), ("prestador__sociedade_ligada", 0)):
+                               ("prestador__regime_especial", 1), ("prestador__imune_ou_isento", 0), ("tomador__condominio_ou_fundo", 0), ("prestador__sociedade_ligada", 0)):
             t = {campo: None}
             if campo == "contrato__vinculo":
                 t["contrato__natureza_servico"] = "limpeza"

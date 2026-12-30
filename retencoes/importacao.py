@@ -20,6 +20,8 @@ TEXTOS = {
     "numero_nota": ("nota", "numero"),
 }
 LOGICOS = {
+    "tomador_condominio_ou_fundo": ("tomador", "condominio_ou_fundo"), "imune_ou_isento": ("prestador", "imune_ou_isento"),
+    "conservacao_de_imovel": ("contrato", "conservacao_de_imovel"),
     "tomador_simples_nacional": ("tomador", "simples_nacional"), "regime_especial": ("prestador", "regime_especial"),
     "sociedade_ligada": ("prestador", "sociedade_ligada"), "outros_pagamentos_na_ocasiao": ("pagamento", "outros_na_ocasiao"),
     "simples_nacional": ("prestador", "simples_nacional"), "declaracao_simples_valida": ("prestador", "declaracao_simples_valida"),

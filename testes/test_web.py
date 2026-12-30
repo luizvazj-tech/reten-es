@@ -145,6 +145,7 @@ class Telas(unittest.TestCase):
         campos = {
             "tomador_cnpj": "12ABC34501DE35", "tomador_nome": "Tomadora Fictícia", "tomador_simples_nacional": "não",
             "prestador_cnpj": "11222333000181", "prestador_nome": "Limpadora Fictícia", "simples_nacional": "não", "regime_especial": "não",
+            "imune_ou_isento": "não", "tomador_condominio_ou_fundo": "não",
             "cprb": "não", "possui_empregados": "sim", "atividade_especial": "não", "objeto": "Limpeza", "natureza_servico": "Limpeza",
             "forma_contratacao": "Cessão de mão de obra", "numero_nota": "7", "emissao": "10/12/2026", "credito_contabil": "10/12/2026",
             "valor_bruto": "10.000,00", "materiais_comprovados": "0,00", "data_pagamento": "15/01/2027", "pago_integralmente": "sim",

@@ -42,10 +42,11 @@ class Tomador:
     nome: str
     orgao_publico: bool = False
     simples_nacional: bool | None = None
+    condominio_ou_fundo: bool | None = None
 
     def __post_init__(self):
         _fixar(self, cnpj=cnpj(self.cnpj, "CNPJ do tomador"), nome=_texto(self.nome, "Nome do tomador"))
-        _logicos(self, "orgao_publico", "simples_nacional")
+        _logicos(self, "orgao_publico", "simples_nacional", "condominio_ou_fundo")
         if self.orgao_publico is not False:
             raise ValueError("Tomador: este módulo alcança apenas pessoas jurídicas privadas.")
 
@@ -62,12 +63,13 @@ class Prestador:
     faturamento_mes_anterior: Decimal | None = None
     servico_pessoal_dos_socios: bool | None = None
     regime_especial: bool | None = None
+    imune_ou_isento: bool | None = None
     sociedade_ligada: bool | None = None
 
     def __post_init__(self):
         _fixar(self, cnpj=cnpj(self.cnpj, "CNPJ do prestador"), nome=_texto(self.nome, "Nome do prestador"))
         _logicos(self, "simples_nacional", "declaracao_simples_valida", "cprb", "possui_empregados",
-                 "servico_pessoal_dos_socios", "regime_especial", "sociedade_ligada")
+                 "servico_pessoal_dos_socios", "regime_especial", "imune_ou_isento", "sociedade_ligada")
         _opcao(self.anexo_simples, ANEXOS, "Anexo do Simples")
         if self.anexo_simples and self.simples_nacional is not True:
             raise ValueError("Anexo do Simples: só cabe a prestador optante.")
@@ -84,13 +86,14 @@ class Contrato:
     materiais_previstos: bool | None = None
     equipamento_inerente: bool | None = None
     atividade_especial: bool | None = None
+    conservacao_de_imovel: bool | None = None
     cno: str | None = None
 
     def __post_init__(self):
         _fixar(self, objeto=_texto(self.objeto, "Objeto do contrato"),
                natureza_servico=sem_acento(_texto(self.natureza_servico, "Natureza do serviço")))
         _opcao(self.vinculo, VINCULOS, "Forma de contratação")
-        _logicos(self, "materiais_previstos", "equipamento_inerente", "atividade_especial")
+        _logicos(self, "materiais_previstos", "equipamento_inerente", "atividade_especial", "conservacao_de_imovel")
 
 
 @dataclass(frozen=True)
@@ -154,10 +157,13 @@ class Operacao:
 PARTES = {"tomador": Tomador, "prestador": Prestador, "contrato": Contrato, "nota": Nota, "pagamento": Pagamento}
 ROTULOS = {
     "tomador.simples_nacional": "se o tomador é optante pelo Simples Nacional",
-    "prestador.regime_especial": "se o prestador é cooperativa, entidade isenta ou imune, transportadora estrangeira de valores ou estaleiro naval do REB",
+    "prestador.regime_especial": "se o prestador é cooperativa, transportadora estrangeira de valores ou estaleiro naval do REB",
+    "prestador.imune_ou_isento": "se o prestador é imune ou isento de IRPJ, CSLL, PIS ou Cofins",
+    "tomador.condominio_ou_fundo": "se o tomador é condomínio edilício ou fundo de investimento",
+    "contrato.conservacao_de_imovel": "se a manutenção é conservação de imóvel, como pintura ou troca de piso",
     "prestador.sociedade_ligada": "se o prestador é sociedade de profissão regulamentada controlada por diretor, gerente ou controlador do tomador, ou por cônjuge ou parente de primeiro grau deles",
     "nota.credito_contabil": "data do lançamento contábil da despesa (se não houve lançamento anterior, repita a data do pagamento)",
-    "pagamento.outros_na_ocasiao": "se houve outros pagamentos ou créditos ao mesmo prestador na mesma ocasião",
+    "pagamento.outros_na_ocasiao": "se houve outros pagamentos ou créditos ao mesmo prestador no mesmo dia, inclusive por filiais do tomador",
     "prestador.simples_nacional": "se o prestador é optante pelo Simples Nacional",
     "prestador.anexo_simples": "anexo do Simples Nacional do prestador",
     "prestador.declaracao_simples_valida": "declaração válida de opção pelo Simples Nacional",
