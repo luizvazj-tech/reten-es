@@ -17,7 +17,7 @@ AVISO = "Este resultado não substitui a conferência profissional."
 
 @dataclass(frozen=True)
 class Dia:
-    """Outras notas conhecidas do mesmo prestador, tomador e dia, para um grupo."""
+    """Outras notas conhecidas do mesmo prestador, tomador e dia, para um grupo. O valor é exato, sem truncar."""
     valor: Decimal
     notas: tuple
     em_aberto: bool = False
@@ -39,8 +39,8 @@ class Item:
 
     @property
     def calculado(self):
-        """Valor antes da dispensa por limite."""
-        return sum((Decimal(c["valor"]) for c in self.componentes), Decimal("0.00"))
+        """Valor exato, antes de truncar e da dispensa por limite."""
+        return sum((Decimal(c["valor_exato"]) for c in self.componentes), Decimal("0.00"))
 
     def como_dict(self):
         return {
@@ -83,6 +83,11 @@ def _todas(condicoes, operacao):
 def _registro(v):
     return {"regra": v.regra, "versao": v.numero, "situacao": v.situacao, "enunciado": v.enunciado,
             "fundamento": v.fundamento, "centavos": v.centavos, "impressao": v.impressao, "conteudo": v.original}
+
+
+def _nomes(numeros, maximo=10):
+    resto = len(numeros) - maximo
+    return ", ".join(numeros[:maximo]) + (f" e mais {resto}" if resto > 0 else "")
 
 
 def _dentro(valor, limite):
@@ -203,8 +208,14 @@ def _grupo(grupo, operacao, catalogo, datas, destaque, dia=None):
     somado = situacao == DISPENSADO and v.limite.agregacao == "mesma_ocasiao" and dia is not None
     if somado:
         proprio = sum(Decimal(c["valor"]) for c in componentes)
-        soma, nomes = proprio + dia.valor, ", ".join(dia.notas)
-        if proprio and not _dentro(soma, v.limite):
+        # Só o total do dia é truncado: truncar nota a nota poderia afastar retenção devida.
+        exata = sum(Decimal(c["valor_exato"]) for c in componentes) + dia.valor
+        soma, nomes = exata.quantize(CENTAVO, rounding=ARREDONDAMENTOS[v.arredondamento]), _nomes(dia.notas)
+        ultrapassa = not _dentro(exata if v.limite.comparar == "antes_de_arredondar" else soma, v.limite)
+        if ultrapassa and not proprio:
+            motivos = (f"A soma do dia ultrapassa R$ {v.limite.valor}, mas a retenção desta nota é inferior a um centavo.",)
+            return Item(grupo, situacao, valor, base, componentes, motivos, registros)
+        if ultrapassa:
             situacao, valor, somado = RETER, proprio, False
             motivos = (f"A nota isolada ficaria dispensada, mas, somada a outras do mesmo dia (nota {nomes}), a retenção chega a R$ {soma} e ultrapassa R$ {v.limite.valor} ({v.limite.fundamento}).",)
     situacao, valor, componentes, motivos = _adotar_destaque(v, destaque, situacao, valor, componentes, motivos)
@@ -238,15 +249,13 @@ def apurar_dia(notas, catalogo):
         # "Outros pagamentos" não interfere no valor calculado de cada nota.
         sozinha = replace(op, pagamento=replace(op.pagamento, outros_na_ocasiao=False))
         isoladas.append({i.grupo: i for i in apurar(sozinha, catalogo).itens if i.grupo in grupos})
+    contam = {g: [(k, notas[k][0].nota.numero, i[g]) for k, i in enumerate(isoladas) if i[g].situacao == INCONCLUSIVO or i[g].calculado] for g in grupos}
+    totais = {g: sum((i.calculado for _, _, i in c), Decimal(0)) for g, c in contam.items()}
+    abertas = {g: {k for k, _, i in c if i.situacao == INCONCLUSIVO} for g, c in contam.items()}
     resultados = []
     for n, (op, praticado) in enumerate(notas):
-        do_dia = {}
-        for g in grupos:
-            outras = [(notas[k][0].nota.numero, isoladas[k][g]) for k in range(len(notas)) if k != n]
-            contam = [(numero, i) for numero, i in outras if i.situacao == INCONCLUSIVO or i.calculado]
-            if contam:
-                do_dia[g] = Dia(sum((i.calculado for _, i in contam), Decimal("0.00")), tuple(x for x, _ in contam),
-                                any(i.situacao == INCONCLUSIVO for _, i in contam))
+        do_dia = {g: Dia(totais[g] - isoladas[n][g].calculado, tuple(numero for k, numero, _ in contam[g] if k != n), bool(abertas[g] - {n}))
+                  for g in grupos if any(k != n for k, _, _ in contam[g][:2])}
         resultados.append(apurar(op, catalogo, praticado, do_dia))
     return resultados
 

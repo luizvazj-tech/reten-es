@@ -157,6 +157,16 @@ def criar(banco=None, regras=None, chave=None, https=None):
                 if g.sessao.refeitas:
                     texto += f" A soma do dia mudou a conclusão de {g.sessao.refeitas} nota(s) já lançada(s), que foram refeitas."
                 flash(texto)
+                trocas = g.sessao.substituidas
+                # Os recados viajam no cookie, limitado a 4 KB pelos navegadores.
+                for t in trocas[:5]:
+                    (dia_antes, antes), (dia_agora, agora) = t["antes"], t["agora"]
+                    flash(f"Atenção: a nota {t['numero'][:30]} de {t['prestador'][:60]} já existia e foi substituída. Antes: emissão em {dia(dia_antes)}, R$ {reais(antes)}. "
+                          f"Agora: emissão em {dia(dia_agora)}, R$ {reais(agora)}.")
+                if len(trocas) > 5:
+                    flash(f"Mais {len(trocas) - 5} nota(s) foram substituídas. As apurações anteriores permanecem no histórico.")
+                if trocas:
+                    flash("Se forem notas distintas, por exemplo de séries diferentes, inclua a série no número e importe-as novamente.")
                 return redirect(url_for("notas", mes=max(d["pagamento"]["data"] for d, _ in lidas)[:7]))
             except LoteRecusado as e:
                 erros = e.erros

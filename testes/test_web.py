@@ -117,6 +117,22 @@ class Telas(unittest.TestCase):
         self.assertEqual(c.get("/memoria/1").status_code, 200)
         self.assertEqual(c.get("/historico").text.count('scope="row"'), 11)
 
+    def test_substituicao_aparece_na_tela(self):
+        c = self.entrar("ana")
+        self.importar(c)
+        self.assertNotIn("substituída", c.get("/").text)
+        self.importar(c, CSV.replace("8.400,00".encode(), b"8.500,00"))
+        p = c.get("/").text
+        self.assertIn("a nota 1038 de Oficina Modelo Ltda. já existia e foi substituída", p)
+        self.assertIn("R$ 8.400,00", p)
+        # Muitas substituições não estouram o cookie, que derrubaria a entrada do usuário.
+        cab, linha = CSV.decode().splitlines()[:2]
+        muitas = lambda v: "\n".join([cab, *(linha.replace(";1038;", f";{n};").replace("8.400,00", v).replace("Oficina Modelo Ltda.", f"Á{n}ção" * 30) for n in range(5000, 5040))]).encode()
+        self.importar(c, muitas("8.400,00"))
+        r = self.importar(c, muitas("8.600,00"))
+        self.assertLess(max(len(v) for v in r.headers.getlist("Set-Cookie")), 4000)
+        self.assertIn("Mais 35 nota(s)", c.get("/").text)
+
     def test_lote_recusado_nao_grava(self):
         c = self.entrar("ana")
         r = self.importar(c, CSV + b"\nx;y")

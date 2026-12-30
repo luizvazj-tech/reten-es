@@ -477,6 +477,27 @@ class SomaDoDia(unittest.TestCase):
         self.assertEqual(set(self.irrf().values()), {("dispensado", "0.00")})
         self.assertEqual(len(self.s.historico()), 3)
 
+    def test_soma_usa_valores_exatos(self):
+        # 3 x R$ 222,60: 1,5% de R$ 667,80 = 10,017. Truncadas uma a uma, dariam 9,99.
+        self.s.importar([self.nota(str(n), "222.60") for n in (1, 2, 3)], self.cat)
+        self.assertEqual(self.irrf(), {str(n): ("reter", "3.33") for n in (1, 2, 3)})
+        # Alíquotas diferentes: 5,0085 + 5,0050 = 10,0135.
+        outra = dict(prestador__cnpj="19131243000197")
+        self.s.importar([self.nota("4", "333.90", **outra), self.nota("5", "500.50", **outra, contrato__natureza_servico="limpeza")], self.cat)
+        self.assertEqual((self.irrf()["4"], self.irrf()["5"]), (("reter", "5.00"), ("reter", "5.00")))
+
+    def test_nota_menor_que_um_centavo_conta_na_soma(self):
+        self.s.importar([self.nota("1", "667.00"), self.nota("2", "0.60")], self.cat)  # 10,005 + 0,009 = 10,014
+        self.assertEqual(self.irrf(), {"1": ("reter", "10.00"), "2": ("dispensado", "0.00")})
+
+    def test_substituicao_e_informada(self):
+        self.s.importar([self.nota("1", "9000.00")], self.cat)
+        self.s.importar([self.nota("1", "9000.00", prestador__cprb=True)], self.cat)
+        self.assertEqual(self.s.substituidas, [])
+        self.s.importar([self.nota("1", "5000.00", nota__emissao="2026-12-09")], self.cat)
+        self.assertEqual([(s["numero"], s["antes"][1], s["agora"][1]) for s in self.s.substituidas], [("1", D("9000.00"), D("5000.00"))])
+        self.assertIn("substituir a(s) nota(s) 1", self.s.acessos()[-1][2])
+
     def test_soma_no_limite_e_nota_em_aberto(self):
         self.s.importar([self.nota("1", "333.34"), self.nota("2", "333.34")], self.cat)
         self.assertEqual(self.irrf(), {"1": ("dispensado", "0.00"), "2": ("dispensado", "0.00")})

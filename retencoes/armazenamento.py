@@ -127,13 +127,18 @@ class Sessao:
 
     def _lote(self, notas, catalogo):
         """Apura o lote com as notas já gravadas do mesmo dia, que são refeitas se a soma mudar a conclusão delas."""
+        self.substituidas = []
         novas = {chave(dados): (dados, praticado) for dados, praticado in notas}
         dias = dict.fromkeys(chave_do_dia(montar(dados)) for dados, _ in notas)
         for c in novas:
             # Nota corrigida pode ter saído de outro dia, cuja soma também muda.
-            antiga = self._c.execute("SELECT dia FROM apuracao WHERE escritorio_id = ? AND chave = ? ORDER BY id DESC LIMIT 1", (self._e, c)).fetchone()
+            antiga = self._c.execute("SELECT dia, operacao FROM apuracao WHERE escritorio_id = ? AND chave = ? ORDER BY id DESC LIMIT 1", (self._e, c)).fetchone()
             if antiga:
                 dias.setdefault(antiga[0])
+                antes, agora = montar(json.loads(antiga[1])), montar(novas[c][0])
+                if (antes.nota.emissao, antes.nota.valor_bruto) != (agora.nota.emissao, agora.nota.valor_bruto):
+                    self.substituidas.append({"numero": agora.nota.numero, "prestador": agora.prestador.nome,
+                                              "antes": (antes.nota.emissao, antes.nota.valor_bruto), "agora": (agora.nota.emissao, agora.nota.valor_bruto)})
         grupos = {d: [] for d in dias}
         for c, (dados, praticado) in novas.items():
             op = montar(dados)
@@ -165,10 +170,15 @@ class Sessao:
         return numero, resultado
 
     def importar(self, notas, catalogo):
-        """Grava todas as notas ou nenhuma. Informa quantas notas anteriores a soma do dia obrigou a refazer."""
+        """Grava todas as notas ou nenhuma. 
+
+        `refeitas`: quantas notas anteriores a soma do dia obrigou a refazer.
+        `substituidas`: notas que já existiam com outra data de emissão ou outro valor.
+        """
         with self._c:
             gravadas, self.refeitas = self._lote(notas, catalogo)
-            self._acesso(f"importar {len(gravadas)} nota(s)" + (f", refazer {self.refeitas} pela soma do dia" if self.refeitas else ""))
+            self._acesso(f"importar {len(gravadas)} nota(s)" + (f", refazer {self.refeitas} pela soma do dia" if self.refeitas else "")
+                         + (f", substituir a(s) nota(s) {', '.join(s['numero'] for s in self.substituidas)}" if self.substituidas else ""))
         return [numero for numero, _ in gravadas]
 
     def refazer(self, mes, catalogo):

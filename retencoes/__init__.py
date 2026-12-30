@@ -1,1 +1,1 @@
-VERSAO_MOTOR = "0.3.0"
+VERSAO_MOTOR = "0.3.1"
