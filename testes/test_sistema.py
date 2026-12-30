@@ -127,7 +127,6 @@ class CatalogoReal(unittest.TestCase):
             (2, dict(contrato__natureza_servico="limpeza", contrato__vinculo="empreitada", prestador__cprb=True)),
             (2, dict(contrato__natureza_servico="limpeza", contrato__vinculo="empreitada", prestador__possui_empregados=False)),
             (2, dict(contrato__natureza_servico="limpeza", contrato__vinculo="empreitada", nota__materiais_comprovados="1.00")),
-            (0, dict(contrato__natureza_servico="manutenção", nota__credito_contabil="2027-01-05", pagamento__data="2027-01-05")),
         ):
             with self.subTest(t):
                 item = self.nota(**t).itens[posicao]
@@ -138,6 +137,18 @@ class CatalogoReal(unittest.TestCase):
         self.assertEqual(self.valores(obra("empreitada_parcial")), [D("0"), D("0"), D("1100")])
         self.assertEqual(self.valores(obra("empreitada_total")), [D("0")] * 3)
         self.assertEqual(self.valores(self.nota(contrato__natureza_servico="manutenção")), [D("0"), D("465"), D("0")])
+
+    def test_manutencao_e_transporte_de_valores_em_2027(self):
+        for natureza in ("manutenção", "transporte de valores"):
+            for credito, regra_, valor in (("2026-12-31", None, "0"), ("2027-01-01", "R2-M", "100")):
+                item = self.nota(contrato__natureza_servico=natureza, nota__credito_contabil=credito, pagamento__data="2027-01-05").itens[0]
+                self.assertEqual(item.valor, D(valor))
+                if regra_:
+                    self.assertEqual(item.regras[0]["regra"], regra_)
+                    self.assertIn("legalidade", item.aviso)
+                    self.assertTrue(item.componentes[0]["codigo_pendente"])
+        r = self.nota(contrato__natureza_servico="manutenção", contrato__vinculo="cessao_de_mao_de_obra", nota__credito_contabil="2027-01-05", pagamento__data="2027-01-05")
+        self.assertEqual(self.valores(r), [D("100"), D("465"), D("1100")])
 
     def test_dado_ausente_nunca_vira_zero(self):
         for campo, posicao in (("nota__credito_contabil", 0), ("prestador__simples_nacional", 1), ("contrato__vinculo", 2),

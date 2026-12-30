@@ -148,22 +148,6 @@
    ]
   },
   {
-   "grupo": "IRRF",
-   "inicio": "2027-01-01",
-   "motivo": "A instrução normativa sujeita este serviço a 1%, mas o regulamento não o menciona e o código de receita não foi confirmado",
-   "fundamento": "IN RFB nº 2.356/2026, art. 2º, III e VI; Decreto nº 9.580/2018, art. 716; CTN, art. 97",
-   "condicoes": [
-    {
-     "campo": "contrato.natureza_servico",
-     "operador": "em",
-     "valor": [
-      "manutenção",
-      "transporte de valores"
-     ]
-    }
-   ]
-  },
-  {
    "grupo": "CSRF",
    "motivo": "Há cessão de mão de obra: verifique se o serviço é locação de mão de obra, sujeita à retenção",
    "fundamento": "Lei nº 10.833/2003, art. 30",
@@ -578,6 +562,108 @@
       "segurança",
       "vigilância",
       "locação de mão de obra"
+     ]
+    }
+   ],
+   "dispensas": [
+    {
+     "motivo": "Tomador optante pelo Simples Nacional",
+     "fundamento": "IN RFB nº 2.356/2026, art. 27",
+     "condicoes": [
+      {
+       "campo": "tomador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador optante pelo Simples Nacional, com declaração ou consulta válida",
+     "fundamento": "IN RFB nº 2.356/2026, arts. 22, XI, e 23",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      },
+      {
+       "campo": "prestador.declaracao_simples_valida",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "analises": [
+    {
+     "motivo": "Prestador optante pelo Simples sem declaração ou consulta válida",
+     "fundamento": "IN RFB nº 2.356/2026, art. 23",
+     "condicoes": [
+      {
+       "campo": "prestador.simples_nacional",
+       "operador": "igual",
+       "valor": true
+      },
+      {
+       "campo": "prestador.declaracao_simples_valida",
+       "operador": "igual",
+       "valor": false
+      }
+     ]
+    },
+    {
+     "motivo": "Prestador com regime especial: a retenção pode ser afastada ou parcial",
+     "fundamento": "IN RFB nº 2.356/2026, art. 22",
+     "condicoes": [
+      {
+       "campo": "prestador.regime_especial",
+       "operador": "igual",
+       "valor": true
+      }
+     ]
+    }
+   ],
+   "limite": {
+    "valor": "10.00",
+    "inclusive": true,
+    "comparar": "ambos",
+    "agregacao": "mesma_ocasiao",
+    "fundamento": "Lei nº 9.430/1996, art. 67; IN RFB nº 2.356/2026, art. 135, § 1º, I"
+   },
+   "prazo": "Lei nº 11.196/2005, art. 70, I; IN RFB nº 2.356/2026, art. 4º"
+  },
+  {
+   "regra": "R2-M",
+   "versao": 1,
+   "grupo": "IRRF",
+   "enunciado": "IRRF de 1% sobre manutenção e transporte de valores a partir de 2027",
+   "fundamento": "IN RFB nº 2.356/2026, arts. 2º, III e VI, e 3º, I",
+   "situacao": "conferida",
+   "observacao": "",
+   "aviso": "A retenção de 1% sobre manutenção e transporte de valores consta da IN RFB nº 2.356/2026, mas o art. 716 do Decreto nº 9.580/2018 não menciona esses serviços. Há argumento de legalidade contra a ampliação (CTN, art. 97, III e IV). O código de receita está pendente.",
+   "fonte_oficial": "https://www.in.gov.br/web/dou/-/instrucao-normativa-rfb-n-2.356-de-15-de-dezembro-de-2026-751070394",
+   "conferida_por": "Parecer de conferência elaborado por Claude",
+   "conferida_em": "2026-12-30",
+   "inicio": "2027-01-01",
+   "fim": null,
+   "criterio": "pagamento_ou_credito",
+   "base": "valor_bruto",
+   "arredondamento": "meio_para_cima",
+   "componentes": [
+    {
+     "tributo": "IRRF",
+     "aliquota": "0.01",
+     "codigo_receita": null,
+     "codigo_pendente": true
+    }
+   ],
+   "condicoes": [
+    {
+     "campo": "contrato.natureza_servico",
+     "operador": "em",
+     "valor": [
+      "manutenção",
+      "transporte de valores"
      ]
     }
    ],
